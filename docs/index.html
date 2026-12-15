@@ -419,6 +419,12 @@
         </div>
       </div>
 
+      <!-- 异动与减速预警横幅 -->
+      <div id="eps-alert-banner" class="card hidden" style="padding: 12px 16px;">
+        <div style="font-size: 12px; font-weight: 600; margin-bottom: 6px;">盈利动量异动提示（二阶导监控）</div>
+        <div id="eps-alert-list" style="display: flex; flex-direction: column; gap: 6px; font-size: 12px;"></div>
+      </div>
+
       <!-- 4张核心 KPI 卡 -->
       <div class="grid-kpi">
         <div class="card">
@@ -489,6 +495,21 @@
         </div>
       </div>
 
+      <!-- 月度上修速度（二阶导）趋势图 -->
+      <div class="card">
+        <div class="chart-head">
+          <div>
+            <h3 class="chart-title">盈利上修速度监测（滚动 30 天变化 % / 月）</h3>
+            <p class="chart-sub">斜率见顶滑落 = 上修减速（领先弱势信号） · 跌破 0% 红线 = 实质下修</p>
+          </div>
+          <div id="eps-leg-vel" class="legend"></div>
+        </div>
+        <div class="canvas-box">
+          <canvas id="chart-eps-vel"></canvas>
+          <div id="tip-eps-vel" class="tooltip mono hidden"></div>
+        </div>
+      </div>
+
       <!-- 远期估值 & 相对盈利动量 -->
       <div class="grid-2">
         <div class="card">
@@ -520,11 +541,11 @@
         </div>
       </div>
 
-      <!-- 上修节奏汇总表 -->
+      <!-- 上修节奏与动量预警汇总表 -->
       <div class="card">
         <div class="chart-head">
           <div>
-            <h3 class="chart-title">盈利预期上修节奏与远期估值汇总表</h3>
+            <h3 class="chart-title">盈利动量与拐点监控表（近 1 月速度 vs 3 月月均速度）</h3>
             <p id="eps-source-note" class="chart-sub">数据来源：Bloomberg BQL (上传自 data/eps/) + Yahoo Finance 每日价格</p>
           </div>
           <span id="eps-asof-badge" class="pill mono">EPS 截至: --</span>
@@ -536,10 +557,12 @@
                 <th>指标序列</th>
                 <th class="text-right">最新 EPS</th>
                 <th class="text-right">近 2 周</th>
-                <th class="text-right">近 1 月</th>
-                <th class="text-right">近 3 月</th>
-                <th class="text-right">区间累计 (YTD)</th>
+                <th class="text-right">近 1 月速度</th>
+                <th class="text-right">3M 月均速度</th>
+                <th class="text-right">加速度 Δ</th>
+                <th class="text-right">YTD</th>
                 <th class="text-right">隐含 P/E</th>
+                <th class="text-right">动量信号</th>
               </tr>
             </thead>
             <tbody id="eps-rev-tbody" class="mono"></tbody>
@@ -1046,21 +1069,58 @@
       document.getElementById('eps-asof-badge').textContent = `EPS 截至: ${data.latest_eps_date}`;
       document.getElementById('eps-source-note').textContent = `数据源: ${data.source_file || 'data/eps/'} + Yahoo Finance 每日价格`;
 
-      const pctSpan = v => {
+      // 异动与减速预警横幅
+      const banner = document.getElementById('eps-alert-banner');
+      const alertList = document.getElementById('eps-alert-list');
+      const mAlerts = data.momentum_alerts || [];
+      if (mAlerts.length) {
+        const hasRed = mAlerts.some(a => a.level === 'red');
+        const hasYellow = mAlerts.some(a => a.level === 'yellow');
+        banner.style.borderColor = hasRed ? C.error : hasYellow ? C.warning : C.success;
+        alertList.innerHTML = mAlerts.map(a => {
+          const col = a.level === 'red' ? C.error : a.level === 'yellow' ? C.warning : a.level === 'green' ? C.success : C.c1;
+          return `
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="regime-badge" style="border-color:${col};color:${col};padding:1px 7px;font-size:12px;">
+                <span class="dot" style="background:${col}"></span>${a.tag}
+              </span>
+              <span>${a.message}</span>
+            </div>`;
+        }).join('');
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+
+      const pctSpan = (v, d = 1) => {
         if (v == null) return '<span class="muted">--</span>';
         const col = v >= 0 ? C.success : C.error;
-        return `<span style="color:${col};font-weight:600;">${v >= 0 ? '+' : ''}${v.toFixed(1)}%</span>`;
+        return `<span style="color:${col};font-weight:600;">${v >= 0 ? '+' : ''}${v.toFixed(d)}%</span>`;
       };
-      document.getElementById('eps-rev-tbody').innerHTML = (data.revisions_table || []).map(row => `
+      const accelSpan = v => {
+        if (v == null) return '<span class="muted">--</span>';
+        const col = v > 0 ? C.success : v <= -0.5 ? C.warning : C.muted;
+        return `<span style="color:${col};font-weight:600;">${v >= 0 ? '+' : ''}${v.toFixed(2)}%</span>`;
+      };
+      document.getElementById('eps-rev-tbody').innerHTML = (data.revisions_table || []).map(row => {
+        const sCol = row.signal_level === 'red' ? C.error : row.signal_level === 'yellow' ? C.warning : row.signal_level === 'green' ? C.success : C.c1;
+        return `
         <tr>
           <td style="font-weight:500;">${row.name}</td>
           <td class="text-right" style="font-weight:600;">${row.latest != null ? '$' + row.latest.toFixed(2) : '--'}</td>
-          <td class="text-right">${pctSpan(row.rev_2w)}</td>
-          <td class="text-right">${pctSpan(row.rev_1m)}</td>
-          <td class="text-right">${pctSpan(row.rev_3m)}</td>
-          <td class="text-right">${pctSpan(row.rev_ytd)}</td>
+          <td class="text-right">${pctSpan(row.rev_2w, 2)}</td>
+          <td class="text-right">${pctSpan(row.rev_1m, 2)}</td>
+          <td class="text-right">${pctSpan(row.v_3m_avg, 2)}</td>
+          <td class="text-right">${accelSpan(row.accel)}</td>
+          <td class="text-right">${pctSpan(row.rev_ytd, 1)}</td>
           <td class="text-right">${row.fwd_pe != null ? row.fwd_pe.toFixed(1) + 'x' : '--'}</td>
-        </tr>`).join('');
+          <td class="text-right">
+            <span class="regime-badge" style="border-color:${sCol};color:${sCol};padding:2px 8px;">
+              <span class="dot" style="background:${sCol}"></span>${row.signal_label || '正常'}
+            </span>
+          </td>
+        </tr>`;
+      }).join('');
 
       if (state.tab !== 'earnings') return;
 
@@ -1124,6 +1184,19 @@
           ]
         });
       }
+
+      // 月度上修速度（滚动 30 天变化 %）趋势图
+      document.getElementById('eps-leg-vel').innerHTML =
+        legItem(C.c1, 'SPX 27E') + legItem(C.c2, 'SPX 28E', true) + legItem(C.c3, 'SOX 27E') + legItem(C.c4, 'SOX 28E', true);
+      drawChart('chart-eps-vel', 'tip-eps-vel', {
+        dates, refLine: 0,
+        series: [
+          { label: 'SPX 27E 月速', values: sl(s.spx_27_vel), color: C.c1, fmt: v => `${v >= 0 ? '+' : ''}${v.toFixed(1)}%` },
+          { label: 'SPX 28E 月速', values: sl(s.spx_28_vel), color: C.c2, dashed: true, width: 1.5, fmt: v => `${v >= 0 ? '+' : ''}${v.toFixed(1)}%` },
+          { label: 'SOX 27E 月速', values: sl(s.sox_27_vel), color: C.c3, fmt: v => `${v >= 0 ? '+' : ''}${v.toFixed(1)}%` },
+          { label: 'SOX 28E 月速', values: sl(s.sox_28_vel), color: C.c4, dashed: true, width: 1.5, fmt: v => `${v >= 0 ? '+' : ''}${v.toFixed(1)}%` }
+        ]
+      });
 
       document.getElementById('eps-leg-pe').innerHTML =
         legItem(C.c1, 'SPX 27E') + legItem(C.c1, '28E', true) + legItem(C.c3, 'SOX 27E') + legItem(C.c3, '28E', true);
