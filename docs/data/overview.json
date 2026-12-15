@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-15 09:10 UTC",
+  "updated_at": "2026-12-15 10:15 UTC",
   "modules": [
     {
       "id": "liquidity",
@@ -16,14 +16,26 @@
       "highlights": [
         "净流动性 $5.875T",
         "HY OAS 380.0 bp",
-        "SOFR-IORB -2.0 bp"
+        "SOFR-上限 -12.0 bp"
       ]
     },
     {
-      "id": "valuation",
-      "title": "估值与股权风险溢价 (ERP)",
-      "status": "planned",
-      "description": "预留模块：未来可接入标普500远期PE、ERP、美债期限利差 (10Y-2Y)。"
+      "id": "earnings",
+      "title": "盈利预期 (SPX & SOX)",
+      "status": "active",
+      "latest_date": "2026-12-15",
+      "regime": {
+        "code": "plateau",
+        "label": "高位走平 · 观察拐点",
+        "short": "黄灯 · 走平",
+        "level": "yellow",
+        "summary": "近1月盈利预期进入高位震荡平台期，重点跟踪下一财报季指引方向。"
+      },
+      "highlights": [
+        "SPX 27E $425.15 (20.4% YTD)",
+        "SOX 27E $699.17 (93.3% YTD)",
+        "28E P/E: 14.2x / 10.1x"
+      ]
     },
     {
       "id": "breadth",
