@@ -1,14 +1,14 @@
 {
   "module": "liquidity",
   "title": "美股宏观流动性",
-  "updated_at": "2026-12-15 10:15 UTC",
+  "updated_at": "2026-12-15 10:41 UTC",
   "latest_date": "2026-12-15",
   "regime": {
-    "code": "normal",
-    "label": "流动性顺风 · Risk-On",
-    "short": "绿灯 · 顺风",
-    "level": "green",
-    "summary": "基础流动性与信用利差整体温和，货币市场资金充裕，适合标配或超配风险资产。"
+    "code": "tight",
+    "label": "边际收紧 / 警惕背离",
+    "short": "黄灯 · 警惕",
+    "level": "yellow",
+    "summary": "部分流动性指标边际转紧，建议控制杠杆，向盈利确定性高的优质大盘集中。"
   },
   "kpis": {
     "net_liq_t": 5.875,
@@ -26,7 +26,7 @@
     "tips10_pct": 2.79,
     "dxy": 105.96,
     "move": 92.4,
-    "vix_ratio": 0.94,
+    "vix_ratio": 0.95,
     "nfci": -0.42
   },
   "alerts": [
@@ -63,8 +63,8 @@
     {
       "name": "VIX 期限结构 (VIX / VIX3M)",
       "rule": "倒挂 > 1.00",
-      "value": "0.94",
-      "level": "green"
+      "value": "0.95",
+      "level": "yellow"
     }
   ],
   "series": {
@@ -9972,7 +9972,7 @@
       1.02,
       0.96,
       0.98,
-      0.94
+      0.95
     ],
     "nfci": [
       -0.38,
