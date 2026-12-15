@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>US Macro &amp; Liquidity Monitor · 美股宏观投研看板</title>
+  <style>
+    :root, [data-theme="dark"] {
+      --bg: #0b0f17;
+      --card: #111827;
+      --card-hover: #172033;
+      --border: #1f2937;
+      --fg: #f3f4f6;
+      --muted: #9ca3af;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+      --c1: #3b82f6;
+      --c2: #10b981;
+      --c3: #f59e0b;
+      --c4: #a855f7;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --card-hover: #f1f5f9;
+      --border: #e2e8f0;
+      --fg: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --c1: #2563eb;
+      --c2: #059669;
+      --c3: #d97706;
+      --c4: #7c3aed;
+      --success: #059669;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    .container { max-width: 1280px; margin: 0 auto; padding: 16px 14px 40px; }
+    @media (min-width: 640px) { .container { padding: 24px 24px 48px; } }
+
+    /* Header & Nav */
+    header { border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 18px; }
+    .header-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .logo {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: var(--primary); color: var(--primary-fg);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 15px; flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--card);
+      font-size: 12px; color: var(--muted);
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .btn {
+      cursor: pointer; border: 1px solid var(--border); background: var(--card);
+      color: var(--fg); padding: 5px 10px; border-radius: 8px; font-size: 12px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn:hover { background: var(--card-hover); }
+
+    nav {
+      display: flex; gap: 6px; overflow-x: auto; padding-top: 12px;
+      scrollbar-width: none;
+    }
+    nav::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      cursor: pointer; white-space: nowrap;
+      padding: 6px 12px; border-radius: 7px; font-size: 12px; font-weight: 500;
+      border: 1px solid transparent; background: transparent; color: var(--muted);
+      transition: all 0.15s;
+    }
+    .tab-btn:hover { color: var(--fg); background: var(--card); }
+    .tab-btn.active { color: var(--fg); background: var(--card); border-color: var(--border); }
+    .tab-tag { opacity: 0.6; margin-left: 4px; font-weight: 400; }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px;
+    }
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+    .grid-kpi { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 640px) { .grid-kpi { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .grid-kpi { grid-template-columns: repeat(4, 1fr); } }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 1024px) { .grid-2 { grid-template-columns: repeat(2, 1fr); } }
+
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 640px) { .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .grid-3 { grid-template-columns: repeat(3, 1fr); } }
+
+    /* Control bar */
+    .ctrl-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 12px 16px;
+    }
+    .regime-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .regime-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border);
+    }
+    .seg-group {
+      display: inline-flex; padding: 2px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg);
+    }
+    .seg-btn {
+      cursor: pointer; border: none; background: transparent; color: var(--muted);
+      padding: 4px 9px; border-radius: 6px; font-size: 12px; font-weight: 500;
+    }
+    .seg-btn.active { background: var(--primary); color: var(--primary-fg); }
+
+    /* KPI */
+    .kpi-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); gap: 8px; }
+    .kpi-val-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 8px 0 10px; }
+    .kpi-val { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+    .kpi-chg { font-size: 12px; font-weight: 600; }
+    .kpi-sub { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+    .bar-bg { height: 6px; border-radius: 999px; background: var(--bg); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+
+    /* Chart containers */
+    .chart-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
+    .chart-title { margin: 0; font-size: 14px; font-weight: 600; }
+    .chart-sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 12px; color: var(--muted); }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-line { width: 12px; height: 2.5px; display: inline-block; border-radius: 2px; }
+    .canvas-box { position: relative; width: 100%; height: 210px; }
+    .canvas-box.tall { height: 280px; }
+    canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; }
+    .tooltip {
+      position: absolute; top: 8px; left: 8px; z-index: 10; pointer-events: none;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 7px 10px; font-size: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.28);
+    }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th { text-align: left; color: var(--muted); font-weight: 500; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    td { padding: 10px; border-bottom: 1px solid var(--border); }
+    tr:last-child td { border-bottom: none; }
+    .text-right { text-align: right; }
+
+    /* Overview cards */
+    .ov-card {
+      padding: 16px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); cursor: pointer; transition: border-color 0.15s;
+    }
+    .ov-card:hover { border-color: var(--primary); }
+    .ov-card.planned { border-style: dashed; opacity: 0.78; }
+    .ov-card.planned:hover { opacity: 1; }
+
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); }
+    .center-box { text-align: center; padding: 40px 20px; }
+    footer { margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-top">
+        <div class="brand">
+          <div class="logo">M</div>
+          <div>
+            <h1>Macro Terminal · 美股宏观投研看板</h1>
+            <p id="subtitle">数据来源：FRED &amp; Yahoo Finance · GitHub Actions 每日自动更新</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span class="pill">
+            <span id="status-dot" class="dot" style="background: var(--success);"></span>
+            <span id="updated-label">加载数据中...</span>
+          </span>
+          <button id="theme-toggle" class="btn" title="切换深色/浅色主题">切换浅色</button>
+        </div>
+      </div>
+
+      <nav aria-label="看板模块">
+        <button data-tab="overview" class="tab-btn">总览 Overview</button>
+        <button data-tab="liquidity" class="tab-btn active">宏观流动性 Liquidity</button>
+        <button data-tab="valuation" class="tab-btn">估值与利率 Valuation<span class="tab-tag">规划中</span></button>
+        <button data-tab="breadth" class="tab-btn">市场宽度 Breadth<span class="tab-tag">规划中</span></button>
+      </nav>
+    </header>
+
+    <!-- 加载/错误提示 -->
+    <div id="banner-error" class="card hidden" style="border-color: var(--warning); margin-bottom: 16px;">
+      <div style="font-weight: 600; margin-bottom: 4px;">尚未检测到自动生成的行情数据文件</div>
+      <div class="muted" style="font-size: 12px;" id="banner-error-msg">请先运行 GitHub Actions 工作流（Update Macro Dashboard Data）生成 docs/data/liquidity.json。</div>
+    </div>
+
+    <!-- ==================== 模块 0：总览 Overview ==================== -->
+    <section id="view-overview" class="hidden stack">
+      <div class="card">
+        <h2 class="chart-title" style="margin-bottom: 4px;">多模块信号灯总览</h2>
+        <p class="chart-sub" style="margin-bottom: 14px;">所有投研模块的核心信号集中展示于此，点击卡片进入对应模块的详细图表</p>
+        <div id="overview-grid" class="grid-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 模块 1：宏观流动性 Liquidity ==================== -->
+    <section id="view-liquidity" class="stack">
+      <!-- 控制与象限条 -->
+      <div class="card ctrl-bar">
+        <div class="regime-wrap">
+          <span class="muted" style="font-size: 12px;">当前象限：</span>
+          <span id="regime-pill" class="regime-badge">
+            <span id="regime-dot" class="dot"></span>
+            <span id="regime-text">--</span>
+          </span>
+          <span id="regime-hint" class="muted" style="font-size: 12px;"></span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <div class="seg-group" aria-label="主图模式">
+            <button data-mainmode="spy" class="seg-btn active">净流动性 vs 标普</button>
+            <button data-mainmode="decomp" class="seg-btn">三因子拆解</button>
+          </div>
+          <div class="seg-group mono" aria-label="时间跨度">
+            <button data-range="65" class="seg-btn">3M</button>
+            <button data-range="130" class="seg-btn">6M</button>
+            <button data-range="252" class="seg-btn active">1Y</button>
+            <button data-range="760" class="seg-btn">3Y</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4张核心 KPI 卡 -->
+      <div class="grid-kpi">
+        <div class="card">
+          <div class="kpi-head"><span>美联储净流动性</span><span class="mono">WALCL-TGA-RRP</span></div>
+          <div class="kpi-val-row">
+            <span id="kpi-netliq" class="kpi-val mono">--</span>
+            <span id="kpi-netliq-chg" class="kpi-chg mono">--</span>
+          </div>
+          <div class="kpi-sub"><span>近3年分位</span><span id="kpi-netliq-pct" class="mono">--</span></div>
+          <div class="bar-bg"><div id="kpi-netliq-bar" class="bar-fill" style="width: 0%; background: var(--c1);"></div></div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-head"><span>高收益债利差 HY OAS</span><span class="mono">BAMLH0A0HYM2</span></div>
+          <div class="kpi-val-row">
+            <span id="kpi-hy" class="kpi-val mono">--</span>
+            <span id="kpi-hy-chg" class="kpi-chg mono">--</span>
+          </div>
+          <div class="kpi-sub"><span>红线: &gt;450 bp</span><span id="kpi-hy-status">--</span></div>
+          <div class="bar-bg"><div id="kpi-hy-bar" class="bar-fill" style="width: 0%; background: var(--success);"></div></div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-head"><span>短端资金压力</span><span class="mono">SOFR - IORB</span></div>
+          <div class="kpi-val-row">
+            <span id="kpi-sofr" class="kpi-val mono">--</span>
+            <span id="kpi-sofr-chg" class="kpi-chg mono">--</span>
+          </div>
+          <div class="kpi-sub"><span>红线: &gt;+5 bp</span><span id="kpi-sofr-status">--</span></div>
+          <div class="bar-bg"><div id="kpi-sofr-bar" class="bar-fill" style="width: 0%; background: var(--success);"></div></div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-head"><span>债市波动与恐慌期限</span><span class="mono">MOVE / VIX结构</span></div>
+          <div class="kpi-val-row">
+            <span id="kpi-move" class="kpi-val mono">--</span>
+            <span id="kpi-vixratio" class="kpi-chg mono">--</span>
+          </div>
+          <div class="kpi-sub"><span>红线: MOVE&gt;120 / 倒挂&gt;1</span><span id="kpi-move-status">--</span></div>
+          <div class="bar-bg"><div id="kpi-move-bar" class="bar-fill" style="width: 0%; background: var(--c2);"></div></div>
+        </div>
+      </div>
+
+      <!-- 主图 -->
+      <div class="card">
+        <div class="chart-head">
+          <div>
+            <h2 id="main-chart-title" class="chart-title">核心主图：美联储净流动性 ($T) vs 标普 500 指数</h2>
+            <p id="main-chart-sub" class="chart-sub">悬停或滑动查看截面数值 · 净流动性 = WALCL - TGA - ON RRP</p>
+          </div>
+          <div id="main-legend" class="legend"></div>
+        </div>
+        <div class="canvas-box tall">
+          <canvas id="chart-main"></canvas>
+          <div id="tooltip-main" class="tooltip mono hidden"></div>
+        </div>
+      </div>
+
+      <!-- 2x2 细分监控图 -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="chart-head">
+            <div>
+              <h3 class="chart-title">高收益债信用利差 (HY OAS)</h3>
+              <p class="chart-sub">单位: bp · 红色虚线为 450bp 风险警戒线</p>
+            </div>
+            <span id="sub-hy-val" class="mono" style="font-size: 12px; font-weight: 600;">--</span>
+          </div>
+          <div class="canvas-box">
+            <canvas id="chart-hy"></canvas>
+            <div id="tooltip-hy" class="tooltip mono hidden"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="chart-head">
+            <div>
+              <h3 class="chart-title">银行间短端压力 (SOFR - IORB)</h3>
+              <p class="chart-sub">单位: bp · 持续 &gt; 0bp 提示回购市场资金趋紧</p>
+            </div>
+            <span id="sub-sofr-val" class="mono" style="font-size: 12px; font-weight: 600;">--</span>
+          </div>
+          <div class="canvas-box">
+            <canvas id="chart-sofr"></canvas>
+            <div id="tooltip-sofr" class="tooltip mono hidden"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="chart-head">
+            <div>
+              <h3 class="chart-title">美元流动性“价格”：10Y 实际利率 vs DXY</h3>
+              <p class="chart-sub">左轴: 10Y TIPS (%) · 右轴: 美元指数 (DXY)</p>
+            </div>
+            <span id="sub-tips-val" class="mono" style="font-size: 12px; font-weight: 600;">--</span>
+          </div>
+          <div class="canvas-box">
+            <canvas id="chart-tips"></canvas>
+            <div id="tooltip-tips" class="tooltip mono hidden"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="chart-head">
+            <div>
+              <h3 class="chart-title">抵押品波动与去杠杆：MOVE vs VIX/VIX3M</h3>
+              <p class="chart-sub">左轴: MOVE 指数 (红线120) · 右轴: VIX 期限比 (&gt;1 倒挂)</p>
+            </div>
+            <span id="sub-move-val" class="mono" style="font-size: 12px; font-weight: 600;">--</span>
+          </div>
+          <div class="canvas-box">
+            <canvas id="chart-move"></canvas>
+            <div id="tooltip-move" class="tooltip mono hidden"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 自动预警规则清单 -->
+      <div class="card">
+        <div class="chart-head">
+          <div>
+            <h3 class="chart-title">自动预警规则检查表</h3>
+            <p class="chart-sub">每日随 GitHub Actions 自动评估各项流动性红线状态</p>
+          </div>
+          <span id="nfci-badge" class="pill mono">NFCI: --</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>监控指标</th>
+                <th>预警红线</th>
+                <th>最新读数</th>
+                <th class="text-right">当前状态</th>
+              </tr>
+            </thead>
+            <tbody id="alert-tbody" class="mono"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 规划中模块占位 ==================== -->
+    <section id="view-placeholder" class="hidden">
+      <div class="card center-box">
+        <h2 id="ph-title" style="margin: 0 0 8px; font-size: 16px;">扩展模块预留位</h2>
+        <p id="ph-desc" class="muted" style="max-width: 480px; margin: 0 auto 16px; font-size: 12px;"></p>
+        <button onclick="switchTab('liquidity')" class="btn" style="background: var(--primary); color: var(--primary-fg); border-color: var(--primary);">
+          返回「宏观流动性」模块
+        </button>
+      </div>
+    </section>
+
+    <footer>
+      <span id="footer-date">最新数据日期: --</span>
+      <span>Powered by FRED, Yahoo Finance &amp; GitHub Actions</span>
+    </footer>
+  </div>
+
+  <script>
+    const state = {
+      tab: 'liquidity',
+      range: 252,
+      mainMode: 'spy',
+      liq: null,
+      overview: null
+    };
+
+    // ==================== 主题切换 ====================
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('macro-theme', theme);
+      document.getElementById('theme-toggle').textContent = theme === 'dark' ? '切换浅色' : '切换深色';
+      if (state.liq) renderLiquidity();
+    }
+    const savedTheme = localStorage.getItem('macro-theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+    document.getElementById('theme-toggle').textContent = savedTheme === 'dark' ? '切换浅色' : '切换深色';
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme');
+      applyTheme(cur === 'dark' ? 'light' : 'dark');
+    });
+
+    function colors() {
+      const s = getComputedStyle(document.documentElement);
+      const g = k => s.getPropertyValue(k).trim();
+      return {
+        fg: g('--fg'), muted: g('--muted'), border: g('--border'),
+        c1: g('--c1'), c2: g('--c2'), c3: g('--c3'), c4: g('--c4'),
+        success: g('--success'), warning: g('--warning'), error: g('--error')
+      };
+    }
+
+    // ==================== 轻量 Canvas 图表引擎（支持 null 断点） ====================
+    function drawChart(canvasId, tooltipId, cfg) {
+      const canvas = document.getElementById(canvasId);
+      const tooltip = document.getElementById(tooltipId);
+      if (!canvas) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      canvas.width = Math.round(rect.width * dpr);
+      canvas.height = Math.round(rect.height * dpr);
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width, H = rect.height;
+      const hasRight = cfg.series.some(s => s.axis === 'right');
+      const pad = { top: 14, right: hasRight ? 52 : 14, bottom: 24, left: 52 };
+      const cw = W - pad.left - pad.right;
+      const ch = H - pad.top - pad.bottom;
+      const C = colors();
+      const dates = cfg.dates;
+      const n = dates.length;
+      if (n < 2) return;
+
+      const calcBounds = (axis) => {
+        const vals = [];
+        cfg.series.filter(s => (s.axis || 'left') === axis).forEach(s => {
+          s.values.forEach(v => { if (v !== null && v !== undefined && !Number.isNaN(v)) vals.push(v); });
+        });
+        if (axis === 'left' && cfg.refLine !== undefined) vals.push(cfg.refLine);
+        if (!vals.length) return [0, 1];
+        let mn = Math.min(...vals), mx = Math.max(...vals);
+        const span = (mx - mn) || 1;
+        return [mn - span * 0.08, mx + span * 0.08];
+      };
+
+      const [minL, maxL] = calcBounds('left');
+      const [minR, maxR] = hasRight ? calcBounds('right') : [0, 1];
+      const leftRef = cfg.series.find(s => (s.axis || 'left') === 'left');
+      const rightRef = cfg.series.find(s => s.axis === 'right');
+
+      const xPos = i => pad.left + (i / (n - 1)) * cw;
+      const yPos = (v, axis) => {
+        const [mn, mx] = axis === 'right' ? [minR, maxR] : [minL, maxL];
+        return pad.top + ch - ((v - mn) / (mx - mn)) * ch;
+      };
+
+      function render(hoverIdx = -1) {
+        ctx.clearRect(0, 0, W, H);
+        ctx.font = '12px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.lineWidth = 1;
+
+        // 水平网格与 Y 轴刻度
+        for (let g = 0; g <= 4; g++) {
+          const y = pad.top + (g / 4) * ch;
+          ctx.strokeStyle = C.border;
+          ctx.globalAlpha = 0.5;
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(W - pad.right, y);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+
+          if (leftRef) {
+            const vL = maxL - (g / 4) * (maxL - minL);
+            ctx.fillStyle = C.muted;
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(leftRef.fmt(vL), pad.left - 6, y);
+          }
+          if (rightRef) {
+            const vR = maxR - (g / 4) * (maxR - minR);
+            ctx.fillStyle = C.muted;
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(rightRef.fmt(vR), W - pad.right + 6, y);
+          }
+        }
+
+        // X 轴日期
+        const ticks = W < 420 ? 3 : 5;
+        ctx.fillStyle = C.muted;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let k = 0; k < ticks; k++) {
+          const idx = Math.round((k / (ticks - 1)) * (n - 1));
+          const label = n > 300 ? dates[idx].slice(0, 7) : dates[idx].slice(5);
+          ctx.fillText(label, xPos(idx), H - pad.bottom + 6);
+        }
+
+        // 参考警戒虚线
+        if (cfg.refLine !== undefined) {
+          const ry = yPos(cfg.refLine, 'left');
+          if (ry >= pad.top && ry <= pad.top + ch) {
+            ctx.save();
+            ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = C.error;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(pad.left, ry);
+            ctx.lineTo(W - pad.right, ry);
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // 绘制每个数据序列
+        cfg.series.forEach(s => {
+          const axis = s.axis || 'left';
+          if (s.fill) {
+            ctx.save();
+            let started = false, firstX = 0, lastX = 0;
+            ctx.beginPath();
+            s.values.forEach((v, i) => {
+              if (v === null || v === undefined) return;
+              const x = xPos(i), y = yPos(v, axis);
+              if (!started) { ctx.moveTo(x, y); firstX = x; started = true; }
+              else ctx.lineTo(x, y);
+              lastX = x;
+            });
+            if (started) {
+              ctx.lineTo(lastX, pad.top + ch);
+              ctx.lineTo(firstX, pad.top + ch);
+              ctx.closePath();
+              ctx.fillStyle = s.color;
+              ctx.globalAlpha = 0.12;
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+
+          ctx.strokeStyle = s.color;
+          ctx.lineWidth = s.width || 1.9;
+          ctx.beginPath();
+          let penDown = false;
+          s.values.forEach((v, i) => {
+            if (v === null || v === undefined) { penDown = false; return; }
+            const x = xPos(i), y = yPos(v, axis);
+            if (!penDown) { ctx.moveTo(x, y); penDown = true; }
+            else ctx.lineTo(x, y);
+          });
+          ctx.stroke();
+        });
+
+        // 悬停十字准星
+        if (hoverIdx >= 0 && hoverIdx < n) {
+          const hx = xPos(hoverIdx);
+          ctx.save();
+          ctx.setLineDash([3, 3]);
+          ctx.strokeStyle = C.muted;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(hx, pad.top);
+          ctx.lineTo(hx, pad.top + ch);
+          ctx.stroke();
+          ctx.restore();
+
+          cfg.series.forEach(s => {
+            const v = s.values[hoverIdx];
+            if (v === null || v === undefined) return;
+            ctx.fillStyle = s.color;
+            ctx.beginPath();
+            ctx.arc(hx, yPos(v, s.axis || 'left'), 3.8, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+      }
+
+      render(-1);
+
+      const onMove = (clientX) => {
+        const b = canvas.getBoundingClientRect();
+        const idx = Math.max(0, Math.min(n - 1, Math.round(((clientX - b.left - pad.left) / cw) * (n - 1))));
+        render(idx);
+        if (tooltip) {
+          let html = `<div style="font-weight:600;margin-bottom:3px;">${dates[idx]}</div>`;
+          cfg.series.forEach(s => {
+            const v = s.values[idx];
+            const txt = (v === null || v === undefined) ? 'N/A' : s.fmt(v);
+            html += `<div style="display:flex;align-items:center;gap:6px;"><span class="dot" style="background:${s.color}"></span><span>${s.label}: <b>${txt}</b></span></div>`;
+          });
+          tooltip.innerHTML = html;
+          tooltip.classList.remove('hidden');
+        }
+      };
+
+      canvas.onmousemove = e => onMove(e.clientX);
+      canvas.ontouchmove = e => { if (e.touches[0]) onMove(e.touches[0].clientX); };
+      canvas.onmouseleave = () => { render(-1); tooltip.classList.add('hidden'); };
+      canvas.ontouchend = () => { render(-1); tooltip.classList.add('hidden'); };
+    }
+
+    // ==================== 渲染流动性页面 ====================
+    function renderLiquidity() {
+      const data = state.liq;
+      if (!data) return;
+      const C = colors();
+      const k = data.kpis;
+      const s = data.series;
+      const r = data.regime;
+
+      document.getElementById('updated-label').textContent = `已更新 · ${data.latest_date}`;
+      document.getElementById('footer-date').textContent = `最新数据日期: ${data.latest_date}（构建于 ${data.updated_at}）`;
+
+      // 象限
+      const rColor = r.level === 'red' ? C.error : r.level === 'yellow' ? C.warning : C.success;
+      const pill = document.getElementById('regime-pill');
+      pill.style.borderColor = rColor;
+      pill.style.color = rColor;
+      document.getElementById('regime-dot').style.background = rColor;
+      document.getElementById('regime-text').textContent = r.label;
+      document.getElementById('regime-hint').textContent = r.summary;
+
+      // KPI 1: Net Liquidity
+      document.getElementById('kpi-netliq').textContent = k.net_liq_t != null ? `$${k.net_liq_t.toFixed(2)}T` : 'N/A';
+      const nlChg = document.getElementById('kpi-netliq-chg');
+      if (k.net_liq_4w_pct != null) {
+        nlChg.textContent = `${k.net_liq_4w_pct >= 0 ? '+' : ''}${k.net_liq_4w_pct.toFixed(2)}% (4W)`;
+        nlChg.style.color = k.net_liq_4w_pct >= 0 ? C.success : C.error;
+      }
+      const pct = k.net_liq_pct_rank ?? 50;
+      document.getElementById('kpi-netliq-pct').textContent = `${pct}%`;
+      document.getElementById('kpi-netliq-bar').style.width = `${pct}%`;
+
+      // KPI 2: HY OAS
+      document.getElementById('kpi-hy').textContent = k.hy_oas_bp != null ? `${Math.round(k.hy_oas_bp)} bp` : 'N/A';
+      const hyChg = document.getElementById('kpi-hy-chg');
+      if (k.hy_oas_20d_chg != null) {
+        hyChg.textContent = `${k.hy_oas_20d_chg >= 0 ? '+' : ''}${Math.round(k.hy_oas_20d_chg)} bp (20D)`;
+        hyChg.style.color = k.hy_oas_20d_chg <= 20 ? C.success : k.hy_oas_20d_chg <= 60 ? C.warning : C.error;
+      }
+      const hyBar = document.getElementById('kpi-hy-bar');
+      if (k.hy_oas_bp != null) {
+        document.getElementById('kpi-hy-status').textContent = k.hy_oas_bp < 380 ? '宽松' : k.hy_oas_bp < 450 ? '偏紧' : '警戒';
+        hyBar.style.width = `${Math.max(8, Math.min(100, Math.round((k.hy_oas_bp - 220) / 3.8)))}%`;
+        hyBar.style.background = k.hy_oas_bp < 380 ? C.success : k.hy_oas_bp < 450 ? C.warning : C.error;
+      }
+
+      // KPI 3: SOFR - IORB
+      document.getElementById('kpi-sofr').textContent = k.sofr_iorb_bp != null ? `${k.sofr_iorb_bp >= 0 ? '+' : ''}${k.sofr_iorb_bp.toFixed(1)} bp` : 'N/A';
+      const sfEl = document.getElementById('kpi-sofr-chg');
+      if (k.sofr_iorb_bp != null) {
+        sfEl.textContent = k.sofr_iorb_bp <= 0 ? '充裕正常' : k.sofr_iorb_bp <= 5 ? '边际趋紧' : '突破红线';
+        sfEl.style.color = k.sofr_iorb_bp <= 0 ? C.success : k.sofr_iorb_bp <= 5 ? C.warning : C.error;
+        document.getElementById('kpi-sofr-status').textContent = k.sofr_iorb_bp <= 0 ? '正常' : k.sofr_iorb_bp <= 5 ? '关注' : '紧张';
+        const sfBar = document.getElementById('kpi-sofr-bar');
+        sfBar.style.width = `${Math.max(10, Math.min(100, Math.round((k.sofr_iorb_bp + 10) * 4)))}%`;
+        sfBar.style.background = k.sofr_iorb_bp <= 0 ? C.success : k.sofr_iorb_bp <= 5 ? C.warning : C.error;
+      }
+
+      // KPI 4: MOVE & VIX/3M
+      document.getElementById('kpi-move').textContent = k.move != null ? k.move.toFixed(1) : 'N/A';
+      const vrEl = document.getElementById('kpi-vixratio');
+      vrEl.textContent = k.vix_ratio != null ? `VIX/3M: ${k.vix_ratio.toFixed(2)}` : 'VIX/3M: N/A';
+      if (k.vix_ratio != null) {
+        vrEl.style.color = k.vix_ratio < 0.95 ? C.muted : k.vix_ratio < 1 ? C.warning : C.error;
+      }
+      if (k.move != null) {
+        const alertMove = k.move > 120 || (k.vix_ratio != null && k.vix_ratio > 1);
+        document.getElementById('kpi-move-status').textContent = alertMove ? '去杠杆警报' : k.move > 105 ? '偏高' : '平稳';
+        const mvBar = document.getElementById('kpi-move-bar');
+        mvBar.style.width = `${Math.max(10, Math.min(100, Math.round((k.move - 60) / 1.0)))}%`;
+        mvBar.style.background = alertMove ? C.error : k.move > 105 ? C.warning : C.c2;
+      }
+
+      // 子图角标与 NFCI
+      document.getElementById('sub-hy-val').textContent = k.hy_oas_bp != null ? `${Math.round(k.hy_oas_bp)} bp` : 'N/A';
+      document.getElementById('sub-sofr-val').textContent = k.sofr_iorb_bp != null ? `${k.sofr_iorb_bp >= 0 ? '+' : ''}${k.sofr_iorb_bp.toFixed(1)} bp` : 'N/A';
+      document.getElementById('sub-tips-val').textContent = `${k.tips10_pct != null ? k.tips10_pct.toFixed(2) + '%' : 'N/A'} / ${k.dxy != null ? k.dxy.toFixed(1) : 'N/A'}`;
+      document.getElementById('sub-move-val').textContent = `${k.move != null ? k.move.toFixed(1) : 'N/A'} / ${k.vix_ratio != null ? k.vix_ratio.toFixed(2) : 'N/A'}`;
+      document.getElementById('nfci-badge').textContent = `芝加哥联储 NFCI: ${k.nfci != null ? k.nfci.toFixed(2) : 'N/A'}`;
+
+      // 预警表
+      document.getElementById('alert-tbody').innerHTML = (data.alerts || []).map(a => {
+        const col = a.level === 'red' ? C.error : a.level === 'yellow' ? C.warning : C.success;
+        const txt = a.level === 'red' ? '触发预警' : a.level === 'yellow' ? '边际关注' : '正常';
+        return `
+          <tr>
+            <td style="font-weight:500;">${a.name}</td>
+            <td class="muted">${a.rule}</td>
+            <td>${a.value}</td>
+            <td class="text-right">
+              <span class="regime-badge" style="border-color:${col};color:${col};padding:2px 8px;">
+                <span class="dot" style="background:${col}"></span>${txt}
+              </span>
+            </td>
+          </tr>`;
+      }).join('');
+
+      if (state.tab !== 'liquidity') return;
+
+      // 切片
+      const total = s.dates.length;
+      const start = Math.max(0, total - state.range);
+      const sl = arr => (arr || []).slice(start);
+      const dates = sl(s.dates);
+
+      // 主图渲染
+      const legendEl = document.getElementById('main-legend');
+      if (state.mainMode === 'spy') {
+        document.getElementById('main-chart-title').textContent = '核心主图：美联储净流动性 ($T) vs 标普 500 指数';
+        document.getElementById('main-chart-sub').textContent = '悬停或滑动查看截面数值 · 净流动性 = WALCL - TGA - ON RRP';
+        legendEl.innerHTML = `
+          <span class="legend-item"><span class="legend-line" style="background:${C.c1}"></span>净流动性 (左轴 $T)</span>
+          <span class="legend-item"><span class="legend-line" style="background:${C.c2}"></span>S&amp;P 500 (右轴)</span>`;
+        drawChart('chart-main', 'tooltip-main', {
+          dates,
+          series: [
+            { label: '净流动性', values: sl(s.net_liq_t), color: C.c1, fill: true, axis: 'left', fmt: v => `$${v.toFixed(2)}T` },
+            { label: 'S&P 500', values: sl(s.sp500), color: C.c2, axis: 'right', fmt: v => Math.round(v).toLocaleString() }
+          ]
+        });
+      } else {
+        document.getElementById('main-chart-title').textContent = '三因子拆解：美联储总资产 (WALCL) / 财政部账户 (TGA) / 逆回购 (ON RRP)';
+        document.getElementById('main-chart-sub').textContent = '左轴: 总资产 WALCL ($T) · 右轴: TGA 与 ON RRP ($T)';
+        legendEl.innerHTML = `
+          <span class="legend-item"><span class="legend-line" style="background:${C.c1}"></span>总资产 WALCL (左轴)</span>
+          <span class="legend-item"><span class="legend-line" style="background:${C.c3}"></span>TGA 财政部 (右轴)</span>
+          <span class="legend-item"><span class="legend-line" style="background:${C.c4}"></span>ON RRP 逆回购 (右轴)</span>`;
+        drawChart('chart-main', 'tooltip-main', {
+          dates,
+          series: [
+            { label: 'WALCL', values: sl(s.walcl_t), color: C.c1, axis: 'left', fmt: v => `$${v.toFixed(2)}T` },
+            { label: 'TGA', values: sl(s.tga_t), color: C.c3, axis: 'right', fmt: v => `$${v.toFixed(2)}T` },
+            { label: 'ON RRP', values: sl(s.rrp_t), color: C.c4, axis: 'right', fmt: v => `$${v.toFixed(2)}T` }
+          ]
+        });
+      }
+
+      // 4张细分图
+      drawChart('chart-hy', 'tooltip-hy', {
+        dates, refLine: 450,
+        series: [{ label: 'HY OAS', values: sl(s.hy_oas_bp), color: C.c3, fill: true, fmt: v => `${Math.round(v)}bp` }]
+      });
+      drawChart('chart-sofr', 'tooltip-sofr', {
+        dates, refLine: 0,
+        series: [{ label: 'SOFR-IORB', values: sl(s.sofr_iorb_bp), color: C.c4, fill: true, fmt: v => `${v.toFixed(1)}bp` }]
+      });
+      drawChart('chart-tips', 'tooltip-tips', {
+        dates,
+        series: [
+          { label: '10Y TIPS', values: sl(s.tips10_pct), color: C.c1, axis: 'left', fmt: v => `${v.toFixed(2)}%` },
+          { label: 'DXY', values: sl(s.dxy), color: C.c3, axis: 'right', fmt: v => v.toFixed(1) }
+        ]
+      });
+      drawChart('chart-move', 'tooltip-move', {
+        dates, refLine: 120,
+        series: [
+          { label: 'MOVE', values: sl(s.move), color: C.error, fill: true, axis: 'left', fmt: v => v.toFixed(1) },
+          { label: 'VIX/3M', values: sl(s.vix_ratio), color: C.c2, axis: 'right', fmt: v => v.toFixed(2) }
+        ]
+      });
+    }
+
+    function renderOverview() {
+      const grid = document.getElementById('overview-grid');
+      const C = colors();
+      const mods = state.overview?.modules || [];
+      grid.innerHTML = mods.map(m => {
+        if (m.status === 'active') {
+          const col = m.regime?.level === 'red' ? C.error : m.regime?.level === 'yellow' ? C.warning : C.success;
+          return `
+            <div class="ov-card" onclick="switchTab('${m.id}')">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <span class="muted" style="font-size:12px;">已上线 · ${m.latest_date || ''}</span>
+                <span class="regime-badge" style="border-color:${col};color:${col};padding:2px 8px;">${m.regime?.short || '正常'}</span>
+              </div>
+              <div style="font-weight:600;margin-bottom:6px;">${m.title}</div>
+              <div class="mono muted" style="font-size:12px;">${(m.highlights || []).join(' · ')}</div>
+            </div>`;
+        }
+        return `
+          <div class="ov-card planned" onclick="switchTab('${m.id}')">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span class="muted" style="font-size:12px;">可扩展模块</span>
+              <span class="pill" style="padding:2px 8px;">规划中</span>
+            </div>
+            <div style="font-weight:600;margin-bottom:6px;">${m.title}</div>
+            <div class="muted" style="font-size:12px;">${m.description || ''}</div>
+          </div>`;
+      }).join('');
+    }
+
+    // ==================== 导航与控件 ====================
+    function switchTab(tab) {
+      state.tab = tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      document.getElementById('view-overview').classList.toggle('hidden', tab !== 'overview');
+      document.getElementById('view-liquidity').classList.toggle('hidden', tab !== 'liquidity');
+      const isPh = tab === 'valuation' || tab === 'breadth';
+      document.getElementById('view-placeholder').classList.toggle('hidden', !isPh);
+
+      if (tab === 'valuation') {
+        document.getElementById('ph-title').textContent = '估值与利率模块（预留扩展位）';
+        document.getElementById('ph-desc').textContent = '后续新增 scripts/fetch_valuation.py 输出 docs/data/valuation.json 后即可在此展示标普500远期PE、ERP 与美债期限利差。';
+      } else if (tab === 'breadth') {
+        document.getElementById('ph-title').textContent = '市场宽度与情绪模块（预留扩展位）';
+        document.getElementById('ph-desc').textContent = '后续新增 scripts/fetch_breadth.py 输出 docs/data/breadth.json 后即可在此展示等权/市值加权比 (RSP/SPY) 与市场宽度。';
+      }
+      if (tab === 'liquidity' && state.liq) requestAnimationFrame(renderLiquidity);
+      if (tab === 'overview' && state.overview) renderOverview();
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+    document.querySelectorAll('[data-range]').forEach(b => {
+      b.addEventListener('click', () => {
+        state.range = Number(b.dataset.range);
+        document.querySelectorAll('[data-range]').forEach(x => x.classList.toggle('active', x === b));
+        renderLiquidity();
+      });
+    });
+    document.querySelectorAll('[data-mainmode]').forEach(b => {
+      b.addEventListener('click', () => {
+        state.mainMode = b.dataset.mainmode;
+        document.querySelectorAll('[data-mainmode]').forEach(x => x.classList.toggle('active', x === b));
+        renderLiquidity();
+      });
+    });
+    window.addEventListener('resize', () => { if (state.tab === 'liquidity' && state.liq) renderLiquidity(); });
+
+    // ==================== 启动拉取 JSON ====================
+    async function boot() {
+      const bust = `?t=${Date.now()}`;
+      try {
+        const [liqRes, ovRes] = await Promise.all([
+          fetch(`./data/liquidity.json${bust}`),
+          fetch(`./data/overview.json${bust}`)
+        ]);
+        if (!liqRes.ok) throw new Error(`HTTP ${liqRes.status} loading liquidity.json`);
+        state.liq = await liqRes.json();
+        if (ovRes.ok) state.overview = await ovRes.json();
+        renderOverview();
+        renderLiquidity();
+      } catch (err) {
+        document.getElementById('banner-error').classList.remove('hidden');
+        document.getElementById('banner-error-msg').textContent = `加载数据失败（${err.message}）。请确认 GitHub Actions 已成功运行并生成 docs/data/liquidity.json。`;
+        document.getElementById('status-dot').style.background = 'var(--warning)';
+        document.getElementById('updated-label').textContent = '等待首次数据更新';
+      }
+    }
+    boot();
+  </script>
+</body>
+</html>
