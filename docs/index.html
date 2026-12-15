@@ -206,7 +206,7 @@
       <nav aria-label="看板模块">
         <button data-tab="overview" class="tab-btn">总览 Overview</button>
         <button data-tab="liquidity" class="tab-btn active">宏观流动性 Liquidity</button>
-        <button data-tab="valuation" class="tab-btn">估值与利率 Valuation<span class="tab-tag">规划中</span></button>
+        <button data-tab="earnings" class="tab-btn">盈利预期 Earnings</button>
         <button data-tab="breadth" class="tab-btn">市场宽度 Breadth<span class="tab-tag">规划中</span></button>
       </nav>
     </header>
@@ -394,6 +394,160 @@
       </div>
     </section>
 
+    <!-- ==================== 模块 2：盈利预期 Earnings ==================== -->
+    <section id="view-earnings" class="hidden stack">
+      <!-- 控制与状态条 -->
+      <div class="card ctrl-bar">
+        <div class="regime-wrap">
+          <span class="muted" style="font-size: 12px;">盈利预期状态：</span>
+          <span id="eps-regime-pill" class="regime-badge">
+            <span id="eps-regime-dot" class="dot"></span>
+            <span id="eps-regime-text">--</span>
+          </span>
+          <span id="eps-regime-hint" class="muted" style="font-size: 12px;"></span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <div class="seg-group" aria-label="盈利主图模式">
+            <button data-epsmode="abs" class="seg-btn active">EPS 绝对值 + 价格</button>
+            <button data-epsmode="norm" class="seg-btn">归一化上修 (起点=100)</button>
+          </div>
+          <div class="seg-group mono" aria-label="盈利时间跨度">
+            <button data-epsrange="30" class="seg-btn">3M</button>
+            <button data-epsrange="60" class="seg-btn">6M</button>
+            <button data-epsrange="999" class="seg-btn active">YTD / ALL</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4张核心 KPI 卡 -->
+      <div class="grid-kpi">
+        <div class="card">
+          <div class="kpi-head"><span>SPX · 2027E EPS</span><span class="mono">SPX Index</span></div>
+          <div class="kpi-val-row">
+            <span id="eps-spx27" class="kpi-val mono">--</span>
+            <span id="eps-spx27-ytd" class="kpi-chg mono">--</span>
+          </div>
+          <div class="kpi-sub"><span id="eps-spx27-pe" class="mono">27E P/E: --</span><span id="eps-spx27-1m" class="mono">近1M: --</span></div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-head"><span>SPX · 2028E EPS</span><span class="mono">SPX Index</span></div>
+          <div class="kpi-val-row">
+            <span id="eps-spx28" class="kpi-val mono">--</span>
+            <span id="eps-spx28-ytd" class="kpi-chg mono">--</span>
+          </div>
+          <div class="kpi-sub"><span id="eps-spx28-pe" class="mono">28E P/E: --</span><span id="eps-spx-yoy" class="mono">28/27增速: --</span></div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-head"><span>SOX · 2027E EPS</span><span class="mono">SOX Index</span></div>
+          <div class="kpi-val-row">
+            <span id="eps-sox27" class="kpi-val mono">--</span>
+            <span id="eps-sox27-ytd" class="kpi-chg mono">--</span>
+          </div>
+          <div class="kpi-sub"><span id="eps-sox27-pe" class="mono">27E P/E: --</span><span id="eps-sox27-1m" class="mono">近1M: --</span></div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-head"><span>SOX · 2028E EPS</span><span class="mono">SOX Index</span></div>
+          <div class="kpi-val-row">
+            <span id="eps-sox28" class="kpi-val mono">--</span>
+            <span id="eps-sox28-ytd" class="kpi-chg mono">--</span>
+          </div>
+          <div class="kpi-sub"><span id="eps-sox28-pe" class="mono">28E P/E: --</span><span id="eps-sox-yoy" class="mono">28/27增速: --</span></div>
+        </div>
+      </div>
+
+      <!-- 双主图：SPX & SOX -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="chart-head">
+            <div>
+              <h2 id="eps-title-spx" class="chart-title">SPX 盈利预期演变：2027E / 2028E vs 指数价格</h2>
+              <p id="eps-sub-spx" class="chart-sub">左轴: 一致预期 EPS ($) · 右轴: SPX 点位</p>
+            </div>
+            <div id="eps-leg-spx" class="legend"></div>
+          </div>
+          <div class="canvas-box tall">
+            <canvas id="chart-eps-spx"></canvas>
+            <div id="tip-eps-spx" class="tooltip mono hidden"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="chart-head">
+            <div>
+              <h2 id="eps-title-sox" class="chart-title">SOX 盈利预期演变：2027E / 2028E vs 指数价格</h2>
+              <p id="eps-sub-sox" class="chart-sub">左轴: 一致预期 EPS ($) · 右轴: SOX 点位</p>
+            </div>
+            <div id="eps-leg-sox" class="legend"></div>
+          </div>
+          <div class="canvas-box tall">
+            <canvas id="chart-eps-sox"></canvas>
+            <div id="tip-eps-sox" class="tooltip mono hidden"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 远期估值 & 相对盈利动量 -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="chart-head">
+            <div>
+              <h3 class="chart-title">隐含远期估值 (2027E / 2028E Forward P/E)</h3>
+              <p class="chart-sub">实线: 2027E P/E · 虚线: 2028E P/E · 识别拔估值还是盈利消化估值</p>
+            </div>
+            <div id="eps-leg-pe" class="legend"></div>
+          </div>
+          <div class="canvas-box">
+            <canvas id="chart-eps-pe"></canvas>
+            <div id="tip-eps-pe" class="tooltip mono hidden"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="chart-head">
+            <div>
+              <h3 class="chart-title">相对盈利上修动量：SOX vs SPX (起点=100)</h3>
+              <p class="chart-sub">对比半导体与大盘 2027E / 2028E 盈利预期斜率</p>
+            </div>
+            <div id="eps-leg-rel" class="legend"></div>
+          </div>
+          <div class="canvas-box">
+            <canvas id="chart-eps-rel"></canvas>
+            <div id="tip-eps-rel" class="tooltip mono hidden"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 上修节奏汇总表 -->
+      <div class="card">
+        <div class="chart-head">
+          <div>
+            <h3 class="chart-title">盈利预期上修节奏与远期估值汇总表</h3>
+            <p id="eps-source-note" class="chart-sub">数据来源：Bloomberg BQL (上传自 data/eps/) + Yahoo Finance 每日价格</p>
+          </div>
+          <span id="eps-asof-badge" class="pill mono">EPS 截至: --</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>指标序列</th>
+                <th class="text-right">最新 EPS</th>
+                <th class="text-right">近 2 周</th>
+                <th class="text-right">近 1 月</th>
+                <th class="text-right">近 3 月</th>
+                <th class="text-right">区间累计 (YTD)</th>
+                <th class="text-right">隐含 P/E</th>
+              </tr>
+            </thead>
+            <tbody id="eps-rev-tbody" class="mono"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== 规划中模块占位 ==================== -->
     <section id="view-placeholder" class="hidden">
       <div class="card center-box">
@@ -407,7 +561,7 @@
 
     <footer>
       <span id="footer-date">最新数据日期: --</span>
-      <span>Powered by FRED, Yahoo Finance &amp; GitHub Actions</span>
+      <span>Powered by FRED, Yahoo Finance, Bloomberg Uploads &amp; GitHub Actions</span>
     </footer>
   </div>
 
@@ -416,7 +570,10 @@
       tab: 'liquidity',
       range: 252,
       mainMode: 'spy',
+      epsMode: 'abs',
+      epsRange: 999,
       liq: null,
+      eps: null,
       overview: null
     };
 
@@ -426,6 +583,8 @@
       localStorage.setItem('macro-theme', theme);
       document.getElementById('theme-toggle').textContent = theme === 'dark' ? '切换浅色' : '切换深色';
       if (state.liq) renderLiquidity();
+      if (state.eps) renderEarnings();
+      if (state.overview) renderOverview();
     }
     const savedTheme = localStorage.getItem('macro-theme') || 'dark';
     document.documentElement.setAttribute('data-theme', savedTheme);
@@ -577,8 +736,10 @@
             ctx.restore();
           }
 
+          ctx.save();
           ctx.strokeStyle = s.color;
           ctx.lineWidth = s.width || 1.9;
+          if (s.dashed) ctx.setLineDash([5, 4]);
           ctx.beginPath();
           let penDown = false;
           s.values.forEach((v, i) => {
@@ -588,6 +749,7 @@
             else ctx.lineTo(x, y);
           });
           ctx.stroke();
+          ctx.restore();
         });
 
         // 悬停十字准星
@@ -837,23 +999,173 @@
       }).join('');
     }
 
+    // ==================== 渲染盈利预期页面 ====================
+    function renderEarnings() {
+      const data = state.eps;
+      if (!data) return;
+      const C = colors();
+      const k = data.kpis;
+      const s = data.series;
+      const r = data.regime;
+
+      const rColor = r.level === 'red' ? C.error : r.level === 'yellow' ? C.warning : C.success;
+      const pill = document.getElementById('eps-regime-pill');
+      pill.style.borderColor = rColor;
+      pill.style.color = rColor;
+      document.getElementById('eps-regime-dot').style.background = rColor;
+      document.getElementById('eps-regime-text').textContent = r.label;
+      document.getElementById('eps-regime-hint').textContent = r.summary;
+
+      const fmtPct = v => v == null ? '--' : `${v >= 0 ? '+' : ''}${v.toFixed(1)}%`;
+      const setPctEl = (id, v, suffix = '') => {
+        const el = document.getElementById(id);
+        el.textContent = v == null ? '--' : `${v >= 0 ? '+' : ''}${v.toFixed(1)}%${suffix}`;
+        el.style.color = v == null ? C.muted : v >= 0 ? C.success : C.error;
+      };
+
+      document.getElementById('eps-spx27').textContent = k.spx_27 != null ? `$${k.spx_27.toFixed(2)}` : 'N/A';
+      setPctEl('eps-spx27-ytd', k.spx_27_ytd, ' YTD');
+      document.getElementById('eps-spx27-pe').textContent = k.spx_pe_27 != null ? `27E P/E: ${k.spx_pe_27.toFixed(1)}x` : '27E P/E: --';
+      document.getElementById('eps-spx27-1m').textContent = `近1M: ${fmtPct(k.spx_27_1m)}`;
+
+      document.getElementById('eps-spx28').textContent = k.spx_28 != null ? `$${k.spx_28.toFixed(2)}` : 'N/A';
+      setPctEl('eps-spx28-ytd', k.spx_28_ytd, ' YTD');
+      document.getElementById('eps-spx28-pe').textContent = k.spx_pe_28 != null ? `28E P/E: ${k.spx_pe_28.toFixed(1)}x` : '28E P/E: --';
+      document.getElementById('eps-spx-yoy').textContent = k.spx_yoy_28_27 != null ? `28/27增速: +${k.spx_yoy_28_27.toFixed(1)}%` : '28/27增速: --';
+
+      document.getElementById('eps-sox27').textContent = k.sox_27 != null ? `$${k.sox_27.toFixed(2)}` : 'N/A';
+      setPctEl('eps-sox27-ytd', k.sox_27_ytd, ' YTD');
+      document.getElementById('eps-sox27-pe').textContent = k.sox_pe_27 != null ? `27E P/E: ${k.sox_pe_27.toFixed(1)}x` : '27E P/E: --';
+      document.getElementById('eps-sox27-1m').textContent = `近1M: ${fmtPct(k.sox_27_1m)}`;
+
+      document.getElementById('eps-sox28').textContent = k.sox_28 != null ? `$${k.sox_28.toFixed(2)}` : 'N/A';
+      setPctEl('eps-sox28-ytd', k.sox_28_ytd, ' YTD');
+      document.getElementById('eps-sox28-pe').textContent = k.sox_pe_28 != null ? `28E P/E: ${k.sox_pe_28.toFixed(1)}x` : '28E P/E: --';
+      document.getElementById('eps-sox-yoy').textContent = k.sox_yoy_28_27 != null ? `28/27增速: +${k.sox_yoy_28_27.toFixed(1)}%` : '28/27增速: --';
+
+      document.getElementById('eps-asof-badge').textContent = `EPS 截至: ${data.latest_eps_date}`;
+      document.getElementById('eps-source-note').textContent = `数据源: ${data.source_file || 'data/eps/'} + Yahoo Finance 每日价格`;
+
+      const pctSpan = v => {
+        if (v == null) return '<span class="muted">--</span>';
+        const col = v >= 0 ? C.success : C.error;
+        return `<span style="color:${col};font-weight:600;">${v >= 0 ? '+' : ''}${v.toFixed(1)}%</span>`;
+      };
+      document.getElementById('eps-rev-tbody').innerHTML = (data.revisions_table || []).map(row => `
+        <tr>
+          <td style="font-weight:500;">${row.name}</td>
+          <td class="text-right" style="font-weight:600;">${row.latest != null ? '$' + row.latest.toFixed(2) : '--'}</td>
+          <td class="text-right">${pctSpan(row.rev_2w)}</td>
+          <td class="text-right">${pctSpan(row.rev_1m)}</td>
+          <td class="text-right">${pctSpan(row.rev_3m)}</td>
+          <td class="text-right">${pctSpan(row.rev_ytd)}</td>
+          <td class="text-right">${row.fwd_pe != null ? row.fwd_pe.toFixed(1) + 'x' : '--'}</td>
+        </tr>`).join('');
+
+      if (state.tab !== 'earnings') return;
+
+      const total = s.dates.length;
+      const start = Math.max(0, total - state.epsRange);
+      const sl = arr => (arr || []).slice(start);
+      const dates = sl(s.dates);
+      const norm = arr => {
+        const base = arr.find(v => v != null && v > 0);
+        return base ? arr.map(v => v == null ? null : +(v / base * 100).toFixed(2)) : arr;
+      };
+      const legItem = (color, text, dashed) =>
+        `<span class="legend-item"><span class="legend-line" style="${dashed ? 'border-top:2px dashed ' + color + ';height:0;' : 'background:' + color}"></span>${text}</span>`;
+
+      if (state.epsMode === 'abs') {
+        document.getElementById('eps-title-spx').textContent = 'SPX 盈利预期演变：2027E / 2028E vs 指数价格';
+        document.getElementById('eps-sub-spx').textContent = '左轴: 一致预期 EPS ($) · 右轴: SPX 点位';
+        document.getElementById('eps-leg-spx').innerHTML = legItem(C.c1, '2027E') + legItem(C.c4, '2028E', true) + legItem(C.c2, 'SPX价格(右)');
+        drawChart('chart-eps-spx', 'tip-eps-spx', {
+          dates,
+          series: [
+            { label: 'SPX 27E', values: sl(s.spx_27), color: C.c1, axis: 'left', fmt: v => `$${v.toFixed(1)}` },
+            { label: 'SPX 28E', values: sl(s.spx_28), color: C.c4, axis: 'left', dashed: true, fmt: v => `$${v.toFixed(1)}` },
+            { label: 'SPX 价格', values: sl(s.spx_px), color: C.c2, axis: 'right', width: 1.5, fmt: v => Math.round(v).toLocaleString() }
+          ]
+        });
+
+        document.getElementById('eps-title-sox').textContent = 'SOX 盈利预期演变：2027E / 2028E vs 指数价格';
+        document.getElementById('eps-sub-sox').textContent = '左轴: 一致预期 EPS ($) · 右轴: SOX 点位';
+        document.getElementById('eps-leg-sox').innerHTML = legItem(C.c3, '2027E') + legItem(C.c4, '2028E', true) + legItem(C.c2, 'SOX价格(右)');
+        drawChart('chart-eps-sox', 'tip-eps-sox', {
+          dates,
+          series: [
+            { label: 'SOX 27E', values: sl(s.sox_27), color: C.c3, axis: 'left', fmt: v => `$${v.toFixed(1)}` },
+            { label: 'SOX 28E', values: sl(s.sox_28), color: C.c4, axis: 'left', dashed: true, fmt: v => `$${v.toFixed(1)}` },
+            { label: 'SOX 价格', values: sl(s.sox_px), color: C.c2, axis: 'right', width: 1.5, fmt: v => Math.round(v).toLocaleString() }
+          ]
+        });
+      } else {
+        document.getElementById('eps-title-spx').textContent = 'SPX 上修斜率对比：2027E / 2028E / 价格 (起点=100)';
+        document.getElementById('eps-sub-spx').textContent = '直观对比盈利上修与股价涨幅的剪刀差';
+        document.getElementById('eps-leg-spx').innerHTML = legItem(C.c1, '2027E') + legItem(C.c4, '2028E', true) + legItem(C.c2, 'SPX价格');
+        drawChart('chart-eps-spx', 'tip-eps-spx', {
+          dates,
+          series: [
+            { label: 'SPX 27E', values: norm(sl(s.spx_27)), color: C.c1, fmt: v => v.toFixed(1) },
+            { label: 'SPX 28E', values: norm(sl(s.spx_28)), color: C.c4, dashed: true, fmt: v => v.toFixed(1) },
+            { label: 'SPX 价格', values: norm(sl(s.spx_px)), color: C.c2, width: 1.5, fmt: v => v.toFixed(1) }
+          ]
+        });
+
+        document.getElementById('eps-title-sox').textContent = 'SOX 上修斜率对比：2027E / 2028E / 价格 (起点=100)';
+        document.getElementById('eps-sub-sox').textContent = '直观对比半导体盈利上修与股价涨幅的剪刀差';
+        document.getElementById('eps-leg-sox').innerHTML = legItem(C.c3, '2027E') + legItem(C.c4, '2028E', true) + legItem(C.c2, 'SOX价格');
+        drawChart('chart-eps-sox', 'tip-eps-sox', {
+          dates,
+          series: [
+            { label: 'SOX 27E', values: norm(sl(s.sox_27)), color: C.c3, fmt: v => v.toFixed(1) },
+            { label: 'SOX 28E', values: norm(sl(s.sox_28)), color: C.c4, dashed: true, fmt: v => v.toFixed(1) },
+            { label: 'SOX 价格', values: norm(sl(s.sox_px)), color: C.c2, width: 1.5, fmt: v => v.toFixed(1) }
+          ]
+        });
+      }
+
+      document.getElementById('eps-leg-pe').innerHTML =
+        legItem(C.c1, 'SPX 27E') + legItem(C.c1, '28E', true) + legItem(C.c3, 'SOX 27E') + legItem(C.c3, '28E', true);
+      drawChart('chart-eps-pe', 'tip-eps-pe', {
+        dates,
+        series: [
+          { label: 'SPX 27E P/E', values: sl(s.spx_pe_27), color: C.c1, fmt: v => `${v.toFixed(1)}x` },
+          { label: 'SPX 28E P/E', values: sl(s.spx_pe_28), color: C.c1, dashed: true, width: 1.5, fmt: v => `${v.toFixed(1)}x` },
+          { label: 'SOX 27E P/E', values: sl(s.sox_pe_27), color: C.c3, fmt: v => `${v.toFixed(1)}x` },
+          { label: 'SOX 28E P/E', values: sl(s.sox_pe_28), color: C.c3, dashed: true, width: 1.5, fmt: v => `${v.toFixed(1)}x` }
+        ]
+      });
+
+      document.getElementById('eps-leg-rel').innerHTML =
+        legItem(C.c3, 'SOX 27E') + legItem(C.c4, 'SOX 28E', true) + legItem(C.c1, 'SPX 27E') + legItem(C.c2, 'SPX 28E', true);
+      drawChart('chart-eps-rel', 'tip-eps-rel', {
+        dates,
+        series: [
+          { label: 'SOX 27E', values: norm(sl(s.sox_27)), color: C.c3, fmt: v => v.toFixed(1) },
+          { label: 'SOX 28E', values: norm(sl(s.sox_28)), color: C.c4, dashed: true, fmt: v => v.toFixed(1) },
+          { label: 'SPX 27E', values: norm(sl(s.spx_27)), color: C.c1, fmt: v => v.toFixed(1) },
+          { label: 'SPX 28E', values: norm(sl(s.spx_28)), color: C.c2, dashed: true, fmt: v => v.toFixed(1) }
+        ]
+      });
+    }
+
     // ==================== 导航与控件 ====================
     function switchTab(tab) {
       state.tab = tab;
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
       document.getElementById('view-overview').classList.toggle('hidden', tab !== 'overview');
       document.getElementById('view-liquidity').classList.toggle('hidden', tab !== 'liquidity');
-      const isPh = tab === 'valuation' || tab === 'breadth';
+      document.getElementById('view-earnings').classList.toggle('hidden', tab !== 'earnings');
+      const isPh = tab === 'breadth';
       document.getElementById('view-placeholder').classList.toggle('hidden', !isPh);
 
-      if (tab === 'valuation') {
-        document.getElementById('ph-title').textContent = '估值与利率模块（预留扩展位）';
-        document.getElementById('ph-desc').textContent = '后续新增 scripts/fetch_valuation.py 输出 docs/data/valuation.json 后即可在此展示标普500远期PE、ERP 与美债期限利差。';
-      } else if (tab === 'breadth') {
+      if (tab === 'breadth') {
         document.getElementById('ph-title').textContent = '市场宽度与情绪模块（预留扩展位）';
         document.getElementById('ph-desc').textContent = '后续新增 scripts/fetch_breadth.py 输出 docs/data/breadth.json 后即可在此展示等权/市值加权比 (RSP/SPY) 与市场宽度。';
       }
       if (tab === 'liquidity' && state.liq) requestAnimationFrame(renderLiquidity);
+      if (tab === 'earnings' && state.eps) requestAnimationFrame(renderEarnings);
       if (tab === 'overview' && state.overview) renderOverview();
     }
 
@@ -872,21 +1184,41 @@
         renderLiquidity();
       });
     });
-    window.addEventListener('resize', () => { if (state.tab === 'liquidity' && state.liq) renderLiquidity(); });
+    document.querySelectorAll('[data-epsmode]').forEach(b => {
+      b.addEventListener('click', () => {
+        state.epsMode = b.dataset.epsmode;
+        document.querySelectorAll('[data-epsmode]').forEach(x => x.classList.toggle('active', x === b));
+        renderEarnings();
+      });
+    });
+    document.querySelectorAll('[data-epsrange]').forEach(b => {
+      b.addEventListener('click', () => {
+        state.epsRange = Number(b.dataset.epsrange);
+        document.querySelectorAll('[data-epsrange]').forEach(x => x.classList.toggle('active', x === b));
+        renderEarnings();
+      });
+    });
+    window.addEventListener('resize', () => {
+      if (state.tab === 'liquidity' && state.liq) renderLiquidity();
+      if (state.tab === 'earnings' && state.eps) renderEarnings();
+    });
 
     // ==================== 启动拉取 JSON ====================
     async function boot() {
       const bust = `?t=${Date.now()}`;
       try {
-        const [liqRes, ovRes] = await Promise.all([
+        const [liqRes, epsRes, ovRes] = await Promise.all([
           fetch(`./data/liquidity.json${bust}`),
+          fetch(`./data/eps.json${bust}`).catch(() => ({ ok: false })),
           fetch(`./data/overview.json${bust}`)
         ]);
         if (!liqRes.ok) throw new Error(`HTTP ${liqRes.status} loading liquidity.json`);
         state.liq = await liqRes.json();
+        if (epsRes && epsRes.ok) state.eps = await epsRes.json();
         if (ovRes.ok) state.overview = await ovRes.json();
         renderOverview();
         renderLiquidity();
+        if (state.eps) renderEarnings();
       } catch (err) {
         document.getElementById('banner-error').classList.remove('hidden');
         document.getElementById('banner-error-msg').textContent = `加载数据失败（${err.message}）。请确认 GitHub Actions 已成功运行并生成 docs/data/liquidity.json。`;

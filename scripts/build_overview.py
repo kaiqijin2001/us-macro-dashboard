@@ -30,7 +30,26 @@ def main() -> int:
                 "highlights": [
                     f"净流动性 ${liq['kpis'].get('net_liq_t', 'N/A')}T",
                     f"HY OAS {liq['kpis'].get('hy_oas_bp', 'N/A')} bp",
-                    f"SOFR-IORB {liq['kpis'].get('sofr_iorb_bp', 'N/A')} bp",
+                    f"SOFR-上限 {liq['kpis'].get('sofr_upper_bp', 'N/A')} bp",
+                ],
+            }
+        )
+
+    eps_path = DATA_DIR / "eps.json"
+    if eps_path.exists():
+        eps = json.loads(eps_path.read_text(encoding="utf-8"))
+        k = eps.get("kpis", {})
+        modules.append(
+            {
+                "id": "earnings",
+                "title": "盈利预期 (SPX & SOX)",
+                "status": "active",
+                "latest_date": eps.get("latest_eps_date"),
+                "regime": eps.get("regime"),
+                "highlights": [
+                    f"SPX 27E ${k.get('spx_27', 'N/A')} ({k.get('spx_27_ytd', 'N/A')}% YTD)",
+                    f"SOX 27E ${k.get('sox_27', 'N/A')} ({k.get('sox_27_ytd', 'N/A')}% YTD)",
+                    f"28E P/E: {k.get('spx_pe_28', 'N/A')}x / {k.get('sox_pe_28', 'N/A')}x",
                 ],
             }
         )
@@ -38,12 +57,6 @@ def main() -> int:
     # Planned extensible modules
     modules.extend(
         [
-            {
-                "id": "valuation",
-                "title": "估值与股权风险溢价 (ERP)",
-                "status": "planned",
-                "description": "预留模块：未来可接入标普500远期PE、ERP、美债期限利差 (10Y-2Y)。",
-            },
             {
                 "id": "breadth",
                 "title": "市场宽度与情绪指标",

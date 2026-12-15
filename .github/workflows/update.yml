@@ -4,6 +4,10 @@ on:
   schedule:
     # Run Mon-Fri at 23:30 UTC (after US market close / 07:30 CST next morning)
     - cron: "30 23 * * 1-5"
+  push:
+    branches: [main]
+    paths:
+      - "data/eps/**"
   workflow_dispatch:
 
 permissions:
@@ -33,6 +37,9 @@ jobs:
 
       - name: Fetch US Macro Liquidity module
         run: python scripts/fetch_liquidity.py
+
+      - name: Process Earnings Expectations (SPX & SOX) module
+        run: python scripts/fetch_eps.py
 
       - name: Build multi-module overview
         run: python scripts/build_overview.py
