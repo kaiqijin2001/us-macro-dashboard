@@ -60,6 +60,9 @@ def compute_liquidity_payload(
     df["sofr_iorb_bp"] = (
         pd.to_numeric(df["SOFR"], errors="coerce") - pd.to_numeric(df["IORB"], errors="coerce")
     ) * 100.0
+    df["sofr_upper_bp"] = (
+        pd.to_numeric(df["SOFR"], errors="coerce") - pd.to_numeric(df["DFEDTARU"], errors="coerce")
+    ) * 100.0
     df["tips10_pct"] = pd.to_numeric(df["DFII10"], errors="coerce")
     df["nfci"] = pd.to_numeric(df["NFCI"], errors="coerce")
 
@@ -96,6 +99,7 @@ def compute_liquidity_payload(
     hy_now = latest_val("hy_oas_bp")
     hy_20d_chg = delta_val("hy_oas_bp", periods=20, pct=False)
     sofr_now = latest_val("sofr_iorb_bp")
+    sofr_upper_now = latest_val("sofr_upper_bp")
     tips_now = latest_val("tips10_pct")
     dxy_now = latest_val("dxy")
     move_now = latest_val("move")
@@ -122,6 +126,13 @@ def compute_liquidity_payload(
         add_alert("短端回购压力 (SOFR - IORB)", "利差 > +5 bp", f"{sofr_now:+.1f} bp", lvl)
     else:
         add_alert("短端回购压力 (SOFR - IORB)", "利差 > +5 bp", "N/A", "green")
+
+    # Rule 2b: SOFR vs Fed Funds Upper Target (Corridor Ceiling)
+    if sofr_upper_now is not None:
+        lvl = "red" if sofr_upper_now > 0.0 else ("yellow" if sofr_upper_now > -3.0 else "green")
+        add_alert("利率走廊突破 (SOFR - 目标上限)", "击穿上限 > 0 bp", f"{sofr_upper_now:+.1f} bp", lvl)
+    else:
+        add_alert("利率走廊突破 (SOFR - 目标上限)", "击穿上限 > 0 bp", "N/A", "green")
 
     # Rule 3: HY OAS
     if hy_now is not None:
@@ -198,6 +209,7 @@ def compute_liquidity_payload(
             "hy_oas_bp": safe_round(hy_now, 0),
             "hy_oas_20d_chg": safe_round(hy_20d_chg, 0),
             "sofr_iorb_bp": safe_round(sofr_now, 1),
+            "sofr_upper_bp": safe_round(sofr_upper_now, 1),
             "tips10_pct": safe_round(tips_now, 2),
             "dxy": safe_round(dxy_now, 2),
             "move": safe_round(move_now, 1),
@@ -214,6 +226,7 @@ def compute_liquidity_payload(
             "sp500": to_list("sp500", 1),
             "hy_oas_bp": to_list("hy_oas_bp", 0),
             "sofr_iorb_bp": to_list("sofr_iorb_bp", 1),
+            "sofr_upper_bp": to_list("sofr_upper_bp", 1),
             "tips10_pct": to_list("tips10_pct", 2),
             "dxy": to_list("dxy", 2),
             "move": to_list("move", 1),
@@ -237,6 +250,7 @@ def main() -> int:
         "BAMLH0A0HYM2": _fetch_optional(fetch_fred_series, "HY_OAS", warnings, series_id="BAMLH0A0HYM2", start_date=start),
         "SOFR": _fetch_optional(fetch_fred_series, "SOFR", warnings, series_id="SOFR", start_date=start),
         "IORB": _fetch_optional(fetch_fred_series, "IORB", warnings, series_id="IORB", start_date=start),
+        "DFEDTARU": _fetch_optional(fetch_fred_series, "DFEDTARU", warnings, series_id="DFEDTARU", start_date=start),
         "DFII10": _fetch_optional(fetch_fred_series, "DFII10", warnings, series_id="DFII10", start_date=start),
         "NFCI": _fetch_optional(fetch_fred_series, "NFCI", warnings, series_id="NFCI", start_date=start),
         # Yahoo Finance market series

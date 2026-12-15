@@ -275,12 +275,12 @@
         </div>
 
         <div class="card">
-          <div class="kpi-head"><span>短端资金压力</span><span class="mono">SOFR - IORB</span></div>
+          <div class="kpi-head"><span>短端资金与利率走廊</span><span class="mono">SOFR / IORB / 上限</span></div>
           <div class="kpi-val-row">
             <span id="kpi-sofr" class="kpi-val mono">--</span>
             <span id="kpi-sofr-chg" class="kpi-chg mono">--</span>
           </div>
-          <div class="kpi-sub"><span>红线: &gt;+5 bp</span><span id="kpi-sofr-status">--</span></div>
+          <div class="kpi-sub"><span id="kpi-sofr-corridor" class="mono">距走廊上限: --</span><span id="kpi-sofr-status">--</span></div>
           <div class="bar-bg"><div id="kpi-sofr-bar" class="bar-fill" style="width: 0%; background: var(--success);"></div></div>
         </div>
 
@@ -329,8 +329,8 @@
         <div class="card">
           <div class="chart-head">
             <div>
-              <h3 class="chart-title">银行间短端压力 (SOFR - IORB)</h3>
-              <p class="chart-sub">单位: bp · 持续 &gt; 0bp 提示回购市场资金趋紧</p>
+              <h3 class="chart-title">短端资金与利率走廊突破 (SOFR - IORB / 上限)</h3>
+              <p class="chart-sub">单位: bp · 紫: SOFR-IORB · 红: SOFR-走廊上限 (&gt;0 击穿走廊)</p>
             </div>
             <span id="sub-sofr-val" class="mono" style="font-size: 12px; font-weight: 600;">--</span>
           </div>
@@ -684,16 +684,21 @@
         hyBar.style.background = k.hy_oas_bp < 380 ? C.success : k.hy_oas_bp < 450 ? C.warning : C.error;
       }
 
-      // KPI 3: SOFR - IORB
+      // KPI 3: SOFR - IORB & Corridor Upper Bound
       document.getElementById('kpi-sofr').textContent = k.sofr_iorb_bp != null ? `${k.sofr_iorb_bp >= 0 ? '+' : ''}${k.sofr_iorb_bp.toFixed(1)} bp` : 'N/A';
       const sfEl = document.getElementById('kpi-sofr-chg');
+      const upperBreach = k.sofr_upper_bp != null && k.sofr_upper_bp > 0;
+      const upperNear = k.sofr_upper_bp != null && k.sofr_upper_bp > -3;
+      document.getElementById('kpi-sofr-corridor').textContent = k.sofr_upper_bp != null
+        ? `距走廊上限: ${k.sofr_upper_bp >= 0 ? '+' : ''}${k.sofr_upper_bp.toFixed(1)} bp`
+        : '距走廊上限: N/A';
       if (k.sofr_iorb_bp != null) {
-        sfEl.textContent = k.sofr_iorb_bp <= 0 ? '充裕正常' : k.sofr_iorb_bp <= 5 ? '边际趋紧' : '突破红线';
-        sfEl.style.color = k.sofr_iorb_bp <= 0 ? C.success : k.sofr_iorb_bp <= 5 ? C.warning : C.error;
-        document.getElementById('kpi-sofr-status').textContent = k.sofr_iorb_bp <= 0 ? '正常' : k.sofr_iorb_bp <= 5 ? '关注' : '紧张';
+        sfEl.textContent = upperBreach ? '击穿走廊上限' : k.sofr_iorb_bp <= 0 ? '充裕正常' : k.sofr_iorb_bp <= 5 ? '边际趋紧' : '突破IORB';
+        sfEl.style.color = (upperBreach || k.sofr_iorb_bp > 5) ? C.error : (upperNear || k.sofr_iorb_bp > 0) ? C.warning : C.success;
+        document.getElementById('kpi-sofr-status').textContent = (upperBreach || k.sofr_iorb_bp > 5) ? '紧张' : (upperNear || k.sofr_iorb_bp > 0) ? '关注' : '正常';
         const sfBar = document.getElementById('kpi-sofr-bar');
         sfBar.style.width = `${Math.max(10, Math.min(100, Math.round((k.sofr_iorb_bp + 10) * 4)))}%`;
-        sfBar.style.background = k.sofr_iorb_bp <= 0 ? C.success : k.sofr_iorb_bp <= 5 ? C.warning : C.error;
+        sfBar.style.background = (upperBreach || k.sofr_iorb_bp > 5) ? C.error : (upperNear || k.sofr_iorb_bp > 0) ? C.warning : C.success;
       }
 
       // KPI 4: MOVE & VIX/3M
@@ -713,7 +718,7 @@
 
       // 子图角标与 NFCI
       document.getElementById('sub-hy-val').textContent = k.hy_oas_bp != null ? `${Math.round(k.hy_oas_bp)} bp` : 'N/A';
-      document.getElementById('sub-sofr-val').textContent = k.sofr_iorb_bp != null ? `${k.sofr_iorb_bp >= 0 ? '+' : ''}${k.sofr_iorb_bp.toFixed(1)} bp` : 'N/A';
+      document.getElementById('sub-sofr-val').textContent = `${k.sofr_iorb_bp != null ? (k.sofr_iorb_bp >= 0 ? '+' : '') + k.sofr_iorb_bp.toFixed(1) : 'N/A'} / ${k.sofr_upper_bp != null ? (k.sofr_upper_bp >= 0 ? '+' : '') + k.sofr_upper_bp.toFixed(1) : 'N/A'} bp`;
       document.getElementById('sub-tips-val').textContent = `${k.tips10_pct != null ? k.tips10_pct.toFixed(2) + '%' : 'N/A'} / ${k.dxy != null ? k.dxy.toFixed(1) : 'N/A'}`;
       document.getElementById('sub-move-val').textContent = `${k.move != null ? k.move.toFixed(1) : 'N/A'} / ${k.vix_ratio != null ? k.vix_ratio.toFixed(2) : 'N/A'}`;
       document.getElementById('nfci-badge').textContent = `芝加哥联储 NFCI: ${k.nfci != null ? k.nfci.toFixed(2) : 'N/A'}`;
@@ -782,7 +787,10 @@
       });
       drawChart('chart-sofr', 'tooltip-sofr', {
         dates, refLine: 0,
-        series: [{ label: 'SOFR-IORB', values: sl(s.sofr_iorb_bp), color: C.c4, fill: true, fmt: v => `${v.toFixed(1)}bp` }]
+        series: [
+          { label: 'SOFR-IORB', values: sl(s.sofr_iorb_bp), color: C.c4, fill: true, fmt: v => `${v.toFixed(1)}bp` },
+          { label: 'SOFR-走廊上限', values: sl(s.sofr_upper_bp), color: C.error, fmt: v => `${v.toFixed(1)}bp` }
+        ]
       });
       drawChart('chart-tips', 'tooltip-tips', {
         dates,
