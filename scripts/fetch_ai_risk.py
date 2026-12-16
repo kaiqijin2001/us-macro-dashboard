@@ -276,29 +276,12 @@ def _parse_dtcc_day(d_str: str) -> Dict[str, Dict[str, Any]]:
 
     day_vals: Dict[str, List[Tuple[float, bool]]] = {t["ticker"]: [] for t in TARGETS}
     trade_dt = pd.Timestamp(d_str)
-    crwv_logged = 0
 
     for _, row in df.iterrows():
         ent = " ".join(str(row.get(c, "")) for c in entity_cols if pd.notna(row.get(c)))
         tk = _match_ticker(ent)
         if not tk:
             continue
-
-        if tk in ("CRWV", "SFTBY") and crwv_logged < 4 and d_str >= "2026-12-01":
-            crwv_logged += 1
-            snap = {
-                "tk": tk, "d": d_str,
-                "exp": row.get(col_exp) if col_exp else None,
-                "fix": row.get(col_fixed) if col_fixed else None,
-                "sp": row.get(col_spread) if col_spread else None,
-                "px": row.get(col_price) if col_price else None,
-                "upf_t": row.get(col_upfront_type) if col_upfront_type else None,
-                "upf": row.get(col_upfront) if col_upfront else None,
-                "notl": row.get(col_notional) if col_notional else None,
-                "src": row.get(col_src_id) if col_src_id else None,
-                "ent": ent[:60],
-            }
-            print("HY_SAMPLE:", snap)
 
         # Filter to ~5Y tenor (3.8 to 6.2 years to expiration)
         tenor_yrs = 5.0
@@ -319,7 +302,7 @@ def _parse_dtcc_day(d_str: str) -> Dict[str, Dict[str, Any]]:
         coupon_bp: Optional[float] = None
         if col_fixed and pd.notna(row.get(col_fixed)):
             try:
-                fx = float(row.get(col_fixed))
+                fx = float(str(row.get(col_fixed)).replace(",", "").strip())
                 if 0 < fx < 0.2:
                     coupon_bp = fx * 10000.0
                 elif 10 <= fx <= 1000:
@@ -331,20 +314,22 @@ def _parse_dtcc_day(d_str: str) -> Dict[str, Dict[str, Any]]:
         upf_type = str(row.get(col_upfront_type, "")).upper() if col_upfront_type else ""
         if "UFRO" in upf_type and col_upfront and col_notional and pd.notna(row.get(col_upfront)) and pd.notna(row.get(col_notional)):
             try:
-                # Handle semicolon-delimited multi-payment fields by matching UFRO index
                 upf_parts = str(row.get(col_upfront)).split(";")
                 type_parts = upf_type.split(";")
                 ufro_idx = next((i for i, tp in enumerate(type_parts) if "UFRO" in tp), 0)
-                upf = float(upf_parts[ufro_idx]) if ufro_idx < len(upf_parts) else float(upf_parts[0])
-                notl = float(str(row.get(col_notional)).split(";")[0])
-                if notl > 0 and coupon_bp is not None:
-                    upf_frac = upf / notl
-                    # Sanity check: upfront fraction typically between -0.25 and +0.65
-                    if -0.25 <= upf_frac <= 0.65:
-                        est = _upfront_to_spread_bp(upf_frac, coupon_bp, tenor_yrs)
-                        if est is not None:
-                            bp = est
-                            approx = True
+                upf_raw = upf_parts[ufro_idx] if ufro_idx < len(upf_parts) else upf_parts[0]
+                notl_raw = str(row.get(col_notional)).split(";")[0].strip()
+                # Skip DTCC block-capped notionals ending with '+' since upfront/capped_notional distorts spread
+                if "+" not in notl_raw:
+                    upf = float(upf_raw.replace(",", "").strip())
+                    notl = float(notl_raw.replace(",", "").strip())
+                    if notl > 0 and coupon_bp is not None:
+                        upf_frac = upf / notl
+                        if -0.25 <= upf_frac <= 0.65:
+                            est = _upfront_to_spread_bp(upf_frac, coupon_bp, tenor_yrs)
+                            if est is not None:
+                                bp = est
+                                approx = True
             except Exception:
                 pass
 
