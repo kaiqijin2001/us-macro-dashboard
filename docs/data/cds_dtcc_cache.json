@@ -139,11 +139,6 @@
       }
     },
     "2026-12-10": {
-      "NVDA": {
-        "bp": 60.6,
-        "src": "DTCC",
-        "approx": false
-      },
       "MSFT": {
         "bp": 60.6,
         "src": "DTCC",
@@ -159,33 +154,13 @@
         "src": "DTCC",
         "approx": false
       },
-      "GOOGL": {
-        "bp": 60.6,
-        "src": "DTCC",
-        "approx": false
-      },
       "META": {
         "bp": 103.5,
         "src": "DTCC",
         "approx": false
       },
-      "CRWV": {
-        "bp": 20.5,
-        "src": "DTCC",
-        "approx": false
-      },
-      "ORCL": {
-        "bp": 60.6,
-        "src": "DTCC",
-        "approx": false
-      },
       "AVGO": {
         "bp": 173.0,
-        "src": "DTCC",
-        "approx": false
-      },
-      "AMD": {
-        "bp": 60.6,
         "src": "DTCC",
         "approx": false
       }
@@ -546,11 +521,6 @@
       },
       "AMZN": {
         "bp": 96.0,
-        "src": "DTCC",
-        "approx": false
-      },
-      "CRWV": {
-        "bp": 16.0,
         "src": "DTCC",
         "approx": false
       },

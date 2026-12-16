@@ -279,9 +279,22 @@ def _parse_dtcc_day(d_str: str) -> Dict[str, Dict[str, Any]]:
 
     for _, row in df.iterrows():
         ent = " ".join(str(row.get(c, "")) for c in entity_cols if pd.notna(row.get(c)))
-        tk = _match_ticker(ent)
-        if not tk:
+        # Skip multi-entity basket / index rows that match more than one target company
+        matched_tks = []
+        low_ent = ent.lower()
+        for t in TARGETS:
+            for alias in t["aliases"]:
+                hit = (
+                    bool(re.search(rf"(?<![a-z0-9]){re.escape(alias)}(?![a-z0-9])", low_ent))
+                    if len(alias) <= 4
+                    else (alias in low_ent)
+                )
+                if hit:
+                    matched_tks.append(t["ticker"])
+                    break
+        if len(matched_tks) != 1:
             continue
+        tk = matched_tks[0]
 
         # Filter to ~5Y tenor (3.8 to 6.2 years to expiration)
         tenor_yrs = 5.0
@@ -309,6 +322,10 @@ def _parse_dtcc_day(d_str: str) -> Dict[str, Dict[str, Any]]:
                     coupon_bp = fx
             except Exception:
                 pass
+
+        # For CoreWeave (HY 500bp CDS), ignore non-CDS DDTL loan swaps lacking 500bp coupon
+        if tk == "CRWV" and (coupon_bp is None or coupon_bp < 450):
+            continue
 
         # 1) Prioritize direct running spread when present (exact quote for IG names)
         if col_spread and pd.notna(row.get(col_spread)):
@@ -474,6 +491,12 @@ def main() -> int:
     for t in TARGETS:
         tk = t["ticker"]
         pts_map = {d: v for d, v in merged.get(tk, {}).items() if d >= cutoff_95}
+        if len(pts_map) >= 5:
+            med_bp = sorted(v["bp"] for v in pts_map.values())[len(pts_map) // 2]
+            pts_map = {
+                d: v for d, v in pts_map.items()
+                if med_bp * 0.4 <= v["bp"] <= med_bp * 2.5
+            }
         sorted_dates = sorted(pts_map.keys())
         values = [pts_map[d]["bp"] for d in sorted_dates]
         sources = [pts_map[d]["src"] for d in sorted_dates]
