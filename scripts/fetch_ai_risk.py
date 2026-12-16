@@ -331,7 +331,7 @@ def _parse_dtcc_day(d_str: str) -> Dict[str, Dict[str, Any]]:
             except Exception:
                 pass
 
-        # 2) Direct running spread column (for IG names quoted in spread)
+        # 2) Direct running spread column (for IG names) or points-upfront on 500bp HY CDS (e.g. CoreWeave)
         if bp is None and col_spread and pd.notna(row.get(col_spread)):
             try:
                 sp = float(row.get(col_spread))
@@ -339,7 +339,14 @@ def _parse_dtcc_day(d_str: str) -> Dict[str, Dict[str, Any]]:
                 src_id = str(row.get(col_src_id, "")).upper() if col_src_id else ""
                 if coupon_bp is None and src_id and "RED" not in src_id:
                     sp = -1.0
-                if 0 < sp < 0.5:
+                # On 500bp-coupon HY CDS, small values (e.g. 0.205 or 20.5) are upfront points, not bps
+                if coupon_bp is not None and coupon_bp >= 450 and (0.01 < sp < 0.75 or 1.0 <= sp <= 75.0):
+                    upf_frac = sp if sp < 1.0 else sp / 100.0
+                    est = _upfront_to_spread_bp(upf_frac, coupon_bp, tenor_yrs)
+                    if est is not None:
+                        bp = est
+                        approx = True
+                elif 0 < sp < 0.5:
                     bp = sp * 10000.0
                 elif 1 <= sp <= 5000:
                     bp = sp
