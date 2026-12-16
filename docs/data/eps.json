@@ -2,7 +2,7 @@
   "module": "earnings",
   "title": "盈利预期监测 (SPX & SOX)",
   "source_file": "EPS_BQL_3Day_27_28.xlsx",
-  "updated_at": "2026-12-15 10:41 UTC",
+  "updated_at": "2026-12-16 01:18 UTC",
   "latest_eps_date": "2026-12-15",
   "latest_date": "2026-12-15",
   "regime": {
@@ -17,8 +17,8 @@
     "spx_28": 491.66,
     "sox_27": 699.17,
     "sox_28": 879.87,
-    "spx_px": 6984.58,
-    "sox_px": 8886.08,
+    "spx_px": 6893.46,
+    "sox_px": 8840.19,
     "spx_27_ytd": 20.4,
     "spx_28_ytd": 25.7,
     "sox_27_ytd": 93.3,
@@ -27,10 +27,10 @@
     "spx_28_1m": 0.18,
     "sox_27_1m": 0.62,
     "sox_28_1m": -0.54,
-    "spx_pe_27": 16.4,
-    "spx_pe_28": 14.2,
-    "sox_pe_27": 12.7,
-    "sox_pe_28": 10.1,
+    "spx_pe_27": 16.2,
+    "spx_pe_28": 14.0,
+    "sox_pe_27": 12.6,
+    "sox_pe_28": 10.0,
     "spx_yoy_28_27": 15.6,
     "sox_yoy_28_27": 25.8
   },
@@ -66,7 +66,7 @@
       "v_3m_avg": 0.72,
       "accel": -0.46,
       "rev_ytd": 20.4,
-      "fwd_pe": 16.4,
+      "fwd_pe": 16.2,
       "signal_code": "decel",
       "signal_label": "上修减速",
       "signal_level": "yellow"
@@ -80,7 +80,7 @@
       "v_3m_avg": 0.79,
       "accel": -0.61,
       "rev_ytd": 25.7,
-      "fwd_pe": 14.2,
+      "fwd_pe": 14.0,
       "signal_code": "decel",
       "signal_label": "上修减速",
       "signal_level": "yellow"
@@ -94,7 +94,7 @@
       "v_3m_avg": 0.81,
       "accel": -0.19,
       "rev_ytd": 93.3,
-      "fwd_pe": 12.7,
+      "fwd_pe": 12.6,
       "signal_code": "steady",
       "signal_label": "温和上修",
       "signal_level": "blue"
@@ -108,7 +108,7 @@
       "v_3m_avg": 1.32,
       "accel": -1.86,
       "rev_ytd": 109.2,
-      "fwd_pe": 10.1,
+      "fwd_pe": 10.0,
       "signal_code": "downgrade",
       "signal_label": "实质下修",
       "signal_level": "red"
@@ -827,7 +827,7 @@
       7297.1,
       7258.1,
       7066.2,
-      6984.6
+      6893.5
     ],
     "sox_px": [
       7083.1,
@@ -946,7 +946,7 @@
       9362.5,
       9228.1,
       9167.8,
-      8886.1
+      8840.2
     ],
     "spx_pe_27": [
       19.39,
@@ -1065,7 +1065,7 @@
       17.16,
       17.07,
       16.62,
-      16.43
+      16.21
     ],
     "spx_pe_28": [
       17.5,
@@ -1184,7 +1184,7 @@
       14.82,
       14.76,
       14.36,
-      14.21
+      14.02
     ],
     "sox_pe_27": [
       19.58,
@@ -1303,7 +1303,7 @@
       13.39,
       13.21,
       13.12,
-      12.71
+      12.64
     ],
     "sox_pe_28": [
       16.84,
@@ -1422,7 +1422,7 @@
       10.59,
       10.5,
       10.43,
-      10.1
+      10.05
     ],
     "spx_27_vel": [
       null,

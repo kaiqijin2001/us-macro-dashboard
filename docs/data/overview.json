@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-15 10:41 UTC",
+  "updated_at": "2026-12-16 01:18 UTC",
   "modules": [
     {
       "id": "liquidity",
       "title": "美股宏观流动性",
       "status": "active",
-      "latest_date": "2026-12-15",
+      "latest_date": "2026-12-16",
       "regime": {
         "code": "tight",
         "label": "边际收紧 / 警惕背离",
@@ -15,8 +15,8 @@
       },
       "highlights": [
         "净流动性 $5.875T",
-        "HY OAS 380.0 bp",
-        "SOFR-上限 -12.0 bp"
+        "HY OAS 385.0 bp",
+        "SOFR-上限 -11.0 bp"
       ]
     },
     {
@@ -34,7 +34,7 @@
       "highlights": [
         "SPX 27E $425.15 (20.4% YTD)",
         "SOX 27E $699.17 (93.3% YTD)",
-        "28E P/E: 14.2x / 10.1x"
+        "28E P/E: 14.0x / 10.0x"
       ]
     },
     {
