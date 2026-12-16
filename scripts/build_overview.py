@@ -54,6 +54,22 @@ def main() -> int:
             }
         )
 
+    ai_path = DATA_DIR / "ai_risk.json"
+    if ai_path.exists():
+        ai = json.loads(ai_path.read_text(encoding="utf-8"))
+        top_items = [x for x in ai.get("cds_items", []) if x.get("latest_bp") is not None]
+        hl = [f"{x['ticker']} {x['latest_bp']}bp" for x in top_items[:3]]
+        modules.append(
+            {
+                "id": "ai_risk",
+                "title": "AI 风险 · 热门 5Y CDS",
+                "status": "active",
+                "latest_date": ai.get("latest_date"),
+                "regime": ai.get("regime"),
+                "highlights": hl or [f"{ai.get('active_count', 0)}/{ai.get('total_count', 12)} 标的有数据"],
+            }
+        )
+
     # Planned extensible modules
     modules.extend(
         [

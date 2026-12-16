@@ -177,6 +177,20 @@
     .ov-card.planned { border-style: dashed; opacity: 0.78; }
     .ov-card.planned:hover { opacity: 1; }
 
+    /* CDS split layout */
+    .cds-layout { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+    @media (min-width: 960px) { .cds-layout { grid-template-columns: 1.05fr 1fr; } }
+    .cds-row { cursor: pointer; transition: background 0.12s; }
+    .cds-row:hover { background: var(--card-hover); }
+    .cds-row.active { background: var(--card-hover); }
+    .cds-group-tag {
+      font-size: 11px; padding: 1px 6px; border-radius: 4px;
+      border: 1px solid var(--border); color: var(--muted); margin-left: 6px; font-weight: 400;
+    }
+    .cds-select {
+      background: var(--bg); color: var(--fg); border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px 10px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
     .hidden { display: none !important; }
     .muted { color: var(--muted); }
     .center-box { text-align: center; padding: 40px 20px; }
@@ -207,6 +221,7 @@
         <button data-tab="overview" class="tab-btn">总览 Overview</button>
         <button data-tab="liquidity" class="tab-btn active">宏观流动性 Liquidity</button>
         <button data-tab="earnings" class="tab-btn">盈利预期 Earnings</button>
+        <button data-tab="ai_risk" class="tab-btn">AI 风险 AI Risk</button>
         <button data-tab="breadth" class="tab-btn">市场宽度 Breadth<span class="tab-tag">规划中</span></button>
       </nav>
     </header>
@@ -571,6 +586,85 @@
       </div>
     </section>
 
+    <!-- ==================== 模块 3：AI 风险 AI Risk ==================== -->
+    <section id="view-ai_risk" class="hidden stack">
+      <!-- 顶部状态条 -->
+      <div class="card ctrl-bar">
+        <div class="regime-wrap">
+          <span class="muted" style="font-size: 12px;">AI 信用风险状态：</span>
+          <span id="ai-regime-pill" class="regime-badge">
+            <span id="ai-regime-dot" class="dot"></span>
+            <span id="ai-regime-text">--</span>
+          </span>
+          <span id="ai-regime-hint" class="muted" style="font-size: 12px;"></span>
+        </div>
+        <span id="ai-coverage-badge" class="pill mono">--/-- 有数据 · 最新成交 --</span>
+      </div>
+
+      <!-- 子板块 1：热门 5Y CDS 观察（1:1 左右联动布局，Mag 7 置顶） -->
+      <div class="card">
+        <div class="chart-head" style="margin-bottom: 14px;">
+          <div>
+            <h2 class="chart-title" style="font-size: 15px;">热门 CDS 观察 · 5 年期信用违约掉期利差 (bp)</h2>
+            <p class="chart-sub">Mag 7 科技巨头置顶，紧跟核心 AI 算力/基建信用风向标 · 点击右侧任意标的联动查看走势</p>
+          </div>
+        </div>
+
+        <div class="cds-layout">
+          <!-- 左侧大图卡片 -->
+          <div style="background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 16px;">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px;">
+              <select id="cds-select" class="cds-select" aria-label="选择 CDS 标的"></select>
+              <div class="seg-group mono" aria-label="CDS 周期">
+                <button data-cdsdays="30" class="seg-btn active">30天</button>
+                <button data-cdsdays="90" class="seg-btn">90天</button>
+              </div>
+            </div>
+            <div style="display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px;">
+              <span id="cds-hero-val" class="mono" style="font-size: 30px; font-weight: 700; letter-spacing: -0.02em;">--</span>
+              <span class="muted" style="font-size: 13px;">bp</span>
+            </div>
+            <div id="cds-hero-chg" class="mono" style="font-size: 12px; font-weight: 600; margin-bottom: 12px;">--</div>
+            <div class="canvas-box tall">
+              <canvas id="chart-cds-main"></canvas>
+              <div id="tip-cds-main" class="tooltip mono hidden"></div>
+            </div>
+            <div id="cds-hero-foot" class="muted mono" style="font-size: 12px; margin-top: 8px;">最新成交日 --</div>
+          </div>
+
+          <!-- 右侧标的列表（含迷你 Sparkline） -->
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>标的 (Mag 7 置顶)</th>
+                  <th>走势</th>
+                  <th class="text-right">5Y 利差</th>
+                  <th class="text-right">7 天</th>
+                  <th class="text-right">30 天</th>
+                </tr>
+              </thead>
+              <tbody id="cds-list-tbody" class="mono"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <p id="cds-footnote" class="muted" style="font-size: 12px; margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--border);">
+          优先使用 iRates (irates.today)，缺失日期用 DTCC SEC 公开成交补充。7天和30天变动以最近成交日为基准，≈ 表示由期初付款估算的利差。红字代表利差走阔（风险上升），绿字代表利差收窄。
+        </p>
+      </div>
+
+      <!-- AI Risk 后续可扩展子板块提示 -->
+      <div class="card" style="border-style: dashed; opacity: 0.85;">
+        <div class="chart-head" style="margin-bottom: 0;">
+          <div>
+            <h3 class="chart-title">AI Risk 扩展槽位（规划中）</h3>
+            <p class="chart-sub">后续可在此继续叠加：GPU 租赁价格曲线（GetDeploying / 彭博 SAH100SC）、云厂 Capex 增速与自由现金流占比、AI 债发债规模等子模块。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== 规划中模块占位 ==================== -->
     <section id="view-placeholder" class="hidden">
       <div class="card center-box">
@@ -584,7 +678,7 @@
 
     <footer>
       <span id="footer-date">最新数据日期: --</span>
-      <span>Powered by FRED, Yahoo Finance, Bloomberg Uploads &amp; GitHub Actions</span>
+      <span>Powered by FRED, Yahoo Finance, iRates/DTCC, Bloomberg Uploads &amp; GitHub Actions</span>
     </footer>
   </div>
 
@@ -595,8 +689,11 @@
       mainMode: 'spy',
       epsMode: 'abs',
       epsRange: 999,
+      cdsTicker: null,
+      cdsDays: 30,
       liq: null,
       eps: null,
+      aiRisk: null,
       overview: null
     };
 
@@ -607,6 +704,7 @@
       document.getElementById('theme-toggle').textContent = theme === 'dark' ? '切换浅色' : '切换深色';
       if (state.liq) renderLiquidity();
       if (state.eps) renderEarnings();
+      if (state.aiRisk) renderAiRisk();
       if (state.overview) renderOverview();
     }
     const savedTheme = localStorage.getItem('macro-theme') || 'dark';
@@ -1223,6 +1321,142 @@
       });
     }
 
+    // ==================== 渲染 AI Risk (热门 5Y CDS) ====================
+    function makeSparkline(values, color) {
+      if (!values || values.length < 2) return '<span class="muted">—</span>';
+      const W = 72, H = 22, p = 2;
+      const mn = Math.min(...values), mx = Math.max(...values);
+      const span = (mx - mn) || 1;
+      const pts = values.map((v, i) => {
+        const x = p + (i / (values.length - 1)) * (W - 2 * p);
+        const y = p + (H - 2 * p) - ((v - mn) / span) * (H - 2 * p);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      const lastPt = pts.split(' ').pop().split(',');
+      return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block;overflow:visible;">
+        <polyline fill="none" stroke="${color}" stroke-width="1.6" stroke-linejoin="round" points="${pts}" />
+        <circle cx="${lastPt[0]}" cy="${lastPt[1]}" r="2.2" fill="${color}" />
+      </svg>`;
+    }
+
+    function renderAiRisk() {
+      const data = state.aiRisk;
+      if (!data) return;
+      const C = colors();
+      const r = data.regime || {};
+      const items = data.cds_items || [];
+
+      const rColor = r.level === 'red' ? C.error : r.level === 'yellow' ? C.warning : C.success;
+      const pill = document.getElementById('ai-regime-pill');
+      pill.style.borderColor = rColor;
+      pill.style.color = rColor;
+      document.getElementById('ai-regime-dot').style.background = rColor;
+      document.getElementById('ai-regime-text').textContent = r.label || '正常';
+      document.getElementById('ai-regime-hint').textContent = r.summary || '';
+      document.getElementById('ai-coverage-badge').textContent =
+        `${data.active_count || 0}/${data.total_count || items.length} 有数据 · 最新成交 ${data.latest_date || '--'}`;
+
+      // 默认选中第一个有数据的标的（Mag 7 优先）
+      if (!state.cdsTicker || !items.some(x => x.ticker === state.cdsTicker)) {
+        const firstActive = items.find(x => x.latest_bp != null) || items[0];
+        state.cdsTicker = firstActive ? firstActive.ticker : null;
+      }
+
+      // 下拉框
+      const sel = document.getElementById('cds-select');
+      sel.innerHTML = items.map(it =>
+        `<option value="${it.ticker}" ${it.ticker === state.cdsTicker ? 'selected' : ''}>${it.ticker} · ${it.name}${it.latest_bp == null ? ' (暂无成交)' : ''}</option>`
+      ).join('');
+
+      // 右侧列表
+      const fmtDelta = v => {
+        if (v == null) return '<span class="muted">—</span>';
+        const col = v > 0 ? C.error : v < 0 ? C.success : C.muted;
+        return `<span style="color:${col};font-weight:600;">${v > 0 ? '+' : ''}${v.toFixed(1)}</span>`;
+      };
+
+      document.getElementById('cds-list-tbody').innerHTML = items.map(it => {
+        const active = it.ticker === state.cdsTicker;
+        const sparkCol = (it.chg_30d != null ? it.chg_30d : (it.chg_7d || 0)) > 0 ? C.error : C.success;
+        const tailVals = (it.values || []).slice(-20);
+        const bpStr = it.latest_bp != null ? `${it.is_approx ? '≈' : ''}${it.latest_bp.toLocaleString('en-US', { maximumFractionDigits: 1 })}` : '—';
+        const grpTag = it.group === 'Mag 7' ? '<span class="cds-group-tag">Mag 7</span>' : '';
+        return `
+          <tr class="cds-row ${active ? 'active' : ''}" onclick="selectCds('${it.ticker}')">
+            <td>
+              <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
+                <span style="font-weight:700;${active ? 'color:' + C.c1 : ''}">${it.ticker}</span>
+                <span class="muted" style="font-family:inherit;">${it.name}</span>
+                ${grpTag}
+              </div>
+            </td>
+            <td>${makeSparkline(tailVals, sparkCol)}</td>
+            <td class="text-right">
+              <div style="font-weight:700;">${bpStr}</div>
+              <div class="muted" style="font-size:11px;">${it.latest_date || '—'}</div>
+            </td>
+            <td class="text-right">${fmtDelta(it.chg_7d)}</td>
+            <td class="text-right">${fmtDelta(it.chg_30d)}</td>
+          </tr>`;
+      }).join('');
+
+      // 左侧大图
+      const cur = items.find(x => x.ticker === state.cdsTicker);
+      if (!cur) return;
+      document.getElementById('cds-hero-val').textContent =
+        cur.latest_bp != null ? `${cur.is_approx ? '≈' : ''}${cur.latest_bp.toLocaleString('en-US', { maximumFractionDigits: 1 })}` : '暂无数据';
+
+      const chgEl = document.getElementById('cds-hero-chg');
+      if (cur.prev_chg != null) {
+        const up = cur.prev_chg > 0;
+        chgEl.textContent = `${up ? '↗ +' : cur.prev_chg < 0 ? '↘ ' : '→ '}${cur.prev_chg.toFixed(1)} bp 较上次成交日`;
+        chgEl.style.color = up ? C.error : cur.prev_chg < 0 ? C.success : C.muted;
+      } else {
+        chgEl.textContent = cur.latest_bp != null ? '近期单笔成交' : '最近 90 天公开成交稀少';
+        chgEl.style.color = C.muted;
+      }
+      document.getElementById('cds-hero-foot').textContent =
+        cur.latest_date ? `最新成交日 ${cur.latest_date} · ${cur.latest_source || 'DTCC/iRates'}` : '暂无近期公开成交记录';
+
+      if (state.tab !== 'ai_risk') return;
+
+      // 按 30天 / 90天 过滤日期
+      const allDates = cur.dates || [];
+      const allVals = cur.values || [];
+      let fDates = allDates, fVals = allVals;
+      if (allDates.length) {
+        const lastMs = new Date(allDates[allDates.length - 1]).getTime();
+        const cutMs = lastMs - state.cdsDays * 86400 * 1000;
+        fDates = []; fVals = [];
+        for (let i = 0; i < allDates.length; i++) {
+          if (new Date(allDates[i]).getTime() >= cutMs) {
+            fDates.push(allDates[i]); fVals.push(allVals[i]);
+          }
+        }
+        if (fDates.length < 2 && allDates.length >= 2) {
+          fDates = allDates.slice(-2); fVals = allVals.slice(-2);
+        }
+      }
+
+      if (fDates.length >= 2) {
+        drawChart('chart-cds-main', 'tip-cds-main', {
+          dates: fDates,
+          series: [{ label: `${cur.ticker} 5Y CDS`, values: fVals, color: C.c1, fill: true, fmt: v => `${v.toFixed(1)} bp` }]
+        });
+      } else {
+        const cv = document.getElementById('chart-cds-main');
+        if (cv) {
+          const ctx = cv.getContext('2d');
+          ctx.clearRect(0, 0, cv.width, cv.height);
+        }
+      }
+    }
+
+    function selectCds(ticker) {
+      state.cdsTicker = ticker;
+      renderAiRisk();
+    }
+
     // ==================== 导航与控件 ====================
     function switchTab(tab) {
       state.tab = tab;
@@ -1230,6 +1464,7 @@
       document.getElementById('view-overview').classList.toggle('hidden', tab !== 'overview');
       document.getElementById('view-liquidity').classList.toggle('hidden', tab !== 'liquidity');
       document.getElementById('view-earnings').classList.toggle('hidden', tab !== 'earnings');
+      document.getElementById('view-ai_risk').classList.toggle('hidden', tab !== 'ai_risk');
       const isPh = tab === 'breadth';
       document.getElementById('view-placeholder').classList.toggle('hidden', !isPh);
 
@@ -1239,6 +1474,7 @@
       }
       if (tab === 'liquidity' && state.liq) requestAnimationFrame(renderLiquidity);
       if (tab === 'earnings' && state.eps) requestAnimationFrame(renderEarnings);
+      if (tab === 'ai_risk' && state.aiRisk) requestAnimationFrame(renderAiRisk);
       if (tab === 'overview' && state.overview) renderOverview();
     }
 
@@ -1271,27 +1507,39 @@
         renderEarnings();
       });
     });
+    document.getElementById('cds-select').addEventListener('change', (e) => selectCds(e.target.value));
+    document.querySelectorAll('[data-cdsdays]').forEach(b => {
+      b.addEventListener('click', () => {
+        state.cdsDays = Number(b.dataset.cdsdays);
+        document.querySelectorAll('[data-cdsdays]').forEach(x => x.classList.toggle('active', x === b));
+        renderAiRisk();
+      });
+    });
     window.addEventListener('resize', () => {
       if (state.tab === 'liquidity' && state.liq) renderLiquidity();
       if (state.tab === 'earnings' && state.eps) renderEarnings();
+      if (state.tab === 'ai_risk' && state.aiRisk) renderAiRisk();
     });
 
     // ==================== 启动拉取 JSON ====================
     async function boot() {
       const bust = `?t=${Date.now()}`;
       try {
-        const [liqRes, epsRes, ovRes] = await Promise.all([
+        const [liqRes, epsRes, aiRes, ovRes] = await Promise.all([
           fetch(`./data/liquidity.json${bust}`),
           fetch(`./data/eps.json${bust}`).catch(() => ({ ok: false })),
+          fetch(`./data/ai_risk.json${bust}`).catch(() => ({ ok: false })),
           fetch(`./data/overview.json${bust}`)
         ]);
         if (!liqRes.ok) throw new Error(`HTTP ${liqRes.status} loading liquidity.json`);
         state.liq = await liqRes.json();
         if (epsRes && epsRes.ok) state.eps = await epsRes.json();
+        if (aiRes && aiRes.ok) state.aiRisk = await aiRes.json();
         if (ovRes.ok) state.overview = await ovRes.json();
         renderOverview();
         renderLiquidity();
         if (state.eps) renderEarnings();
+        if (state.aiRisk) renderAiRisk();
       } catch (err) {
         document.getElementById('banner-error').classList.remove('hidden');
         document.getElementById('banner-error-msg').textContent = `加载数据失败（${err.message}）。请确认 GitHub Actions 已成功运行并生成 docs/data/liquidity.json。`;

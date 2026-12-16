@@ -43,6 +43,9 @@ jobs:
       - name: Process Earnings Expectations (SPX & SOX) module
         run: python scripts/fetch_eps.py
 
+      - name: Fetch AI Risk (5Y CDS) module
+        run: python scripts/fetch_ai_risk.py
+
       - name: Build multi-module overview
         run: python scripts/build_overview.py
 
