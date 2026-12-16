@@ -1,16 +1,16 @@
 {
   "module": "ai_risk",
   "title": "AI 风险监测 · 热门 5Y CDS",
-  "updated_at": "2026-12-16 01:42 UTC",
+  "updated_at": "2026-12-16 01:45 UTC",
   "latest_date": "2026-12-15",
   "active_count": 12,
   "total_count": 12,
   "regime": {
-    "code": "watch",
-    "label": "局部信用承压 · 关注",
-    "short": "黄灯 · 关注",
-    "level": "yellow",
-    "summary": "大盘科技巨头 CDS 保持低位，但高杠杆算力基础设施 CDS 处于高位区间。"
+    "code": "stress",
+    "label": "AI 信用利差走阔 · 警惕",
+    "short": "红灯 · 走阔",
+    "level": "red",
+    "summary": "部分 AI 算力链信用保护成本显著抬升（重点关注: ORCL, AMD, SFTBY）。"
   },
   "cds_items": [
     {
@@ -521,13 +521,13 @@
       "ticker": "AMD",
       "name": "AMD",
       "group": "AI Infra",
-      "latest_bp": 136.0,
+      "latest_bp": 541.7,
       "latest_date": "2026-12-14",
       "latest_source": "DTCC",
-      "is_approx": false,
-      "prev_chg": 75.4,
-      "chg_7d": -24.0,
-      "chg_30d": -4.5,
+      "is_approx": true,
+      "prev_chg": 481.1,
+      "chg_7d": -2.0,
+      "chg_30d": 401.2,
       "dates": [
         "2026-10-19",
         "2026-10-22",
@@ -559,12 +559,12 @@
         140.5,
         140.5,
         133.0,
-        152.0,
-        157.5,
-        160.0,
+        542.3,
+        542.3,
+        543.7,
         143.0,
         60.6,
-        136.0
+        541.7
       ]
     },
     {

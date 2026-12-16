@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-16 01:42 UTC",
+  "updated_at": "2026-12-16 01:45 UTC",
   "modules": [
     {
       "id": "liquidity",
@@ -43,11 +43,11 @@
       "status": "active",
       "latest_date": "2026-12-15",
       "regime": {
-        "code": "watch",
-        "label": "局部信用承压 · 关注",
-        "short": "黄灯 · 关注",
-        "level": "yellow",
-        "summary": "大盘科技巨头 CDS 保持低位，但高杠杆算力基础设施 CDS 处于高位区间。"
+        "code": "stress",
+        "label": "AI 信用利差走阔 · 警惕",
+        "short": "红灯 · 走阔",
+        "level": "red",
+        "summary": "部分 AI 算力链信用保护成本显著抬升（重点关注: ORCL, AMD, SFTBY）。"
       },
       "highlights": [
         "NVDA 135.0bp",
