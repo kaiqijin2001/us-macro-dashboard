@@ -1660,8 +1660,9 @@
     let capexHoverBound = false;
 
     function capexPalette() {
-      const C = themeColors();
-      return { ...C, arr: [C.c1, C.c2, C.c3, C.c4, '#ec4899'] };
+      const C = colors();
+      const card = getComputedStyle(document.documentElement).getPropertyValue('--card').trim() || '#111827';
+      return { ...C, card, arr: [C.c1, C.c2, C.c3, C.c4, '#ec4899'] };
     }
 
     function renderAiCapex() {
