@@ -330,22 +330,30 @@ def _parse_dtcc_day(d_str: str) -> Dict[str, Dict[str, Any]]:
             except Exception:
                 pass
 
-        # 2) UFRO (Upfront) payment fallback when Spread-Leg 1 is blank (standard for HY names like CRWV / SFTBY)
+        # 2) UFRO (Upfront) payment fallback ONLY for 500bp-coupon HY CDS (e.g. CRWV / SFTBY),
+        # because DTCC reports unsigned upfront magnitudes that distort 100bp IG contracts trading below 100bp.
         upf_type = str(row.get(col_upfront_type, "")).upper() if col_upfront_type else ""
-        if bp is None and "UFRO" in upf_type and col_upfront and col_notional and pd.notna(row.get(col_upfront)) and pd.notna(row.get(col_notional)):
+        if (
+            bp is None
+            and tk in ("CRWV", "SFTBY")
+            and "UFRO" in upf_type
+            and col_upfront
+            and col_notional
+            and pd.notna(row.get(col_upfront))
+            and pd.notna(row.get(col_notional))
+        ):
             try:
                 upf_parts = str(row.get(col_upfront)).split(";")
                 type_parts = upf_type.split(";")
                 ufro_idx = next((i for i, tp in enumerate(type_parts) if "UFRO" in tp), 0)
                 upf_raw = upf_parts[ufro_idx] if ufro_idx < len(upf_parts) else upf_parts[0]
                 notl_raw = str(row.get(col_notional)).split(";")[0].strip()
-                if "+" not in notl_raw:
+                if "+" not in notl_raw and coupon_bp is not None and coupon_bp >= 450:
                     upf = float(upf_raw.replace(",", "").strip())
                     notl = float(notl_raw.replace(",", "").strip())
-                    if notl > 0 and coupon_bp is not None:
+                    if notl > 0:
                         upf_frac = upf / notl
-                        # For 100bp IG contracts, DTCC sometimes reports unsigned upfront magnitude; only accept realistic HY/wide upfronts
-                        if (coupon_bp >= 450 and -0.25 <= upf_frac <= 0.65) or (coupon_bp < 450 and 0.0 <= upf_frac <= 0.15):
+                        if -0.25 <= upf_frac <= 0.65:
                             est = _upfront_to_spread_bp(upf_frac, coupon_bp, tenor_yrs)
                             if est is not None:
                                 bp = est
