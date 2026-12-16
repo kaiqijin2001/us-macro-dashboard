@@ -69,14 +69,20 @@ def _match_ticker(text: str) -> Optional[str]:
     return None
 
 
-def _extract_from_irates(warnings: List[str]) -> Dict[str, Dict[str, Dict[str, Any]]]:
-    """Discover and parse public single-name CDS JSON referenced by irates.today/capex.html.
+BROWSER_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,application/json,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
+}
 
-    Returns: {ticker: {date_str: {"bp": float, "src": "iRates", "approx": bool}}}
-    """
+_DTCC_LOGGED = False
+
+
+def _extract_from_irates(warnings: List[str]) -> Dict[str, Dict[str, Dict[str, Any]]]:
+    """Discover and parse public single-name CDS JSON referenced by irates.today/capex.html."""
     result: Dict[str, Dict[str, Dict[str, Any]]] = {t["ticker"]: {} for t in TARGETS}
     try:
-        r = requests.get(IRATES_BASE + "capex.html", headers=DEFAULT_HEADERS, timeout=20)
+        r = requests.get(IRATES_BASE + "capex.html", headers=BROWSER_HEADERS, timeout=20)
         r.raise_for_status()
         html = r.text
     except Exception as exc:
@@ -89,7 +95,7 @@ def _extract_from_irates(warnings: List[str]) -> Dict[str, Dict[str, Dict[str, A
     for ref in json_refs:
         url = ref if ref.startswith("http") else IRATES_BASE + ref.lstrip("./")
         try:
-            jr = requests.get(url, headers=DEFAULT_HEADERS, timeout=25)
+            jr = requests.get(url, headers=BROWSER_HEADERS, timeout=25)
             if jr.status_code != 200:
                 continue
             payload = jr.json()
@@ -106,13 +112,15 @@ def _extract_from_irates(warnings: List[str]) -> Dict[str, Dict[str, Dict[str, A
         # Pattern A: top-level keys are dates "YYYY-MM-DD" containing entity dicts
         date_keys = [k for k in top_keys if re.match(r"^\d{4}-\d{2}-\d{2}$", k)]
         if date_keys:
+            sample_day = payload[date_keys[-1]]
+            if isinstance(sample_day, dict):
+                print(f"iRates {ref} latest day ({date_keys[-1]}) keys:", list(sample_day.keys())[:12])
             for d_str in date_keys:
                 day_obj = payload.get(d_str)
                 if not isinstance(day_obj, dict):
                     continue
-                # Search nested containers like names / single_names / entities / cds / direct
                 containers = [day_obj]
-                for subk in ("names", "single_names", "entities", "cds", "chain", "board", "sn"):
+                for subk in ("names", "single_names", "entities", "cds", "chain", "board", "sn", "credit"):
                     if isinstance(day_obj.get(subk), dict):
                         containers.append(day_obj[subk])
                 for cont in containers:
@@ -124,7 +132,7 @@ def _extract_from_irates(warnings: List[str]) -> Dict[str, Dict[str, Dict[str, A
                         if bp is not None:
                             result[tk][d_str] = {"bp": bp, "src": "iRates", "approx": approx}
 
-        # Pattern B: top-level or nested "entities"/"names"/"series" keyed by company/ticker
+        # Pattern B: top-level or nested keyed by company/ticker
         for subk in (None, "names", "entities", "single_names", "cds", "series", "chain"):
             container = payload if subk is None else payload.get(subk)
             if not isinstance(container, dict):
@@ -134,7 +142,6 @@ def _extract_from_irates(warnings: List[str]) -> Dict[str, Dict[str, Dict[str, A
                 if not tk:
                     continue
                 if isinstance(v, dict):
-                    # Sub-dict could be {date: val} or {"series": [...]} or {"dates": [...], "spread": [...]}
                     for dk, dv in v.items():
                         if re.match(r"^\d{4}-\d{2}-\d{2}$", str(dk)):
                             bp, approx = _extract_bp_from_val(dv)
@@ -183,9 +190,10 @@ def _load_dtcc_cache() -> Dict[str, Any]:
 
 def _parse_dtcc_day(d_str: str) -> Dict[str, Dict[str, Any]]:
     """Download and parse a single day's DTCC SEC Credits cumulative ZIP."""
+    global _DTCC_LOGGED
     date_us = d_str.replace("-", "_")
     url = DTCC_SEC_URL.format(date_us=date_us)
-    resp = requests.get(url, headers=DEFAULT_HEADERS, timeout=25)
+    resp = requests.get(url, headers=BROWSER_HEADERS, timeout=25)
     if resp.status_code == 404:
         return {}
     resp.raise_for_status()
@@ -203,6 +211,15 @@ def _parse_dtcc_day(d_str: str) -> Dict[str, Dict[str, Any]]:
 
     cols_lower = {c.lower(): c for c in df.columns}
 
+    if not _DTCC_LOGGED:
+        _DTCC_LOGGED = True
+        non_empty_cols = [c for c in df.columns if df[c].notna().any()]
+        print(f"DTCC {d_str} rows={len(df)}, non-empty cols ({len(non_empty_cols)}):", non_empty_cols[:40])
+        for c in non_empty_cols:
+            if any(k in c.lower() for k in ("underl", "entity", "ref", "prod", "spread", "price", "fixed", "other payment")):
+                samples = df[c].dropna().astype(str).unique()[:4].tolist()
+                print(f"  col [{c}]: {samples}")
+
     def pick_col(candidates: List[str]) -> Optional[str]:
         for cand in candidates:
             for cl, orig in cols_lower.items():
@@ -210,7 +227,12 @@ def _parse_dtcc_day(d_str: str) -> Dict[str, Dict[str, Any]]:
                     return orig
         return None
 
-    col_entity = pick_col(["reference entity", "underlier", "underlying", "custom basket", "reference_entity"])
+    # Candidate columns that may contain reference entity names or descriptions
+    entity_cols = [
+        orig
+        for cl, orig in cols_lower.items()
+        if any(k in cl for k in ("reference entity", "underlier", "underlying", "product name", "custom basket"))
+    ]
     col_exp = pick_col(["expiration date", "maturity date"])
     col_eff = pick_col(["effective date", "execution timestamp", "event timestamp"])
     col_spread = pick_col(["spread-leg 1", "spread leg 1", "spread"])
@@ -220,10 +242,9 @@ def _parse_dtcc_day(d_str: str) -> Dict[str, Dict[str, Any]]:
     col_notional = pick_col(["notional amount-leg 1", "notional amount"])
     col_action = pick_col(["action type"])
 
-    if not col_entity:
+    if not entity_cols:
         return {}
 
-    # Keep NEW trades when action column exists
     if col_action:
         act = df[col_action].astype(str).str.upper()
         df = df[act.isin(["NEWT", "NEW", "MODI", "CORR"])]
@@ -232,7 +253,7 @@ def _parse_dtcc_day(d_str: str) -> Dict[str, Dict[str, Any]]:
     trade_dt = pd.Timestamp(d_str)
 
     for _, row in df.iterrows():
-        ent = str(row.get(col_entity, ""))
+        ent = " ".join(str(row.get(c, "")) for c in entity_cols if pd.notna(row.get(c)))
         tk = _match_ticker(ent)
         if not tk:
             continue
