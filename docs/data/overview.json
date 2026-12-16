@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-16 02:27 UTC",
+  "updated_at": "2026-12-16 06:08 UTC",
   "modules": [
     {
       "id": "liquidity",
@@ -23,7 +23,7 @@
       "id": "earnings",
       "title": "盈利预期 (SPX & SOX)",
       "status": "active",
-      "latest_date": "2026-12-15",
+      "latest_date": "2026-12-16",
       "regime": {
         "code": "decel",
         "label": "上修明显减速 · 弱势预警",
@@ -32,9 +32,9 @@
         "summary": "近1月上修速度较3月均值明显放缓（二阶导转弱），需警惕高位滞涨或财报季拐点。"
       },
       "highlights": [
-        "SPX 27E $425.15 (20.4% YTD)",
-        "SOX 27E $699.17 (93.3% YTD)",
-        "28E P/E: 14.0x / 10.0x"
+        "SPX 27E $424.41 (20.2% YTD)",
+        "SOX 27E $699.38 (93.3% YTD)",
+        "28E P/E: 14.2x / 10.1x"
       ]
     },
     {
@@ -47,12 +47,27 @@
         "label": "AI 信用利差走阔 · 警惕",
         "short": "红灯 · 走阔",
         "level": "red",
-        "summary": "部分 AI 算力链信用保护成本显著抬升（重点关注: CRWV, ORCL, AMD）。"
+        "summary": "部分 AI 算力链信用保护成本显著抬升（重点关注: CRWV, ORCL, SFTBY）。"
       },
       "highlights": [
         "NVDA 135.0bp",
         "MSFT 45.0bp",
         "AAPL 44.5bp"
+      ]
+    },
+    {
+      "id": "ai_capex",
+      "title": "AI Capex · 资本开支预期",
+      "status": "active",
+      "latest_date": "2026-12-16",
+      "regime": {
+        "label": "高位平台 · 上修斜率趋缓",
+        "level": "neutral"
+      },
+      "highlights": [
+        "5大巨头 27E $1135.74B (+0.4% 4W)",
+        "27E–31E 累计 $6.35T",
+        "2026Q3 实际 $230.42B"
       ]
     },
     {
