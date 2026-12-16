@@ -276,12 +276,29 @@ def _parse_dtcc_day(d_str: str) -> Dict[str, Dict[str, Any]]:
 
     day_vals: Dict[str, List[Tuple[float, bool]]] = {t["ticker"]: [] for t in TARGETS}
     trade_dt = pd.Timestamp(d_str)
+    crwv_logged = 0
 
     for _, row in df.iterrows():
         ent = " ".join(str(row.get(c, "")) for c in entity_cols if pd.notna(row.get(c)))
         tk = _match_ticker(ent)
         if not tk:
             continue
+
+        if tk in ("CRWV", "SFTBY") and crwv_logged < 4 and d_str >= "2026-12-01":
+            crwv_logged += 1
+            snap = {
+                "tk": tk, "d": d_str,
+                "exp": row.get(col_exp) if col_exp else None,
+                "fix": row.get(col_fixed) if col_fixed else None,
+                "sp": row.get(col_spread) if col_spread else None,
+                "px": row.get(col_price) if col_price else None,
+                "upf_t": row.get(col_upfront_type) if col_upfront_type else None,
+                "upf": row.get(col_upfront) if col_upfront else None,
+                "notl": row.get(col_notional) if col_notional else None,
+                "src": row.get(col_src_id) if col_src_id else None,
+                "ent": ent[:60],
+            }
+            print("HY_SAMPLE:", snap)
 
         # Filter to ~5Y tenor (3.8 to 6.2 years to expiration)
         tenor_yrs = 5.0
