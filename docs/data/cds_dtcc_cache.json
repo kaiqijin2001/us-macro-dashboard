@@ -1,1 +1,1871 @@
-{"scanned_dates":[],"records":{}}
+{
+  "scanned_dates": [
+    "2026-10-14",
+    "2026-10-15",
+    "2026-10-16",
+    "2026-10-19",
+    "2026-10-20",
+    "2026-10-21",
+    "2026-10-22",
+    "2026-10-23",
+    "2026-10-26",
+    "2026-10-27",
+    "2026-10-28",
+    "2026-10-29",
+    "2026-10-30",
+    "2026-11-02",
+    "2026-11-03",
+    "2026-11-04",
+    "2026-11-05",
+    "2026-11-06",
+    "2026-11-09",
+    "2026-11-10",
+    "2026-11-11",
+    "2026-11-12",
+    "2026-11-13",
+    "2026-11-16",
+    "2026-11-17",
+    "2026-11-18",
+    "2026-11-19",
+    "2026-11-20",
+    "2026-11-23",
+    "2026-11-24",
+    "2026-11-25",
+    "2026-11-26",
+    "2026-11-27",
+    "2026-11-30",
+    "2026-12-01",
+    "2026-12-02",
+    "2026-12-03",
+    "2026-12-04",
+    "2026-12-07",
+    "2026-12-08",
+    "2026-12-09",
+    "2026-12-10",
+    "2026-12-11",
+    "2026-12-14",
+    "2026-12-15"
+  ],
+  "records": {
+    "2026-12-15": {
+      "NVDA": {
+        "bp": 135.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "MSFT": {
+        "bp": 45.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AMZN": {
+        "bp": 90.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "GOOGL": {
+        "bp": 90.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "META": {
+        "bp": 105.0,
+        "src": "DTCC",
+        "approx": true
+      },
+      "CRWV": {
+        "bp": 1239.3,
+        "src": "DTCC",
+        "approx": true
+      },
+      "ORCL": {
+        "bp": 375.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AMD": {
+        "bp": 1053.4,
+        "src": "DTCC",
+        "approx": true
+      }
+    },
+    "2026-12-14": {
+      "NVDA": {
+        "bp": 130.7,
+        "src": "DTCC",
+        "approx": true
+      },
+      "MSFT": {
+        "bp": 45.5,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AMZN": {
+        "bp": 92.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "GOOGL": {
+        "bp": 94.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "META": {
+        "bp": 106.6,
+        "src": "DTCC",
+        "approx": true
+      },
+      "CRWV": {
+        "bp": 1157.8,
+        "src": "DTCC",
+        "approx": true
+      },
+      "ORCL": {
+        "bp": 384.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AVGO": {
+        "bp": 169.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AMD": {
+        "bp": 136.0,
+        "src": "DTCC",
+        "approx": false
+      }
+    },
+    "2026-12-11": {
+      "MSFT": {
+        "bp": 161.4,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AMZN": {
+        "bp": 89.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "META": {
+        "bp": 104.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "CRWV": {
+        "bp": 1144.0,
+        "src": "DTCC",
+        "approx": true
+      },
+      "ORCL": {
+        "bp": 383.5,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AVGO": {
+        "bp": 167.1,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AMD": {
+        "bp": 1047.1,
+        "src": "DTCC",
+        "approx": true
+      }
+    },
+    "2026-12-10": {
+      "NVDA": {
+        "bp": 60.6,
+        "src": "DTCC",
+        "approx": false
+      },
+      "MSFT": {
+        "bp": 60.6,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AAPL": {
+        "bp": 44.5,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AMZN": {
+        "bp": 89.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "GOOGL": {
+        "bp": 60.6,
+        "src": "DTCC",
+        "approx": false
+      },
+      "META": {
+        "bp": 103.5,
+        "src": "DTCC",
+        "approx": false
+      },
+      "CRWV": {
+        "bp": 20.5,
+        "src": "DTCC",
+        "approx": false
+      },
+      "ORCL": {
+        "bp": 60.6,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AVGO": {
+        "bp": 173.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AMD": {
+        "bp": 60.6,
+        "src": "DTCC",
+        "approx": false
+      }
+    },
+    "2026-12-09": {
+      "NVDA": {
+        "bp": 140.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "MSFT": {
+        "bp": 171.6,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AMZN": {
+        "bp": 80.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "META": {
+        "bp": 102.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "CRWV": {
+        "bp": 1069.9,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AVGO": {
+        "bp": 176.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AMD": {
+        "bp": 143.0,
+        "src": "DTCC",
+        "approx": false
+      }
+    },
+    "2026-12-08": {
+      "NVDA": {
+        "bp": 142.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "TSLA": {
+        "bp": 204.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "CRWV": {
+        "bp": 1070.3,
+        "src": "DTCC",
+        "approx": true
+      },
+      "ORCL": {
+        "bp": 393.0,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AMD": {
+        "bp": 1040.2,
+        "src": "DTCC",
+        "approx": true
+      },
+      "SFTBY": {
+        "bp": 141.0,
+        "src": "DTCC",
+        "approx": true
+      }
+    },
+    "2026-12-07": {
+      "MSFT": {
+        "bp": 162.1,
+        "src": "DTCC",
+        "approx": true
+      },
+      "GOOGL": {
+        "bp": 94.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "TSLA": {
+        "bp": 205.4,
+        "src": "DTCC",
+        "approx": true
+      },
+      "CRWV": {
+        "bp": 1109.2,
+        "src": "DTCC",
+        "approx": true
+      },
+      "ORCL": {
+        "bp": 416.0,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AVGO": {
+        "bp": 178.3,
+        "src": "DTCC",
+        "approx": true
+      }
+    },
+    "2026-12-04": {
+      "NVDA": {
+        "bp": 137.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "MSFT": {
+        "bp": 161.3,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AMZN": {
+        "bp": 91.5,
+        "src": "DTCC",
+        "approx": false
+      },
+      "GOOGL": {
+        "bp": 92.5,
+        "src": "DTCC",
+        "approx": false
+      },
+      "META": {
+        "bp": 117.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "CRWV": {
+        "bp": 1226.1,
+        "src": "DTCC",
+        "approx": true
+      },
+      "ORCL": {
+        "bp": 395.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AVGO": {
+        "bp": 174.4,
+        "src": "DTCC",
+        "approx": true
+      }
+    },
+    "2026-12-03": {
+      "NVDA": {
+        "bp": 122.8,
+        "src": "DTCC",
+        "approx": true
+      },
+      "MSFT": {
+        "bp": 47.5,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AMZN": {
+        "bp": 92.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "GOOGL": {
+        "bp": 112.4,
+        "src": "DTCC",
+        "approx": true
+      },
+      "META": {
+        "bp": 111.8,
+        "src": "DTCC",
+        "approx": true
+      },
+      "CRWV": {
+        "bp": 1132.0,
+        "src": "DTCC",
+        "approx": true
+      },
+      "ORCL": {
+        "bp": 353.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AVGO": {
+        "bp": 180.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AMD": {
+        "bp": 1038.0,
+        "src": "DTCC",
+        "approx": true
+      },
+      "SFTBY": {
+        "bp": 100.0,
+        "src": "DTCC",
+        "approx": true
+      }
+    },
+    "2026-12-02": {
+      "NVDA": {
+        "bp": 122.6,
+        "src": "DTCC",
+        "approx": true
+      },
+      "MSFT": {
+        "bp": 163.8,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AAPL": {
+        "bp": 176.4,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AMZN": {
+        "bp": 91.5,
+        "src": "DTCC",
+        "approx": false
+      },
+      "GOOGL": {
+        "bp": 91.5,
+        "src": "DTCC",
+        "approx": false
+      },
+      "META": {
+        "bp": 114.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "CRWV": {
+        "bp": 1129.5,
+        "src": "DTCC",
+        "approx": true
+      },
+      "ORCL": {
+        "bp": 100.0,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AVGO": {
+        "bp": 174.1,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AMD": {
+        "bp": 139.6,
+        "src": "DTCC",
+        "approx": true
+      }
+    },
+    "2026-12-01": {
+      "NVDA": {
+        "bp": 127.6,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AMZN": {
+        "bp": 91.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "META": {
+        "bp": 106.5,
+        "src": "DTCC",
+        "approx": true
+      },
+      "TSLA": {
+        "bp": 217.5,
+        "src": "DTCC",
+        "approx": false
+      },
+      "CRWV": {
+        "bp": 1118.2,
+        "src": "DTCC",
+        "approx": true
+      },
+      "ORCL": {
+        "bp": 316.6,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AVGO": {
+        "bp": 174.8,
+        "src": "DTCC",
+        "approx": true
+      },
+      "SFTBY": {
+        "bp": 100.0,
+        "src": "DTCC",
+        "approx": true
+      }
+    },
+    "2026-11-30": {
+      "NVDA": {
+        "bp": 138.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AMZN": {
+        "bp": 93.5,
+        "src": "DTCC",
+        "approx": false
+      },
+      "GOOGL": {
+        "bp": 92.5,
+        "src": "DTCC",
+        "approx": false
+      },
+      "CRWV": {
+        "bp": 1210.6,
+        "src": "DTCC",
+        "approx": true
+      },
+      "ORCL": {
+        "bp": 361.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AVGO": {
+        "bp": 181.0,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AMD": {
+        "bp": 160.0,
+        "src": "DTCC",
+        "approx": false
+      }
+    },
+    "2026-11-27": {
+      "AMZN": {
+        "bp": 112.5,
+        "src": "DTCC",
+        "approx": true
+      },
+      "GOOGL": {
+        "bp": 86.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AVGO": {
+        "bp": 184.4,
+        "src": "DTCC",
+        "approx": true
+      }
+    },
+    "2026-11-26": {
+      "SFTBY": {
+        "bp": 100.0,
+        "src": "DTCC",
+        "approx": true
+      }
+    },
+    "2026-11-25": {
+      "NVDA": {
+        "bp": 148.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AMZN": {
+        "bp": 99.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "GOOGL": {
+        "bp": 106.2,
+        "src": "DTCC",
+        "approx": true
+      },
+      "CRWV": {
+        "bp": 1381.6,
+        "src": "DTCC",
+        "approx": true
+      },
+      "ORCL": {
+        "bp": 377.7,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AVGO": {
+        "bp": 197.6,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AMD": {
+        "bp": 157.5,
+        "src": "DTCC",
+        "approx": false
+      }
+    },
+    "2026-11-24": {
+      "NVDA": {
+        "bp": 143.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "MSFT": {
+        "bp": 51.5,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AMZN": {
+        "bp": 99.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "GOOGL": {
+        "bp": 97.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "META": {
+        "bp": 117.0,
+        "src": "DTCC",
+        "approx": true
+      },
+      "CRWV": {
+        "bp": 1282.7,
+        "src": "DTCC",
+        "approx": true
+      },
+      "ORCL": {
+        "bp": 365.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AVGO": {
+        "bp": 190.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AMD": {
+        "bp": 152.0,
+        "src": "DTCC",
+        "approx": false
+      }
+    },
+    "2026-11-23": {
+      "NVDA": {
+        "bp": 138.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AMZN": {
+        "bp": 93.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "META": {
+        "bp": 114.5,
+        "src": "DTCC",
+        "approx": false
+      },
+      "CRWV": {
+        "bp": 1103.7,
+        "src": "DTCC",
+        "approx": true
+      },
+      "ORCL": {
+        "bp": 317.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AVGO": {
+        "bp": 183.0,
+        "src": "DTCC",
+        "approx": false
+      }
+    },
+    "2026-11-20": {
+      "NVDA": {
+        "bp": 130.6,
+        "src": "DTCC",
+        "approx": false
+      },
+      "MSFT": {
+        "bp": 166.3,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AMZN": {
+        "bp": 100.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "GOOGL": {
+        "bp": 95.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "META": {
+        "bp": 120.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "CRWV": {
+        "bp": 1164.3,
+        "src": "DTCC",
+        "approx": true
+      },
+      "ORCL": {
+        "bp": 324.3,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AVGO": {
+        "bp": 187.7,
+        "src": "DTCC",
+        "approx": true
+      }
+    },
+    "2026-11-19": {
+      "MSFT": {
+        "bp": 162.3,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AMZN": {
+        "bp": 96.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "GOOGL": {
+        "bp": 91.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "META": {
+        "bp": 112.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "CRWV": {
+        "bp": 1137.1,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AVGO": {
+        "bp": 176.0,
+        "src": "DTCC",
+        "approx": false
+      }
+    },
+    "2026-11-18": {
+      "NVDA": {
+        "bp": 121.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AMZN": {
+        "bp": 96.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "CRWV": {
+        "bp": 16.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "ORCL": {
+        "bp": 319.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AVGO": {
+        "bp": 180.5,
+        "src": "DTCC",
+        "approx": false
+      }
+    },
+    "2026-11-17": {
+      "NVDA": {
+        "bp": 112.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "MSFT": {
+        "bp": 157.9,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AMZN": {
+        "bp": 93.5,
+        "src": "DTCC",
+        "approx": false
+      },
+      "GOOGL": {
+        "bp": 87.5,
+        "src": "DTCC",
+        "approx": false
+      },
+      "META": {
+        "bp": 113.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "CRWV": {
+        "bp": 1060.7,
+        "src": "DTCC",
+        "approx": true
+      },
+      "ORCL": {
+        "bp": 282.0,
+        "src": "DTCC",
+        "approx": false
+      }
+    },
+    "2026-11-16": {
+      "NVDA": {
+        "bp": 122.4,
+        "src": "DTCC",
+        "approx": true
+      },
+      "MSFT": {
+        "bp": 157.2,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AMZN": {
+        "bp": 93.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "GOOGL": {
+        "bp": 87.5,
+        "src": "DTCC",
+        "approx": false
+      },
+      "CRWV": {
+        "bp": 1055.5,
+        "src": "DTCC",
+        "approx": true
+      },
+      "ORCL": {
+        "bp": 301.7,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AVGO": {
+        "bp": 187.7,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AMD": {
+        "bp": 133.0,
+        "src": "DTCC",
+        "approx": false
+      }
+    },
+    "2026-11-13": {
+      "NVDA": {
+        "bp": 128.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AMZN": {
+        "bp": 108.4,
+        "src": "DTCC",
+        "approx": true
+      },
+      "GOOGL": {
+        "bp": 118.7,
+        "src": "DTCC",
+        "approx": true
+      },
+      "META": {
+        "bp": 108.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "CRWV": {
+        "bp": 991.4,
+        "src": "DTCC",
+        "approx": true
+      },
+      "ORCL": {
+        "bp": 295.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AVGO": {
+        "bp": 180.8,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AMD": {
+        "bp": 1036.9,
+        "src": "DTCC",
+        "approx": true
+      }
+    },
+    "2026-11-12": {
+      "NVDA": {
+        "bp": 136.9,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AAPL": {
+        "bp": 42.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AMZN": {
+        "bp": 94.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "META": {
+        "bp": 104.7,
+        "src": "DTCC",
+        "approx": true
+      },
+      "CRWV": {
+        "bp": 955.0,
+        "src": "DTCC",
+        "approx": true
+      },
+      "ORCL": {
+        "bp": 281.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AVGO": {
+        "bp": 186.7,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AMD": {
+        "bp": 1040.8,
+        "src": "DTCC",
+        "approx": true
+      },
+      "SFTBY": {
+        "bp": 497.8,
+        "src": "DTCC",
+        "approx": true
+      }
+    },
+    "2026-11-11": {
+      "SFTBY": {
+        "bp": 499.0,
+        "src": "DTCC",
+        "approx": true
+      }
+    },
+    "2026-11-10": {
+      "NVDA": {
+        "bp": 141.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "MSFT": {
+        "bp": 155.1,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AAPL": {
+        "bp": 45.5,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AMZN": {
+        "bp": 106.3,
+        "src": "DTCC",
+        "approx": true
+      },
+      "META": {
+        "bp": 114.4,
+        "src": "DTCC",
+        "approx": true
+      },
+      "CRWV": {
+        "bp": 1124.4,
+        "src": "DTCC",
+        "approx": true
+      },
+      "ORCL": {
+        "bp": 300.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AVGO": {
+        "bp": 186.7,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AMD": {
+        "bp": 140.5,
+        "src": "DTCC",
+        "approx": false
+      }
+    },
+    "2026-11-09": {
+      "NVDA": {
+        "bp": 140.3,
+        "src": "DTCC",
+        "approx": true
+      },
+      "MSFT": {
+        "bp": 153.9,
+        "src": "DTCC",
+        "approx": true
+      },
+      "GOOGL": {
+        "bp": 88.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "META": {
+        "bp": 108.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "CRWV": {
+        "bp": 1160.6,
+        "src": "DTCC",
+        "approx": true
+      },
+      "ORCL": {
+        "bp": 301.5,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AVGO": {
+        "bp": 187.8,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AMD": {
+        "bp": 140.5,
+        "src": "DTCC",
+        "approx": false
+      }
+    },
+    "2026-11-06": {
+      "META": {
+        "bp": 112.2,
+        "src": "DTCC",
+        "approx": true
+      },
+      "CRWV": {
+        "bp": 1195.2,
+        "src": "DTCC",
+        "approx": true
+      },
+      "ORCL": {
+        "bp": 305.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AVGO": {
+        "bp": 193.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AMD": {
+        "bp": 1017.7,
+        "src": "DTCC",
+        "approx": true
+      },
+      "SFTBY": {
+        "bp": 492.7,
+        "src": "DTCC",
+        "approx": true
+      }
+    },
+    "2026-11-05": {
+      "NVDA": {
+        "bp": 133.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "MSFT": {
+        "bp": 152.5,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AMZN": {
+        "bp": 109.0,
+        "src": "DTCC",
+        "approx": true
+      },
+      "GOOGL": {
+        "bp": 87.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "META": {
+        "bp": 114.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "CRWV": {
+        "bp": 1234.2,
+        "src": "DTCC",
+        "approx": true
+      },
+      "ORCL": {
+        "bp": 305.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AVGO": {
+        "bp": 182.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AMD": {
+        "bp": 138.5,
+        "src": "DTCC",
+        "approx": false
+      },
+      "SFTBY": {
+        "bp": 469.8,
+        "src": "DTCC",
+        "approx": true
+      }
+    },
+    "2026-11-04": {
+      "NVDA": {
+        "bp": 138.5,
+        "src": "DTCC",
+        "approx": false
+      },
+      "MSFT": {
+        "bp": 53.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AMZN": {
+        "bp": 100.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "GOOGL": {
+        "bp": 100.0,
+        "src": "DTCC",
+        "approx": true
+      },
+      "META": {
+        "bp": 109.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "CRWV": {
+        "bp": 1121.6,
+        "src": "DTCC",
+        "approx": true
+      },
+      "ORCL": {
+        "bp": 292.5,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AVGO": {
+        "bp": 185.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AMD": {
+        "bp": 1032.4,
+        "src": "DTCC",
+        "approx": true
+      },
+      "SFTBY": {
+        "bp": 438.0,
+        "src": "DTCC",
+        "approx": false
+      }
+    },
+    "2026-11-03": {
+      "NVDA": {
+        "bp": 139.6,
+        "src": "DTCC",
+        "approx": true
+      },
+      "MSFT": {
+        "bp": 57.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AMZN": {
+        "bp": 101.5,
+        "src": "DTCC",
+        "approx": false
+      },
+      "GOOGL": {
+        "bp": 89.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "META": {
+        "bp": 120.5,
+        "src": "DTCC",
+        "approx": false
+      },
+      "CRWV": {
+        "bp": 1100.6,
+        "src": "DTCC",
+        "approx": true
+      },
+      "ORCL": {
+        "bp": 300.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AVGO": {
+        "bp": 196.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AMD": {
+        "bp": 149.5,
+        "src": "DTCC",
+        "approx": false
+      }
+    },
+    "2026-11-02": {
+      "NVDA": {
+        "bp": 138.7,
+        "src": "DTCC",
+        "approx": true
+      },
+      "MSFT": {
+        "bp": 148.7,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AMZN": {
+        "bp": 102.7,
+        "src": "DTCC",
+        "approx": true
+      },
+      "GOOGL": {
+        "bp": 84.5,
+        "src": "DTCC",
+        "approx": false
+      },
+      "META": {
+        "bp": 120.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "TSLA": {
+        "bp": 201.8,
+        "src": "DTCC",
+        "approx": true
+      },
+      "CRWV": {
+        "bp": 1127.4,
+        "src": "DTCC",
+        "approx": true
+      },
+      "ORCL": {
+        "bp": 264.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AVGO": {
+        "bp": 191.5,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AMD": {
+        "bp": 147.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "SFTBY": {
+        "bp": 470.2,
+        "src": "DTCC",
+        "approx": true
+      }
+    },
+    "2026-10-30": {
+      "NVDA": {
+        "bp": 138.8,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AMZN": {
+        "bp": 98.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "TSLA": {
+        "bp": 201.8,
+        "src": "DTCC",
+        "approx": true
+      },
+      "CRWV": {
+        "bp": 980.5,
+        "src": "DTCC",
+        "approx": true
+      },
+      "ORCL": {
+        "bp": 293.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AVGO": {
+        "bp": 190.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AMD": {
+        "bp": 143.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "SFTBY": {
+        "bp": 435.0,
+        "src": "DTCC",
+        "approx": false
+      }
+    },
+    "2026-10-29": {
+      "NVDA": {
+        "bp": 126.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "MSFT": {
+        "bp": 150.8,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AMZN": {
+        "bp": 84.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "GOOGL": {
+        "bp": 83.5,
+        "src": "DTCC",
+        "approx": false
+      },
+      "META": {
+        "bp": 116.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "CRWV": {
+        "bp": 1001.8,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AVGO": {
+        "bp": 175.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AMD": {
+        "bp": 117.5,
+        "src": "DTCC",
+        "approx": false
+      }
+    },
+    "2026-10-28": {
+      "NVDA": {
+        "bp": 125.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "MSFT": {
+        "bp": 155.1,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AMZN": {
+        "bp": 79.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "GOOGL": {
+        "bp": 77.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "META": {
+        "bp": 115.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "CRWV": {
+        "bp": 944.8,
+        "src": "DTCC",
+        "approx": true
+      },
+      "ORCL": {
+        "bp": 276.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AVGO": {
+        "bp": 167.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AMD": {
+        "bp": 116.0,
+        "src": "DTCC",
+        "approx": false
+      }
+    },
+    "2026-10-27": {
+      "NVDA": {
+        "bp": 119.8,
+        "src": "DTCC",
+        "approx": true
+      },
+      "MSFT": {
+        "bp": 53.5,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AMZN": {
+        "bp": 79.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "META": {
+        "bp": 112.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "CRWV": {
+        "bp": 1017.1,
+        "src": "DTCC",
+        "approx": true
+      },
+      "ORCL": {
+        "bp": 276.0,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AVGO": {
+        "bp": 160.0,
+        "src": "DTCC",
+        "approx": false
+      }
+    },
+    "2026-10-26": {
+      "NVDA": {
+        "bp": 124.9,
+        "src": "DTCC",
+        "approx": true
+      },
+      "MSFT": {
+        "bp": 55.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AMZN": {
+        "bp": 84.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "META": {
+        "bp": 117.4,
+        "src": "DTCC",
+        "approx": true
+      },
+      "CRWV": {
+        "bp": 1047.3,
+        "src": "DTCC",
+        "approx": true
+      },
+      "ORCL": {
+        "bp": 273.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AVGO": {
+        "bp": 170.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "SFTBY": {
+        "bp": 458.0,
+        "src": "DTCC",
+        "approx": false
+      }
+    },
+    "2026-10-23": {
+      "NVDA": {
+        "bp": 128.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "MSFT": {
+        "bp": 56.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AMZN": {
+        "bp": 79.5,
+        "src": "DTCC",
+        "approx": false
+      },
+      "GOOGL": {
+        "bp": 87.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "META": {
+        "bp": 127.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "CRWV": {
+        "bp": 1125.8,
+        "src": "DTCC",
+        "approx": true
+      },
+      "ORCL": {
+        "bp": 324.9,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AVGO": {
+        "bp": 170.6,
+        "src": "DTCC",
+        "approx": true
+      }
+    },
+    "2026-10-22": {
+      "NVDA": {
+        "bp": 107.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "MSFT": {
+        "bp": 139.7,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AMZN": {
+        "bp": 83.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "GOOGL": {
+        "bp": 75.5,
+        "src": "DTCC",
+        "approx": false
+      },
+      "META": {
+        "bp": 118.5,
+        "src": "DTCC",
+        "approx": false
+      },
+      "CRWV": {
+        "bp": 1137.2,
+        "src": "DTCC",
+        "approx": true
+      },
+      "ORCL": {
+        "bp": 314.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AVGO": {
+        "bp": 153.0,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AMD": {
+        "bp": 110.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "SFTBY": {
+        "bp": 493.5,
+        "src": "DTCC",
+        "approx": true
+      }
+    },
+    "2026-10-21": {
+      "NVDA": {
+        "bp": 139.7,
+        "src": "DTCC",
+        "approx": true
+      },
+      "MSFT": {
+        "bp": 139.7,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AMZN": {
+        "bp": 69.5,
+        "src": "DTCC",
+        "approx": false
+      },
+      "GOOGL": {
+        "bp": 81.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "META": {
+        "bp": 139.7,
+        "src": "DTCC",
+        "approx": true
+      },
+      "TSLA": {
+        "bp": 178.3,
+        "src": "DTCC",
+        "approx": true
+      },
+      "ORCL": {
+        "bp": 320.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AVGO": {
+        "bp": 156.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AMD": {
+        "bp": 139.7,
+        "src": "DTCC",
+        "approx": true
+      }
+    },
+    "2026-10-20": {
+      "NVDA": {
+        "bp": 110.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AMZN": {
+        "bp": 80.5,
+        "src": "DTCC",
+        "approx": false
+      },
+      "GOOGL": {
+        "bp": 79.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "META": {
+        "bp": 111.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "TSLA": {
+        "bp": 198.6,
+        "src": "DTCC",
+        "approx": true
+      },
+      "CRWV": {
+        "bp": 1159.1,
+        "src": "DTCC",
+        "approx": true
+      },
+      "ORCL": {
+        "bp": 342.5,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AVGO": {
+        "bp": 156.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "SFTBY": {
+        "bp": 357.0,
+        "src": "DTCC",
+        "approx": false
+      }
+    },
+    "2026-10-19": {
+      "NVDA": {
+        "bp": 89.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "MSFT": {
+        "bp": 149.5,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AMZN": {
+        "bp": 77.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "META": {
+        "bp": 105.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "CRWV": {
+        "bp": 1075.1,
+        "src": "DTCC",
+        "approx": true
+      },
+      "ORCL": {
+        "bp": 304.5,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AVGO": {
+        "bp": 145.0,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AMD": {
+        "bp": 106.0,
+        "src": "DTCC",
+        "approx": false
+      }
+    },
+    "2026-10-16": {
+      "NVDA": {
+        "bp": 93.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "MSFT": {
+        "bp": 140.1,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AMZN": {
+        "bp": 76.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "GOOGL": {
+        "bp": 76.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "META": {
+        "bp": 103.7,
+        "src": "DTCC",
+        "approx": true
+      },
+      "TSLA": {
+        "bp": 176.8,
+        "src": "DTCC",
+        "approx": true
+      },
+      "CRWV": {
+        "bp": 1001.2,
+        "src": "DTCC",
+        "approx": true
+      },
+      "ORCL": {
+        "bp": 284.9,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AVGO": {
+        "bp": 142.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AMD": {
+        "bp": 1113.0,
+        "src": "DTCC",
+        "approx": true
+      }
+    },
+    "2026-10-15": {
+      "NVDA": {
+        "bp": 96.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "GOOGL": {
+        "bp": 77.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "META": {
+        "bp": 107.5,
+        "src": "DTCC",
+        "approx": true
+      },
+      "CRWV": {
+        "bp": 1099.9,
+        "src": "DTCC",
+        "approx": true
+      },
+      "ORCL": {
+        "bp": 302.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AVGO": {
+        "bp": 142.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AMD": {
+        "bp": 1102.4,
+        "src": "DTCC",
+        "approx": true
+      },
+      "SFTBY": {
+        "bp": 454.6,
+        "src": "DTCC",
+        "approx": true
+      }
+    },
+    "2026-10-14": {
+      "NVDA": {
+        "bp": 92.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "AMZN": {
+        "bp": 76.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "GOOGL": {
+        "bp": 130.4,
+        "src": "DTCC",
+        "approx": true
+      },
+      "CRWV": {
+        "bp": 1055.8,
+        "src": "DTCC",
+        "approx": true
+      },
+      "ORCL": {
+        "bp": 265.1,
+        "src": "DTCC",
+        "approx": true
+      },
+      "AVGO": {
+        "bp": 144.0,
+        "src": "DTCC",
+        "approx": false
+      },
+      "SFTBY": {
+        "bp": 426.8,
+        "src": "DTCC",
+        "approx": true
+      }
+    }
+  }
+}
