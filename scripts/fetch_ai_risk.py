@@ -239,8 +239,10 @@ def _parse_dtcc_day(d_str: str) -> Dict[str, Dict[str, Any]]:
     col_fixed = pick_col(["fixed rate-leg 1", "fixed rate"])
     col_price = pick_col(["price"])
     col_upfront = pick_col(["other payment amount", "upfront"])
+    col_upfront_type = pick_col(["other payment type"])
     col_notional = pick_col(["notional amount-leg 1", "notional amount"])
     col_action = pick_col(["action type"])
+    col_src_id = pick_col(["underlier id source-leg 1", "underlier id source"])
 
     if not entity_cols:
         return {}
@@ -248,6 +250,29 @@ def _parse_dtcc_day(d_str: str) -> Dict[str, Dict[str, Any]]:
     if col_action:
         act = df[col_action].astype(str).str.upper()
         df = df[act.isin(["NEWT", "NEW", "MODI", "CORR"])]
+
+    def _upfront_to_spread_bp(upf_frac: float, coupon_bp: float, tenor_yrs: float = 5.0) -> Optional[float]:
+        """Convert upfront fraction (upfront/notional) + running coupon (bp) to par spread (bp)
+        via flat-hazard RPV01 (40% recovery, 4.5% SOFR discount)."""
+        import math
+        r = 0.045
+        rec = 0.40
+        c = coupon_bp / 10000.0
+        # Solve (s - c) * RPV01(s) = upf_frac by fixed-point iteration
+        s = max(0.0005, c + upf_frac / max(tenor_yrs * 0.85, 1.0))
+        for _ in range(12):
+            h = max(0.0001, s / (1.0 - rec))
+            k = r + h
+            rpv01 = (1.0 - math.exp(-k * tenor_yrs)) / k
+            if rpv01 <= 0.1:
+                return None
+            s_new = c + upf_frac / rpv01
+            if abs(s_new - s) < 1e-6:
+                s = s_new
+                break
+            s = max(0.0001, s_new)
+        bp_val = s * 10000.0
+        return bp_val if 5.0 <= bp_val <= 6000.0 else None
 
     day_vals: Dict[str, List[Tuple[float, bool]]] = {t["ticker"]: [] for t in TARGETS}
     trade_dt = pd.Timestamp(d_str)
@@ -258,7 +283,8 @@ def _parse_dtcc_day(d_str: str) -> Dict[str, Dict[str, Any]]:
         if not tk:
             continue
 
-        # Filter roughly to 5Y tenor (3.8 to 6.2 years to expiration) if expiration date exists
+        # Filter to ~5Y tenor (3.8 to 6.2 years to expiration)
+        tenor_yrs = 5.0
         if col_exp and pd.notna(row.get(col_exp)):
             exp_dt = pd.to_datetime(row.get(col_exp), errors="coerce")
             if pd.notna(exp_dt):
@@ -267,56 +293,72 @@ def _parse_dtcc_day(d_str: str) -> Dict[str, Dict[str, Any]]:
                 yrs = (exp_dt - ref_dt).days / 365.25
                 if not (3.8 <= yrs <= 6.2):
                     continue
+                tenor_yrs = yrs
 
         bp: Optional[float] = None
         approx = False
 
-        # 1) Direct spread column
-        if col_spread and pd.notna(row.get(col_spread)):
+        # Parse fixed coupon if present (standard CDS coupons are 100bp=0.01 or 500bp=0.05)
+        coupon_bp: Optional[float] = None
+        if col_fixed and pd.notna(row.get(col_fixed)):
+            try:
+                fx = float(row.get(col_fixed))
+                if 0 < fx < 0.2:
+                    coupon_bp = fx * 10000.0
+                elif 10 <= fx <= 1000:
+                    coupon_bp = fx
+            except Exception:
+                pass
+
+        # 1) Prioritize UFRO (Upfront) payment when present (standard for HY / distressed single-name CDS)
+        upf_type = str(row.get(col_upfront_type, "")).upper() if col_upfront_type else ""
+        if "UFRO" in upf_type and col_upfront and col_notional and pd.notna(row.get(col_upfront)) and pd.notna(row.get(col_notional)):
+            try:
+                # Handle semicolon-delimited multi-payment fields by matching UFRO index
+                upf_parts = str(row.get(col_upfront)).split(";")
+                type_parts = upf_type.split(";")
+                ufro_idx = next((i for i, tp in enumerate(type_parts) if "UFRO" in tp), 0)
+                upf = float(upf_parts[ufro_idx]) if ufro_idx < len(upf_parts) else float(upf_parts[0])
+                notl = float(str(row.get(col_notional)).split(";")[0])
+                if notl > 0 and coupon_bp is not None:
+                    upf_frac = upf / notl
+                    # Sanity check: upfront fraction typically between -0.25 and +0.65
+                    if -0.25 <= upf_frac <= 0.65:
+                        est = _upfront_to_spread_bp(upf_frac, coupon_bp, tenor_yrs)
+                        if est is not None:
+                            bp = est
+                            approx = True
+            except Exception:
+                pass
+
+        # 2) Direct running spread column (for IG names quoted in spread)
+        if bp is None and col_spread and pd.notna(row.get(col_spread)):
             try:
                 sp = float(row.get(col_spread))
-                if 0 < sp < 0.5:  # decimal (e.g. 0.0090 = 90bp)
+                # Exclude floating-rate loan TRS that lack REDID when coupon is absent
+                src_id = str(row.get(col_src_id, "")).upper() if col_src_id else ""
+                if coupon_bp is None and src_id and "RED" not in src_id:
+                    sp = -1.0
+                if 0 < sp < 0.5:
                     bp = sp * 10000.0
                 elif 1 <= sp <= 5000:
                     bp = sp
             except Exception:
                 pass
 
-        # 2) Upfront + Fixed coupon approximation (for HY names like CRWV / SFTBY)
-        if bp is None and col_upfront and col_notional and pd.notna(row.get(col_upfront)) and pd.notna(row.get(col_notional)):
-            try:
-                upf = float(row.get(col_upfront))
-                notl = float(row.get(col_notional))
-                coupon_bp = 100.0
-                if col_fixed and pd.notna(row.get(col_fixed)):
-                    fx = float(row.get(col_fixed))
-                    coupon_bp = fx * 10000.0 if fx < 0.2 else fx * 100.0 if fx < 10 else fx
-                if notl > 0:
-                    upf_pct = upf / notl  # e.g., 0.25 = 25 points upfront
-                    est = coupon_bp + (upf_pct * 10000.0) / 4.2
-                    if 10 <= est <= 5000:
-                        bp = est
-                        approx = True
-            except Exception:
-                pass
-
-        # 3) Price-quoted CDS (e.g. price = 98.5 -> 1.5 pts upfront)
+        # 3) Price-quoted CDS fallback
         if bp is None and col_price and pd.notna(row.get(col_price)):
             try:
                 px = float(row.get(col_price))
-                if 40 < px < 120:
-                    coupon_bp = 100.0
-                    if col_fixed and pd.notna(row.get(col_fixed)):
-                        fx = float(row.get(col_fixed))
-                        coupon_bp = fx * 10000.0 if fx < 0.2 else fx * 100.0 if fx < 10 else fx
-                    est = coupon_bp + ((100.0 - px) * 100.0) / 4.2
-                    if 10 <= est <= 5000:
+                if 40 < px < 120 and coupon_bp is not None:
+                    est = _upfront_to_spread_bp((100.0 - px) / 100.0, coupon_bp, tenor_yrs)
+                    if est is not None:
                         bp = est
                         approx = True
             except Exception:
                 pass
 
-        if bp is not None and 5 <= bp <= 5000:
+        if bp is not None and 5 <= bp <= 6000:
             day_vals[tk].append((bp, approx))
 
     out: Dict[str, Dict[str, Any]] = {}
