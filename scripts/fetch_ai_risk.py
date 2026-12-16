@@ -310,38 +310,13 @@ def _parse_dtcc_day(d_str: str) -> Dict[str, Dict[str, Any]]:
             except Exception:
                 pass
 
-        # 1) Prioritize UFRO (Upfront) payment when present (standard for HY / distressed single-name CDS)
-        upf_type = str(row.get(col_upfront_type, "")).upper() if col_upfront_type else ""
-        if "UFRO" in upf_type and col_upfront and col_notional and pd.notna(row.get(col_upfront)) and pd.notna(row.get(col_notional)):
+        # 1) Prioritize direct running spread when present (exact quote for IG names)
+        if col_spread and pd.notna(row.get(col_spread)):
             try:
-                upf_parts = str(row.get(col_upfront)).split(";")
-                type_parts = upf_type.split(";")
-                ufro_idx = next((i for i, tp in enumerate(type_parts) if "UFRO" in tp), 0)
-                upf_raw = upf_parts[ufro_idx] if ufro_idx < len(upf_parts) else upf_parts[0]
-                notl_raw = str(row.get(col_notional)).split(";")[0].strip()
-                # Skip DTCC block-capped notionals ending with '+' since upfront/capped_notional distorts spread
-                if "+" not in notl_raw:
-                    upf = float(upf_raw.replace(",", "").strip())
-                    notl = float(notl_raw.replace(",", "").strip())
-                    if notl > 0 and coupon_bp is not None:
-                        upf_frac = upf / notl
-                        if -0.25 <= upf_frac <= 0.65:
-                            est = _upfront_to_spread_bp(upf_frac, coupon_bp, tenor_yrs)
-                            if est is not None:
-                                bp = est
-                                approx = True
-            except Exception:
-                pass
-
-        # 2) Direct running spread column (for IG names) or points-upfront on 500bp HY CDS (e.g. CoreWeave)
-        if bp is None and col_spread and pd.notna(row.get(col_spread)):
-            try:
-                sp = float(row.get(col_spread))
-                # Exclude floating-rate loan TRS that lack REDID when coupon is absent
+                sp = float(str(row.get(col_spread)).replace(",", "").strip())
                 src_id = str(row.get(col_src_id, "")).upper() if col_src_id else ""
                 if coupon_bp is None and src_id and "RED" not in src_id:
                     sp = -1.0
-                # On 500bp-coupon HY CDS (or CoreWeave), integer-scale points (e.g. 15-65) are upfront points, never decimal bps (< 1.0)
                 if ((coupon_bp is not None and coupon_bp >= 450) or tk == "CRWV") and (1.0 <= sp <= 65.0):
                     eff_coupon = coupon_bp if (coupon_bp is not None and coupon_bp >= 450) else 500.0
                     est = _upfront_to_spread_bp(sp / 100.0, eff_coupon, tenor_yrs)
@@ -355,10 +330,33 @@ def _parse_dtcc_day(d_str: str) -> Dict[str, Dict[str, Any]]:
             except Exception:
                 pass
 
+        # 2) UFRO (Upfront) payment fallback when Spread-Leg 1 is blank (standard for HY names like CRWV / SFTBY)
+        upf_type = str(row.get(col_upfront_type, "")).upper() if col_upfront_type else ""
+        if bp is None and "UFRO" in upf_type and col_upfront and col_notional and pd.notna(row.get(col_upfront)) and pd.notna(row.get(col_notional)):
+            try:
+                upf_parts = str(row.get(col_upfront)).split(";")
+                type_parts = upf_type.split(";")
+                ufro_idx = next((i for i, tp in enumerate(type_parts) if "UFRO" in tp), 0)
+                upf_raw = upf_parts[ufro_idx] if ufro_idx < len(upf_parts) else upf_parts[0]
+                notl_raw = str(row.get(col_notional)).split(";")[0].strip()
+                if "+" not in notl_raw:
+                    upf = float(upf_raw.replace(",", "").strip())
+                    notl = float(notl_raw.replace(",", "").strip())
+                    if notl > 0 and coupon_bp is not None:
+                        upf_frac = upf / notl
+                        # For 100bp IG contracts, DTCC sometimes reports unsigned upfront magnitude; only accept realistic HY/wide upfronts
+                        if (coupon_bp >= 450 and -0.25 <= upf_frac <= 0.65) or (coupon_bp < 450 and 0.0 <= upf_frac <= 0.15):
+                            est = _upfront_to_spread_bp(upf_frac, coupon_bp, tenor_yrs)
+                            if est is not None:
+                                bp = est
+                                approx = True
+            except Exception:
+                pass
+
         # 3) Price-quoted CDS fallback
         if bp is None and col_price and pd.notna(row.get(col_price)):
             try:
-                px = float(row.get(col_price))
+                px = float(str(row.get(col_price)).replace(",", "").strip())
                 if 40 < px < 120 and coupon_bp is not None:
                     est = _upfront_to_spread_bp((100.0 - px) / 100.0, coupon_bp, tenor_yrs)
                     if est is not None:
@@ -373,9 +371,12 @@ def _parse_dtcc_day(d_str: str) -> Dict[str, Dict[str, Any]]:
     out: Dict[str, Dict[str, Any]] = {}
     for tk, items in day_vals.items():
         if items:
-            bps = sorted(x[0] for x in items)
+            # Prefer exact spread prints when both exact and upfront-approximated prints exist on the same day
+            exact_items = [x for x in items if not x[1]]
+            chosen = exact_items if exact_items else items
+            bps = sorted(x[0] for x in chosen)
             med = bps[len(bps) // 2]
-            approx_flag = all(x[1] for x in items)
+            approx_flag = all(x[1] for x in chosen)
             out[tk] = {"bp": round(med, 1), "src": "DTCC", "approx": approx_flag}
     return out
 
