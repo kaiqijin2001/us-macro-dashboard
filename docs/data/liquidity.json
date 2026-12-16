@@ -1,7 +1,7 @@
 {
   "module": "liquidity",
   "title": "美股宏观流动性",
-  "updated_at": "2026-12-16 06:10 UTC",
+  "updated_at": "2026-12-16 09:40 UTC",
   "latest_date": "2026-12-16",
   "regime": {
     "code": "tight",
@@ -24,9 +24,9 @@
     "sofr_iorb_bp": -1.0,
     "sofr_upper_bp": -11.0,
     "tips10_pct": 2.78,
-    "dxy": 106.02,
+    "dxy": 106.23,
     "move": 92.4,
-    "vix_ratio": 0.98,
+    "vix_ratio": 0.97,
     "nfci": -0.42
   },
   "alerts": [
@@ -63,7 +63,7 @@
     {
       "name": "VIX 期限结构 (VIX / VIX3M)",
       "rule": "倒挂 > 1.00",
-      "value": "0.98",
+      "value": "0.97",
       "level": "yellow"
     }
   ],
@@ -8448,7 +8448,7 @@
       105.51,
       105.92,
       105.92,
-      106.02
+      106.23
     ],
     "move": [
       107.2,
@@ -9972,7 +9972,7 @@
       0.96,
       0.98,
       0.98,
-      0.98
+      0.97
     ],
     "nfci": [
       -0.38,
