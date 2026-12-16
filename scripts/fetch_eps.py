@@ -21,22 +21,27 @@ import pandas as pd
 from common import fetch_yf_close, safe_round, write_json_atomic
 
 ROOT = Path(__file__).resolve().parent.parent
+BLOOMBERG_DIR = ROOT / "data" / "bloomberg"
 EPS_DIR = ROOT / "data" / "eps"
 OUT_FILE = ROOT / "docs" / "data" / "eps.json"
 
 
 def _find_latest_input() -> Path:
-    if not EPS_DIR.exists():
-        raise FileNotFoundError(f"EPS data directory not found: {EPS_DIR}")
-    candidates = [
-        p
-        for p in EPS_DIR.iterdir()
-        if p.is_file() and p.suffix.lower() in {".xlsx", ".csv"} and not p.name.startswith("~$")
-    ]
+    candidates: List[Path] = []
+    for d in (BLOOMBERG_DIR, EPS_DIR):
+        if d.exists():
+            candidates.extend(
+                p
+                for p in d.iterdir()
+                if p.is_file() and p.suffix.lower() in {".xlsx", ".csv"} and not p.name.startswith("~$")
+            )
     if not candidates:
-        raise FileNotFoundError(f"No .xlsx or .csv files found in {EPS_DIR}")
-    candidates.sort(key=lambda p: p.stat().st_mtime, reverse=True)
-    return candidates[0]
+        raise FileNotFoundError(f"No .xlsx or .csv files found in {BLOOMBERG_DIR} or {EPS_DIR}")
+    # Prefer data/bloomberg/ combined workbook if present, otherwise latest mtime
+    bbg_files = [p for p in candidates if p.parent == BLOOMBERG_DIR]
+    pool = bbg_files if bbg_files else candidates
+    pool.sort(key=lambda p: p.stat().st_mtime, reverse=True)
+    return pool[0]
 
 
 def _load_eps_table(path: Path) -> pd.DataFrame:
@@ -44,7 +49,9 @@ def _load_eps_table(path: Path) -> pd.DataFrame:
     if path.suffix.lower() == ".csv":
         raw_df = pd.read_csv(path, header=None)
     else:
-        raw_df = pd.read_excel(path, sheet_name=0, header=None, engine="openpyxl")
+        xl = pd.ExcelFile(path, engine="openpyxl")
+        sheet = "EPS_Data" if "EPS_Data" in xl.sheet_names else 0
+        raw_df = pd.read_excel(xl, sheet_name=sheet, header=None)
 
     header_idx: Optional[int] = None
     for idx, val in enumerate(raw_df.iloc[:20, 0].tolist()):

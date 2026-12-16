@@ -10,6 +10,7 @@ on:
     branches: [main]
     paths:
       - "data/eps/**"
+      - "data/bloomberg/**"
   workflow_dispatch:
 
 permissions:
@@ -45,6 +46,9 @@ jobs:
 
       - name: Fetch AI Risk (5Y CDS) module
         run: python scripts/fetch_ai_risk.py
+
+      - name: Process AI Capex (2027E-2031E + SEC EDGAR Quarterly) module
+        run: python scripts/fetch_ai_capex.py
 
       - name: Build multi-module overview
         run: python scripts/build_overview.py

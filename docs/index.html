@@ -222,6 +222,7 @@
         <button data-tab="liquidity" class="tab-btn active">宏观流动性 Liquidity</button>
         <button data-tab="earnings" class="tab-btn">盈利预期 Earnings</button>
         <button data-tab="ai_risk" class="tab-btn">AI 风险 AI Risk</button>
+        <button data-tab="ai_capex" class="tab-btn">AI Capex 资本开支</button>
         <button data-tab="breadth" class="tab-btn">市场宽度 Breadth<span class="tab-tag">规划中</span></button>
       </nav>
     </header>
@@ -665,6 +666,194 @@
       </div>
     </section>
 
+    <!-- ==================== 模块 4：AI Capex 资本开支 ==================== -->
+    <section id="view-ai_capex" class="hidden stack">
+      <!-- 状态与口径控制条 -->
+      <div class="card ctrl-bar">
+        <div class="regime-wrap">
+          <span class="muted" style="font-size: 12px;">AI Capex 共识状态：</span>
+          <span id="capex-regime-pill" class="regime-badge">
+            <span id="capex-regime-dot" class="dot"></span>
+            <span id="capex-regime-text">--</span>
+          </span>
+          <span id="capex-meta-hint" class="muted mono" style="font-size: 12px;"></span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <div class="seg-group" aria-label="共识展示口径">
+            <button data-capexmode="abs" class="seg-btn active">绝对值 ($B)</button>
+            <button data-capexmode="pct" class="seg-btn">相对起点 (%)</button>
+          </div>
+          <div class="seg-group mono" aria-label="时间跨度">
+            <button data-capexrange="13" class="seg-btn">3M</button>
+            <button data-capexrange="26" class="seg-btn">6M</button>
+            <button data-capexrange="999" class="seg-btn active">ALL</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 异动预警横幅 -->
+      <div id="capex-alerts-box" class="hidden stack"></div>
+
+      <!-- 4张核心 KPI 卡 -->
+      <div class="grid-kpi">
+        <div class="card">
+          <div class="kpi-head"><span>5大巨头 2027E 合计</span><span id="capex-kpi-27-badge" class="mono">--</span></div>
+          <div class="kpi-val-row">
+            <span id="capex-kpi-27" class="kpi-val mono">--</span>
+            <span id="capex-kpi-27-chg" class="kpi-chg mono">--</span>
+          </div>
+          <div class="kpi-sub"><span>YTD 累计变化</span><span id="capex-kpi-27-ytd" class="mono">--</span></div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-head"><span>2027E–2031E 5年累计</span><span id="capex-kpi-cagr" class="mono">--</span></div>
+          <div class="kpi-val-row">
+            <span id="capex-kpi-5y" class="kpi-val mono">--</span>
+            <span id="capex-kpi-31-chg" class="kpi-chg mono">--</span>
+          </div>
+          <div class="kpi-sub"><span>2031E 远期共识</span><span id="capex-kpi-31" class="mono">--</span></div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-head"><span>4周修正领涨 / 最弱 (27E)</span><span class="mono">Momentum</span></div>
+          <div class="kpi-val-row" style="gap: 10px; align-items: baseline;">
+            <span id="capex-kpi-top" class="mono" style="font-size: 16px; font-weight: 700; color: var(--success);">--</span>
+            <span class="muted">/</span>
+            <span id="capex-kpi-weak" class="mono" style="font-size: 14px; font-weight: 600; color: var(--warning);">--</span>
+          </div>
+          <div class="kpi-sub"><span>近端(27-28) vs 远端(29-31)</span><span id="capex-kpi-nf" class="mono">--</span></div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-head"><span id="capex-kpi-qtr-title">最新单季实际</span><span id="capex-kpi-qtr-yoy" class="mono">--</span></div>
+          <div class="kpi-val-row">
+            <span id="capex-kpi-qtr" class="kpi-val mono">--</span>
+            <span class="pill mono" style="font-size: 11px; padding: 2px 7px; color: var(--success);">SEC 自动</span>
+          </div>
+          <div class="kpi-sub"><span>TTM 滚动12M 合计</span><span id="capex-kpi-ttm" class="mono">--</span></div>
+        </div>
+      </div>
+
+      <!-- 一、2027E-2031E 年度 Capex 预期演变 -->
+      <div class="card">
+        <div class="chart-head">
+          <div>
+            <h2 class="chart-title">一、2027E–2031E 年度 Capex 预期演变（周频 · 彭博 BQL）</h2>
+            <p class="chart-sub">追踪 MSFT · AMZN · META · GOOG · ORCL 未来 5 年一致预期修正轨迹；点击下方矩阵行可快速切换公司</p>
+          </div>
+          <div id="capex-year-toggles" style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;"></div>
+        </div>
+
+        <div style="display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--border);" id="capex-entity-tabs">
+          <button data-capexentity="TOTAL" class="seg-btn active" style="border: 1px solid var(--border); border-radius: 7px;">5家合计</button>
+          <button data-capexentity="MSFT" class="seg-btn" style="border: 1px solid var(--border); border-radius: 7px;">MSFT</button>
+          <button data-capexentity="AMZN" class="seg-btn" style="border: 1px solid var(--border); border-radius: 7px;">AMZN</button>
+          <button data-capexentity="META" class="seg-btn" style="border: 1px solid var(--border); border-radius: 7px;">META</button>
+          <button data-capexentity="GOOG" class="seg-btn" style="border: 1px solid var(--border); border-radius: 7px;">GOOG</button>
+          <button data-capexentity="ORCL" class="seg-btn" style="border: 1px solid var(--border); border-radius: 7px;">ORCL</button>
+        </div>
+
+        <div class="canvas-box tall">
+          <canvas id="chart-capex-rev"></canvas>
+          <div id="tip-capex-rev" class="tooltip mono hidden"></div>
+        </div>
+
+        <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 12px;" class="muted">
+            <span>共识预期修正矩阵（点击行切换上方曲线 · 下方小字为近 4 周变化率）</span>
+            <span class="mono">单位: $B</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>标的</th>
+                  <th class="text-right">2027E</th>
+                  <th class="text-right">2028E</th>
+                  <th class="text-right">2029E</th>
+                  <th class="text-right">2030E</th>
+                  <th class="text-right">2031E</th>
+                  <th class="text-right">5年合计</th>
+                </tr>
+              </thead>
+              <tbody id="capex-matrix-tbody" class="mono"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 二 & 三、结构阶梯 + 4周修正动能拆解 -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="chart-head">
+            <div>
+              <h3 class="chart-title">二、2027E–2031E 资本开支结构阶梯（按公司堆叠）</h3>
+              <p class="chart-sub">悬停查看各巨头占比与近 4 周金额增量</p>
+            </div>
+          </div>
+          <div id="capex-ladder-legend" class="legend" style="margin-bottom: 8px;"></div>
+          <div class="canvas-box">
+            <canvas id="chart-capex-ladder"></canvas>
+            <div id="tip-capex-ladder" class="tooltip mono hidden"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="chart-head">
+            <div>
+              <h3 class="chart-title">三、近 4 周修正动能对比（按公司拆解）</h3>
+              <p class="chart-sub">对比 5 家公司在选定年份的近 4 周预期变化率与金额</p>
+            </div>
+            <div class="seg-group mono" id="capex-vel-years">
+              <button data-capexvel="2027" class="seg-btn active">27E</button>
+              <button data-capexvel="2028" class="seg-btn">28E</button>
+              <button data-capexvel="2029" class="seg-btn">29E</button>
+              <button data-capexvel="2030" class="seg-btn">30E</button>
+              <button data-capexvel="2031" class="seg-btn">31E</button>
+            </div>
+          </div>
+          <div id="capex-velocity-bars" class="stack" style="gap: 12px; margin-top: 8px;"></div>
+        </div>
+      </div>
+
+      <!-- 四、历史实际 Capex + 右侧衔接 2027E-2031E 当前预期 -->
+      <div class="card">
+        <div class="chart-head">
+          <div>
+            <h2 class="chart-title">四、历史实际 Capex + 当前共识预期（全景）</h2>
+            <p class="chart-sub">左侧为 SEC EDGAR 自动同步的历史季度实际值，右侧虚线区衔接彭博最新 2027E–2031E 预期（单季模式按全年÷4折算季均；TTM模式与全年同口径）</p>
+          </div>
+          <div class="seg-group" id="capex-hist-basis">
+            <button data-capexbasis="qtr" class="seg-btn active">单季 / 季均 ($B)</button>
+            <button data-capexbasis="ttm" class="seg-btn">TTM / 全年 ($B)</button>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 6px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--border);" id="capex-hist-entities">
+          <button data-capexhist="TOTAL" class="seg-btn active" style="border: 1px solid var(--border); border-radius: 7px;">5家合计 (堆叠 + YoY)</button>
+          <button data-capexhist="MSFT" class="seg-btn" style="border: 1px solid var(--border); border-radius: 7px;">MSFT</button>
+          <button data-capexhist="AMZN" class="seg-btn" style="border: 1px solid var(--border); border-radius: 7px;">AMZN</button>
+          <button data-capexhist="META" class="seg-btn" style="border: 1px solid var(--border); border-radius: 7px;">META</button>
+          <button data-capexhist="GOOG" class="seg-btn" style="border: 1px solid var(--border); border-radius: 7px;">GOOG</button>
+          <button data-capexhist="ORCL" class="seg-btn" style="border: 1px solid var(--border); border-radius: 7px;">ORCL</button>
+        </div>
+
+        <div class="canvas-box tall">
+          <canvas id="chart-capex-hist"></canvas>
+          <div id="tip-capex-hist" class="tooltip mono hidden"></div>
+        </div>
+
+        <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);">
+          <div class="table-wrap">
+            <table>
+              <thead id="capex-hist-thead"></thead>
+              <tbody id="capex-hist-tbody" class="mono"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== 规划中模块占位 ==================== -->
     <section id="view-placeholder" class="hidden">
       <div class="card center-box">
@@ -678,7 +867,7 @@
 
     <footer>
       <span id="footer-date">最新数据日期: --</span>
-      <span>Powered by FRED, Yahoo Finance, iRates/DTCC, Bloomberg Uploads &amp; GitHub Actions</span>
+      <span>Powered by FRED, Yahoo Finance, SEC EDGAR, DTCC, Bloomberg Uploads &amp; GitHub Actions</span>
     </footer>
   </div>
 
@@ -691,9 +880,17 @@
       epsRange: 999,
       cdsTicker: null,
       cdsDays: 30,
+      capexEntity: 'TOTAL',
+      capexMode: 'abs',
+      capexRange: 999,
+      capexYears: new Set(['2027', '2028', '2029', '2030', '2031']),
+      capexVelYear: '2027',
+      capexHistEntity: 'TOTAL',
+      capexHistBasis: 'qtr',
       liq: null,
       eps: null,
       aiRisk: null,
+      aiCapex: null,
       overview: null
     };
 
@@ -705,6 +902,7 @@
       if (state.liq) renderLiquidity();
       if (state.eps) renderEarnings();
       if (state.aiRisk) renderAiRisk();
+      if (state.aiCapex) renderAiCapex();
       if (state.overview) renderOverview();
     }
     const savedTheme = localStorage.getItem('macro-theme') || 'dark';
@@ -1457,6 +1655,562 @@
       renderAiRisk();
     }
 
+    // ==================== 模块 4：AI Capex 资本开支 ====================
+    let capexRevMeta = null, capexLadderMeta = null, capexHistMeta = null;
+    let capexHoverBound = false;
+
+    function capexPalette() {
+      const C = themeColors();
+      return { ...C, arr: [C.c1, C.c2, C.c3, C.c4, '#ec4899'] };
+    }
+
+    function renderAiCapex() {
+      const d = state.aiCapex;
+      if (!d || !d.consensus || !d.consensus.dates || !d.consensus.dates.length) return;
+      const P = capexPalette();
+      const entities = d.entities || ['MSFT', 'AMZN', 'META', 'GOOG', 'ORCL'];
+      const years = d.years || ['2027', '2028', '2029', '2030', '2031'];
+      const dates = d.consensus.dates;
+      const cons = d.consensus.series;
+      const hist = d.historical || { quarters: [], series: {} };
+      const k = d.kpis || {};
+      const n = dates.length;
+      const idxLast = n - 1;
+      const idx4w = Math.max(0, n - 5);
+
+      // Regime & meta
+      const reg = d.regime || { label: '--', level: 'neutral' };
+      const regColor = reg.level === 'bullish' ? P.success : reg.level === 'warning' ? P.error : P.warning;
+      document.getElementById('capex-regime-dot').style.background = regColor;
+      document.getElementById('capex-regime-text').textContent = reg.label;
+      document.getElementById('capex-meta-hint').textContent =
+        `共识截止 ${d.latest_date || '--'} (${n}周) · ${(d.meta && d.meta.bql_field) || 'CAPITAL_EXPEND'} (${(d.meta && d.meta.period_type) || 'FPT=A'})`;
+
+      // Alerts banner
+      const alertBox = document.getElementById('capex-alerts-box');
+      if (d.alerts && d.alerts.length) {
+        alertBox.classList.remove('hidden');
+        alertBox.innerHTML = d.alerts.map(a => `
+          <div class="card" style="padding: 12px 16px; border-color: ${a.level === 'warning' ? 'var(--warning)' : 'var(--border)'};">
+            <div style="font-weight: 600; font-size: 13px; color: var(--warning);">${a.title}</div>
+            <div class="muted" style="font-size: 12px; margin-top: 2px;">${a.detail}</div>
+          </div>`).join('');
+      } else {
+        alertBox.classList.add('hidden');
+      }
+
+      // KPIs
+      const fmtB = v => v == null ? '--' : `$${Number(v).toFixed(1)}B`;
+      const fmtPct = v => v == null ? '--' : `${v >= 0 ? '+' : ''}${Number(v).toFixed(1)}%`;
+      document.getElementById('capex-kpi-27').textContent = fmtB(k.total_2027_b);
+      document.getElementById('capex-kpi-27-badge').textContent = `${fmtPct(k.total_2027_4w_pct)} (4W)`;
+      document.getElementById('capex-kpi-27-badge').style.color = (k.total_2027_4w_pct || 0) >= 0 ? P.success : P.error;
+      document.getElementById('capex-kpi-27-chg').textContent = k.total_2027_4w_b != null ? `${k.total_2027_4w_b >= 0 ? '+' : ''}$${k.total_2027_4w_b.toFixed(1)}B 4W` : '--';
+      document.getElementById('capex-kpi-27-chg').style.color = (k.total_2027_4w_b || 0) >= 0 ? P.success : P.error;
+      document.getElementById('capex-kpi-27-ytd').textContent = fmtPct(k.total_2027_ytd_pct);
+
+      document.getElementById('capex-kpi-5y').textContent = k.sum_5y_t != null ? `$${k.sum_5y_t.toFixed(2)}T` : '--';
+      document.getElementById('capex-kpi-cagr').textContent = k.cagr_5y_pct != null ? `CAGR ${fmtPct(k.cagr_5y_pct)}` : '--';
+      document.getElementById('capex-kpi-31-chg').textContent = k.total_2031_4w_pct != null ? `${fmtPct(k.total_2031_4w_pct)} 4W` : '--';
+      document.getElementById('capex-kpi-31-chg').style.color = (k.total_2031_4w_pct || 0) >= 0 ? P.success : P.error;
+      document.getElementById('capex-kpi-31').textContent = fmtB(k.total_2031_b);
+
+      document.getElementById('capex-kpi-top').textContent = k.top_mover_27 || '--';
+      document.getElementById('capex-kpi-weak').textContent = k.weak_mover_27 || '--';
+      document.getElementById('capex-kpi-nf').textContent = `${fmtPct(k.near_4w_avg_pct)} / ${fmtPct(k.far_4w_avg_pct)}`;
+
+      document.getElementById('capex-kpi-qtr-title').textContent = k.latest_qtr_label ? `最新单季实际 (${k.latest_qtr_label})` : '最新单季实际';
+      document.getElementById('capex-kpi-qtr').textContent = fmtB(k.latest_qtr_b);
+      document.getElementById('capex-kpi-qtr-yoy').textContent = k.latest_qtr_yoy_pct != null ? `YoY ${fmtPct(k.latest_qtr_yoy_pct)}` : '--';
+      document.getElementById('capex-kpi-qtr-yoy').style.color = (k.latest_qtr_yoy_pct || 0) >= 0 ? P.success : P.error;
+      document.getElementById('capex-kpi-ttm').textContent = fmtB(k.latest_ttm_b);
+
+      // Year toggle pills
+      const ytWrap = document.getElementById('capex-year-toggles');
+      ytWrap.innerHTML = '';
+      years.forEach((yr, i) => {
+        const active = state.capexYears.has(yr);
+        const btn = document.createElement('button');
+        btn.className = 'btn mono';
+        btn.style.opacity = active ? '1' : '0.4';
+        btn.style.display = 'inline-flex';
+        btn.style.alignItems = 'center';
+        btn.style.gap = '6px';
+        btn.innerHTML = `<span class="dot" style="background:${P.arr[i % P.arr.length]};"></span>${yr}E`;
+        btn.onclick = () => {
+          if (state.capexYears.has(yr) && state.capexYears.size > 1) state.capexYears.delete(yr);
+          else state.capexYears.add(yr);
+          renderAiCapex();
+        };
+        ytWrap.appendChild(btn);
+      });
+
+      // Sync entity tab highlight
+      document.querySelectorAll('[data-capexentity]').forEach(b => b.classList.toggle('active', b.dataset.capexentity === state.capexEntity));
+      document.querySelectorAll('[data-capexhist]').forEach(b => b.classList.toggle('active', b.dataset.capexhist === state.capexHistEntity));
+
+      // ---- Chart 1: Consensus Revision Multi-Line ----
+      {
+        const canvas = document.getElementById('chart-capex-rev');
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width && rect.height) {
+          const dpr = window.devicePixelRatio || 1;
+          canvas.width = rect.width * dpr;
+          canvas.height = rect.height * dpr;
+          const ctx = canvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+          const W = rect.width, H = rect.height;
+          const pad = { l: 58, r: 20, t: 16, b: 28 };
+          const plotW = W - pad.l - pad.r, plotH = H - pad.t - pad.b;
+
+          const startIdx = state.capexRange >= n ? 0 : Math.max(0, n - state.capexRange);
+          const slDates = dates.slice(startIdx);
+          const slN = slDates.length;
+          const seriesList = [];
+          years.forEach((yr, yi) => {
+            if (!state.capexYears.has(yr)) return;
+            const raw = ((cons[state.capexEntity] || {})[yr] || []).slice(startIdx);
+            const firstValid = raw.find(v => v != null) || 1;
+            const vals = state.capexMode === 'pct'
+              ? raw.map(v => v == null ? null : ((v - firstValid) / firstValid) * 100)
+              : raw;
+            seriesList.push({ yr, color: P.arr[yi % P.arr.length], vals, raw });
+          });
+
+          let minV = Infinity, maxV = -Infinity;
+          seriesList.forEach(s => s.vals.forEach(v => { if (v != null) { if (v < minV) minV = v; if (v > maxV) maxV = v; } }));
+          if (!isFinite(minV)) { minV = 0; maxV = 100; }
+          if (minV === maxV) { minV -= 1; maxV += 1; }
+          const m = (maxV - minV) * 0.1;
+          minV -= m; maxV += m;
+          const xOf = i => pad.l + (i / Math.max(1, slN - 1)) * plotW;
+          const yOf = v => pad.t + (1 - (v - minV) / (maxV - minV)) * plotH;
+
+          ctx.strokeStyle = P.border; ctx.lineWidth = 1;
+          ctx.font = '11px ui-monospace, Menlo, monospace';
+          ctx.fillStyle = P.muted; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+          for (let g = 0; g <= 4; g++) {
+            const v = minV + (maxV - minV) * (g / 4);
+            const y = yOf(v);
+            ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+            ctx.fillText(state.capexMode === 'pct' ? `${v >= 0 ? '+' : ''}${v.toFixed(0)}%` : `$${v.toFixed(0)}B`, pad.l - 6, y);
+          }
+          if (state.capexMode === 'pct' && minV < 0 && maxV > 0) {
+            ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = P.muted;
+            ctx.beginPath(); ctx.moveTo(pad.l, yOf(0)); ctx.lineTo(W - pad.r, yOf(0)); ctx.stroke();
+            ctx.restore();
+          }
+          ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+          const tc = Math.min(6, slN);
+          for (let t = 0; t < tc; t++) {
+            const i = Math.round((t / Math.max(1, tc - 1)) * (slN - 1));
+            ctx.fillText(slDates[i].slice(2, 7), xOf(i), H - pad.b + 8);
+          }
+          seriesList.forEach(s => {
+            ctx.strokeStyle = s.color; ctx.lineWidth = 2.2; ctx.lineJoin = 'round';
+            ctx.beginPath();
+            let started = false, lastIdx = -1;
+            s.vals.forEach((v, i) => {
+              if (v == null) return;
+              const x = xOf(i), y = yOf(v);
+              if (!started) { ctx.moveTo(x, y); started = true; } else ctx.lineTo(x, y);
+              lastIdx = i;
+            });
+            ctx.stroke();
+            if (lastIdx >= 0) {
+              ctx.fillStyle = s.color;
+              ctx.beginPath(); ctx.arc(xOf(lastIdx), yOf(s.vals[lastIdx]), 3.5, 0, Math.PI * 2); ctx.fill();
+            }
+          });
+          capexRevMeta = { pad, plotW, slDates, seriesList };
+        }
+      }
+
+      // ---- Matrix Table ----
+      const matBody = document.getElementById('capex-matrix-tbody');
+      matBody.innerHTML = '';
+      ['TOTAL', ...entities].forEach(tk => {
+        const tr = document.createElement('tr');
+        tr.className = `cds-row ${state.capexEntity === tk ? 'active' : ''}`;
+        tr.onclick = () => { state.capexEntity = tk; renderAiCapex(); };
+        let sum5 = 0;
+        let html = `<td style="font-weight: 600; color: ${state.capexEntity === tk ? 'var(--primary)' : 'var(--fg)'};">${tk === 'TOTAL' ? '5家合计' : tk}</td>`;
+        years.forEach(yr => {
+          const arr = (cons[tk] || {})[yr] || [];
+          const cur = arr[idxLast], prev4 = arr[idx4w];
+          if (cur != null) sum5 += cur;
+          const pct = (cur != null && prev4) ? ((cur - prev4) / prev4) * 100 : null;
+          const col = pct == null ? 'var(--muted)' : pct > 0.15 ? 'var(--success)' : pct < -0.15 ? 'var(--error)' : 'var(--muted)';
+          html += `<td class="text-right">
+            <div style="font-weight: 600;">${cur != null ? '$' + cur.toFixed(1) + 'B' : '--'}</div>
+            <div style="font-size: 11px; color: ${col};">${pct != null ? (pct >= 0 ? '+' : '') + pct.toFixed(1) + '%' : '--'}</div>
+          </td>`;
+        });
+        html += `<td class="text-right" style="font-weight: 700;">$${sum5.toFixed(1)}B</td>`;
+        tr.innerHTML = html;
+        matBody.appendChild(tr);
+      });
+
+      // ---- Chart 2: Stacked Ladder (2027E-2031E) ----
+      document.getElementById('capex-ladder-legend').innerHTML = entities.map((tk, i) =>
+        `<span class="legend-item"><span class="dot" style="background:${P.arr[i % P.arr.length]};"></span>${tk}</span>`
+      ).join('');
+      {
+        const canvas = document.getElementById('chart-capex-ladder');
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width && rect.height) {
+          const dpr = window.devicePixelRatio || 1;
+          canvas.width = rect.width * dpr;
+          canvas.height = rect.height * dpr;
+          const ctx = canvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+          const W = rect.width, H = rect.height;
+          const pad = { l: 54, r: 16, t: 22, b: 28 };
+          const plotW = W - pad.l - pad.r, plotH = H - pad.t - pad.b;
+
+          const totals = years.map(yr => (cons.TOTAL[yr] || [])[idxLast] || 0);
+          const maxV = Math.max(10, ...totals) * 1.15;
+          const yOf = v => pad.t + (1 - v / maxV) * plotH;
+
+          ctx.strokeStyle = P.border; ctx.lineWidth = 1;
+          ctx.font = '11px ui-monospace, Menlo, monospace';
+          ctx.fillStyle = P.muted; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+          for (let g = 0; g <= 4; g++) {
+            const v = maxV * (g / 4), y = yOf(v);
+            ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+            ctx.fillText(`$${v.toFixed(0)}B`, pad.l - 6, y);
+          }
+          const slotW = plotW / years.length;
+          const barW = Math.min(44, slotW * 0.56);
+          const bars = [];
+          years.forEach((yr, yi) => {
+            const cx = pad.l + slotW * (yi + 0.5), x = cx - barW / 2;
+            let acc = 0;
+            const segs = [];
+            entities.forEach((tk, ti) => {
+              const val = (cons[tk][yr] || [])[idxLast] || 0;
+              ctx.fillStyle = P.arr[ti % P.arr.length];
+              ctx.fillRect(x, yOf(acc + val), barW, Math.max(1, yOf(acc) - yOf(acc + val)));
+              segs.push({ tk, val, color: P.arr[ti % P.arr.length] });
+              acc += val;
+            });
+            ctx.fillStyle = P.fg; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+            ctx.fillText(`$${acc.toFixed(0)}B`, cx, yOf(acc) - 4);
+            ctx.fillStyle = P.muted; ctx.textBaseline = 'top';
+            ctx.fillText(`${yr}E`, cx, H - pad.b + 8);
+            bars.push({ yr, x, barW, total: acc, prev4: (cons.TOTAL[yr] || [])[idx4w] || acc, segs });
+          });
+          capexLadderMeta = { bars };
+        }
+      }
+
+      // ---- Section 3: 4W Revision Velocity Bars ----
+      const velWrap = document.getElementById('capex-velocity-bars');
+      const vYr = state.capexVelYear;
+      const vItems = entities.map((tk, i) => {
+        const arr = (cons[tk] || {})[vYr] || [];
+        const cur = arr[idxLast] || 0, prev4 = arr[idx4w] || cur;
+        const diff = cur - prev4;
+        const pct = prev4 ? (diff / prev4) * 100 : 0;
+        return { tk, cur, diff, pct, color: P.arr[i % P.arr.length] };
+      }).sort((a, b) => b.pct - a.pct);
+      const maxPct = Math.max(4, ...vItems.map(x => Math.abs(x.pct)));
+      velWrap.innerHTML = vItems.map(it => {
+        const w = Math.min(100, Math.max(4, (Math.abs(it.pct) / maxPct) * 100));
+        const pos = it.pct >= 0;
+        return `<div>
+          <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;" class="mono">
+            <span style="font-weight:600; display:inline-flex; align-items:center; gap:6px;">
+              <span class="dot" style="background:${it.color};"></span>${it.tk}
+              <span class="muted" style="font-weight:400;">($${it.cur.toFixed(1)}B)</span>
+            </span>
+            <span style="font-weight:600; color:${pos ? 'var(--success)' : 'var(--error)'};">
+              ${pos ? '+' : ''}${it.pct.toFixed(1)}% (${pos ? '+' : ''}$${it.diff.toFixed(1)}B)
+            </span>
+          </div>
+          <div class="bar-bg"><div class="bar-fill" style="width:${w}%; background:${pos ? it.color : 'var(--error)'};"></div></div>
+        </div>`;
+      }).join('');
+
+      // ---- Chart 4: Historical Quarterly Actuals + Right-Side 2027E-2031E Forecast ----
+      {
+        const canvas = document.getElementById('chart-capex-hist');
+        const rect = canvas.getBoundingClientRect();
+        const qtrs = hist.quarters || [];
+        const hSeries = hist.series || {};
+        const tk = state.capexHistEntity;
+        const basis = state.capexHistBasis;
+        const rawHist = hSeries[tk] || [];
+
+        const calcSeries = (arr, b) => {
+          if (b === 'qtr') return arr;
+          return arr.map((_, i) => (i < 3 || arr[i] == null || arr[i-1] == null || arr[i-2] == null || arr[i-3] == null)
+            ? null : Number((arr[i] + arr[i-1] + arr[i-2] + arr[i-3]).toFixed(1)));
+        };
+
+        const histVals = calcSeries(rawHist, basis);
+        const histYoy = histVals.map((v, i) => (v == null || i < 4 || !histVals[i-4]) ? null : ((v - histVals[i-4]) / histVals[i-4]) * 100);
+        const ttmArr = calcSeries(rawHist, 'ttm');
+        const latestTtm = ttmArr.length ? ttmArr[ttmArr.length - 1] : null;
+
+        const items = [];
+        qtrs.forEach((q, i) => {
+          items.push({ label: q, shortLabel: q.slice(2), isForecast: false, histIdx: i, val: histVals[i], annualVal: basis === 'ttm' ? histVals[i] : null, yoy: histYoy[i] });
+        });
+        years.forEach((yr, yi) => {
+          const annual = ((cons[tk] || {})[yr] || [])[idxLast];
+          const prevAnnual = yi === 0 ? latestTtm : ((cons[tk] || {})[years[yi - 1]] || [])[idxLast];
+          const yoy = (annual != null && prevAnnual) ? ((annual - prevAnnual) / prevAnnual) * 100 : null;
+          const plotVal = annual == null ? null : (basis === 'qtr' ? Number((annual / 4).toFixed(1)) : annual);
+          items.push({ label: `${yr}E`, shortLabel: `${yr.slice(2)}E`, isForecast: true, yr, val: plotVal, annualVal: annual, yoy });
+        });
+
+        if (rect.width && rect.height && items.length) {
+          const dpr = window.devicePixelRatio || 1;
+          canvas.width = rect.width * dpr;
+          canvas.height = rect.height * dpr;
+          const ctx = canvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+          const W = rect.width, H = rect.height;
+          const pad = { l: 58, r: 50, t: 24, b: 30 };
+          const plotW = W - pad.l - pad.r, plotH = H - pad.t - pad.b;
+
+          const validBars = items.map(x => x.val).filter(v => v != null);
+          const maxBar = Math.max(10, ...validBars) * 1.16;
+          const validYoy = items.map(x => x.yoy).filter(v => v != null);
+          const minYoy = Math.min(0, ...(validYoy.length ? validYoy : [0])) - 10;
+          const maxYoy = Math.max(40, ...(validYoy.length ? validYoy : [40])) + 10;
+
+          const nHist = qtrs.length;
+          const nTotal = items.length;
+          const gapPx = nHist > 0 ? 14 : 0;
+          const slotW = (plotW - gapPx) / Math.max(1, nTotal);
+          const barW = Math.max(8, Math.min(26, slotW * 0.62));
+          const xCenter = idx => pad.l + slotW * (idx + 0.5) + (idx >= nHist ? gapPx : 0);
+          const yBar = v => pad.t + (1 - v / maxBar) * plotH;
+          const yYoy = v => pad.t + (1 - (v - minYoy) / (maxYoy - minYoy)) * plotH;
+
+          // Forecast zone shading
+          const divX = pad.l + slotW * nHist + gapPx * 0.5;
+          ctx.save(); ctx.fillStyle = P.c1; ctx.globalAlpha = 0.06;
+          ctx.fillRect(divX, pad.t, W - pad.r - divX, plotH);
+          ctx.restore();
+
+          // Grid + Left Y ($B) + Right Y (YoY %)
+          ctx.strokeStyle = P.border; ctx.lineWidth = 1;
+          ctx.font = '11px ui-monospace, Menlo, monospace';
+          for (let g = 0; g <= 4; g++) {
+            const y = pad.t + plotH * (1 - g / 4);
+            ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+            ctx.fillStyle = P.muted; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+            ctx.fillText(`$${(maxBar * g / 4).toFixed(0)}B`, pad.l - 6, y);
+            const yv = minYoy + (maxYoy - minYoy) * (g / 4);
+            ctx.fillStyle = P.warning; ctx.textAlign = 'left';
+            ctx.fillText(`${yv >= 0 ? '+' : ''}${yv.toFixed(0)}%`, W - pad.r + 6, y);
+          }
+
+          // Vertical dashed divider
+          if (nHist > 0) {
+            ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = P.muted; ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.moveTo(divX, pad.t); ctx.lineTo(divX, pad.t + plotH); ctx.stroke();
+            ctx.restore();
+            ctx.font = '11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+            ctx.fillStyle = P.muted; ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+            ctx.fillText('◀ 历史实际', divX - 8, pad.t - 5);
+            ctx.fillStyle = P.c1; ctx.textAlign = 'left';
+            ctx.fillText(basis === 'qtr' ? '当前预期 (全年÷4) ▶' : '当前全年预期 ▶', divX + 8, pad.t - 5);
+          }
+
+          ctx.font = '11px ui-monospace, Menlo, monospace';
+          const barRects = [];
+          items.forEach((it, idx) => {
+            const cx = xCenter(idx), x = cx - barW / 2;
+            if (it.val != null) {
+              ctx.save();
+              if (it.isForecast) ctx.globalAlpha = 0.62;
+              if (tk === 'TOTAL' && (basis === 'qtr' || it.isForecast)) {
+                let acc = 0;
+                entities.forEach((e, ei) => {
+                  const v = it.isForecast
+                    ? (((cons[e] || {})[it.yr] || [])[idxLast] || 0) / (basis === 'qtr' ? 4 : 1)
+                    : ((hSeries[e] || [])[it.histIdx] || 0);
+                  ctx.fillStyle = P.arr[ei % P.arr.length];
+                  ctx.fillRect(x, yBar(acc + v), barW, Math.max(1, yBar(acc) - yBar(acc + v)));
+                  acc += v;
+                });
+              } else {
+                const eIdx = entities.indexOf(tk);
+                ctx.fillStyle = eIdx >= 0 ? P.arr[eIdx % P.arr.length] : P.c1;
+                ctx.fillRect(x, yBar(it.val), barW, Math.max(1, yBar(0) - yBar(it.val)));
+              }
+              ctx.restore();
+              if (it.isForecast) {
+                ctx.save(); ctx.setLineDash([3, 2]); ctx.strokeStyle = P.fg; ctx.globalAlpha = 0.45; ctx.lineWidth = 1;
+                ctx.strokeRect(x + 0.5, yBar(it.val) + 0.5, barW - 1, Math.max(1, yBar(0) - yBar(it.val) - 1));
+                ctx.restore();
+              }
+            }
+            if (it.isForecast || idx % 2 === 0 || idx === nHist - 1) {
+              ctx.fillStyle = it.isForecast ? P.c1 : P.muted;
+              ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+              ctx.fillText(it.shortLabel, cx, H - pad.b + 8);
+            }
+            barRects.push({ ...it, idx, cx, x, barW });
+          });
+
+          // YoY line (solid historical + dashed forecast)
+          ctx.strokeStyle = P.warning; ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          let started = false, lastHistPt = null;
+          barRects.forEach(b => {
+            if (b.isForecast || b.yoy == null) return;
+            const y = yYoy(b.yoy);
+            if (!started) { ctx.moveTo(b.cx, y); started = true; } else ctx.lineTo(b.cx, y);
+            lastHistPt = { x: b.cx, y };
+          });
+          ctx.stroke();
+
+          ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = P.warning; ctx.lineWidth = 2;
+          ctx.beginPath();
+          let fStarted = false;
+          if (lastHistPt) { ctx.moveTo(lastHistPt.x, lastHistPt.y); fStarted = true; }
+          barRects.forEach(b => {
+            if (!b.isForecast || b.yoy == null) return;
+            const y = yYoy(b.yoy);
+            if (!fStarted) { ctx.moveTo(b.cx, y); fStarted = true; } else ctx.lineTo(b.cx, y);
+          });
+          ctx.stroke(); ctx.restore();
+
+          barRects.forEach(b => {
+            if (b.yoy == null) return;
+            ctx.fillStyle = b.isForecast ? P.card : P.warning;
+            ctx.strokeStyle = P.warning; ctx.lineWidth = 1.8;
+            ctx.beginPath(); ctx.arc(b.cx, yYoy(b.yoy), 3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          });
+
+          capexHistMeta = { barRects, entities, cons, hSeries, idxLast };
+        }
+
+        // Historical summary table (latest 4 quarters + YoY + TTM)
+        const thead = document.getElementById('capex-hist-thead');
+        const tbody = document.getElementById('capex-hist-tbody');
+        if (qtrs.length >= 4) {
+          const last4 = qtrs.slice(-4);
+          thead.innerHTML = `<tr>
+            <th>公司</th>
+            ${last4.map(q => `<th class="text-right">${q}</th>`).join('')}
+            <th class="text-right">最新 YoY</th>
+            <th class="text-right">TTM 滚动12M</th>
+          </tr>`;
+          tbody.innerHTML = ['TOTAL', ...entities].map(etk => {
+            const arr = hSeries[etk] || [];
+            const len = arr.length;
+            const qVals = arr.slice(-4);
+            const curQ = arr[len - 1], prevYrQ = len >= 5 ? arr[len - 5] : null;
+            const yoy = (curQ != null && prevYrQ) ? ((curQ - prevYrQ) / prevYrQ) * 100 : null;
+            const ttm = qVals.every(v => v != null) ? qVals.reduce((a, b) => a + b, 0) : null;
+            return `<tr>
+              <td style="font-weight:600;">${etk === 'TOTAL' ? '5家合计' : etk}</td>
+              ${qVals.map((v, qi) => `<td class="text-right" style="${qi === 3 ? 'font-weight:600;' : ''}">${v != null ? '$' + v.toFixed(1) + 'B' : '--'}</td>`).join('')}
+              <td class="text-right" style="color:${(yoy || 0) >= 0 ? 'var(--success)' : 'var(--error)'};">${yoy != null ? (yoy >= 0 ? '+' : '') + yoy.toFixed(1) + '%' : '--'}</td>
+              <td class="text-right" style="font-weight:600;">${ttm != null ? '$' + ttm.toFixed(1) + 'B' : '--'}</td>
+            </tr>`;
+          }).join('');
+        } else {
+          thead.innerHTML = '';
+          tbody.innerHTML = '<tr><td class="muted">等待 GitHub Actions 拉取 SEC EDGAR 历史季度数据...</td></tr>';
+        }
+      }
+
+      if (!capexHoverBound) {
+        capexHoverBound = true;
+        // Hover 1: Revision chart
+        const c1 = document.getElementById('chart-capex-rev');
+        const t1 = document.getElementById('tip-capex-rev');
+        c1.addEventListener('mousemove', e => {
+          if (!capexRevMeta) return;
+          const r = c1.getBoundingClientRect(), mx = e.clientX - r.left;
+          const { pad, plotW, slDates, seriesList } = capexRevMeta;
+          if (mx < pad.l || mx > r.width - pad.r) { t1.classList.add('hidden'); return; }
+          const idx = Math.max(0, Math.min(slDates.length - 1, Math.round(((mx - pad.l) / plotW) * (slDates.length - 1))));
+          let html = `<div style="font-weight:600; margin-bottom:4px;">${slDates[idx]} · ${state.capexEntity === 'TOTAL' ? '5家合计' : state.capexEntity}</div>`;
+          seriesList.forEach(s => {
+            if (s.raw[idx] == null) return;
+            const pStr = state.capexMode === 'pct' && s.vals[idx] != null ? ` (${s.vals[idx] >= 0 ? '+' : ''}${s.vals[idx].toFixed(1)}%)` : '';
+            html += `<div style="display:flex; justify-content:space-between; gap:12px;">
+              <span><span class="dot" style="background:${s.color}; margin-right:5px;"></span>${s.yr}E</span>
+              <span>$${s.raw[idx].toFixed(1)}B${pStr}</span>
+            </div>`;
+          });
+          t1.innerHTML = html; t1.classList.remove('hidden');
+          t1.style.left = `${Math.min(r.width - t1.offsetWidth - 8, Math.max(8, mx + 12))}px`;
+          t1.style.top = '10px';
+        });
+        c1.addEventListener('mouseleave', () => t1.classList.add('hidden'));
+
+        // Hover 2: Ladder chart
+        const c2 = document.getElementById('chart-capex-ladder');
+        const t2 = document.getElementById('tip-capex-ladder');
+        c2.addEventListener('mousemove', e => {
+          if (!capexLadderMeta) return;
+          const r = c2.getBoundingClientRect(), mx = e.clientX - r.left;
+          const hit = capexLadderMeta.bars.find(b => mx >= b.x - 8 && mx <= b.x + b.barW + 8);
+          if (!hit) { t2.classList.add('hidden'); return; }
+          const diff = hit.total - hit.prev4;
+          let html = `<div style="font-weight:600; margin-bottom:4px;">${hit.yr}E 合计 $${hit.total.toFixed(1)}B <span style="color:${diff >= 0 ? 'var(--success)' : 'var(--error)'};">(${diff >= 0 ? '+' : ''}$${diff.toFixed(1)}B 4W)</span></div>`;
+          [...hit.segs].reverse().forEach(s => {
+            const share = hit.total ? (s.val / hit.total * 100).toFixed(0) : 0;
+            html += `<div style="display:flex; justify-content:space-between; gap:12px;">
+              <span><span class="dot" style="background:${s.color}; margin-right:5px;"></span>${s.tk}</span>
+              <span>$${s.val.toFixed(1)}B (${share}%)</span>
+            </div>`;
+          });
+          t2.innerHTML = html; t2.classList.remove('hidden');
+          t2.style.left = `${Math.min(r.width - t2.offsetWidth - 8, Math.max(8, mx + 12))}px`;
+          t2.style.top = '10px';
+        });
+        c2.addEventListener('mouseleave', () => t2.classList.add('hidden'));
+
+        // Hover 3: Historical + Forecast chart
+        const c3 = document.getElementById('chart-capex-hist');
+        const t3 = document.getElementById('tip-capex-hist');
+        c3.addEventListener('mousemove', e => {
+          if (!capexHistMeta) return;
+          const r = c3.getBoundingClientRect(), mx = e.clientX - r.left;
+          let hit = null, best = Infinity;
+          capexHistMeta.barRects.forEach(b => { const dist = Math.abs(mx - b.cx); if (dist < best) { best = dist; hit = b; } });
+          if (!hit || best > 26 || hit.val == null) { t3.classList.add('hidden'); return; }
+          const lbl = state.capexHistEntity === 'TOTAL' ? '5家合计' : state.capexHistEntity;
+          let html = `<div style="font-weight:600; margin-bottom:4px;">${hit.label} · ${lbl} <span style="color:${hit.isForecast ? 'var(--primary)' : 'var(--success)'};">${hit.isForecast ? '(当前预期)' : '(实际)'}</span></div>`;
+          if (hit.isForecast) {
+            if (state.capexHistBasis === 'qtr') {
+              html += `<div style="display:flex; justify-content:space-between; gap:12px;"><span>折算季均 (÷4)</span><span>$${hit.val.toFixed(1)}B</span></div>`;
+            }
+            html += `<div style="display:flex; justify-content:space-between; gap:12px;"><span>全年共识</span><span>$${hit.annualVal.toFixed(1)}B</span></div>`;
+          } else {
+            html += `<div style="display:flex; justify-content:space-between; gap:12px;"><span>${state.capexHistBasis === 'qtr' ? '单季实际' : 'TTM 实际'}</span><span>$${hit.val.toFixed(1)}B</span></div>`;
+          }
+          if (hit.yoy != null) {
+            html += `<div style="display:flex; justify-content:space-between; gap:12px;"><span>${hit.isForecast ? '隐含 YoY' : 'YoY 同比'}</span><span style="color:var(--warning);">${hit.yoy >= 0 ? '+' : ''}${hit.yoy.toFixed(1)}%</span></div>`;
+          }
+          if (state.capexHistEntity === 'TOTAL' && (state.capexHistBasis === 'qtr' || hit.isForecast)) {
+            html += `<div style="margin-top:4px; padding-top:4px; border-top:1px solid var(--border);">`;
+            capexHistMeta.entities.forEach(en => {
+              const v = hit.isForecast
+                ? (((capexHistMeta.cons[en] || {})[hit.yr] || [])[capexHistMeta.idxLast] || 0) / (state.capexHistBasis === 'qtr' ? 4 : 1)
+                : ((capexHistMeta.hSeries[en] || [])[hit.histIdx] || 0);
+              html += `<div style="display:flex; justify-content:space-between; gap:12px; color:var(--muted);"><span>${en}</span><span>$${v.toFixed(1)}B</span></div>`;
+            });
+            html += `</div>`;
+          }
+          t3.innerHTML = html; t3.classList.remove('hidden');
+          t3.style.left = `${Math.min(r.width - t3.offsetWidth - 8, Math.max(8, mx + 12))}px`;
+          t3.style.top = '10px';
+        });
+        c3.addEventListener('mouseleave', () => t3.classList.add('hidden'));
+      }
+    }
+
     // ==================== 导航与控件 ====================
     function switchTab(tab) {
       state.tab = tab;
@@ -1465,6 +2219,7 @@
       document.getElementById('view-liquidity').classList.toggle('hidden', tab !== 'liquidity');
       document.getElementById('view-earnings').classList.toggle('hidden', tab !== 'earnings');
       document.getElementById('view-ai_risk').classList.toggle('hidden', tab !== 'ai_risk');
+      document.getElementById('view-ai_capex').classList.toggle('hidden', tab !== 'ai_capex');
       const isPh = tab === 'breadth';
       document.getElementById('view-placeholder').classList.toggle('hidden', !isPh);
 
@@ -1475,6 +2230,7 @@
       if (tab === 'liquidity' && state.liq) requestAnimationFrame(renderLiquidity);
       if (tab === 'earnings' && state.eps) requestAnimationFrame(renderEarnings);
       if (tab === 'ai_risk' && state.aiRisk) requestAnimationFrame(renderAiRisk);
+      if (tab === 'ai_capex' && state.aiCapex) requestAnimationFrame(renderAiCapex);
       if (tab === 'overview' && state.overview) renderOverview();
     }
 
@@ -1515,31 +2271,75 @@
         renderAiRisk();
       });
     });
+    document.querySelectorAll('[data-capexmode]').forEach(b => {
+      b.addEventListener('click', () => {
+        state.capexMode = b.dataset.capexmode;
+        document.querySelectorAll('[data-capexmode]').forEach(x => x.classList.toggle('active', x === b));
+        renderAiCapex();
+      });
+    });
+    document.querySelectorAll('[data-capexrange]').forEach(b => {
+      b.addEventListener('click', () => {
+        state.capexRange = Number(b.dataset.capexrange);
+        document.querySelectorAll('[data-capexrange]').forEach(x => x.classList.toggle('active', x === b));
+        renderAiCapex();
+      });
+    });
+    document.querySelectorAll('[data-capexentity]').forEach(b => {
+      b.addEventListener('click', () => {
+        state.capexEntity = b.dataset.capexentity;
+        renderAiCapex();
+      });
+    });
+    document.querySelectorAll('[data-capexvel]').forEach(b => {
+      b.addEventListener('click', () => {
+        state.capexVelYear = b.dataset.capexvel;
+        document.querySelectorAll('[data-capexvel]').forEach(x => x.classList.toggle('active', x === b));
+        renderAiCapex();
+      });
+    });
+    document.querySelectorAll('[data-capexbasis]').forEach(b => {
+      b.addEventListener('click', () => {
+        state.capexHistBasis = b.dataset.capexbasis;
+        document.querySelectorAll('[data-capexbasis]').forEach(x => x.classList.toggle('active', x === b));
+        renderAiCapex();
+      });
+    });
+    document.querySelectorAll('[data-capexhist]').forEach(b => {
+      b.addEventListener('click', () => {
+        state.capexHistEntity = b.dataset.capexhist;
+        renderAiCapex();
+      });
+    });
     window.addEventListener('resize', () => {
       if (state.tab === 'liquidity' && state.liq) renderLiquidity();
       if (state.tab === 'earnings' && state.eps) renderEarnings();
       if (state.tab === 'ai_risk' && state.aiRisk) renderAiRisk();
+      if (state.tab === 'ai_capex' && state.aiCapex) renderAiCapex();
     });
 
     // ==================== 启动拉取 JSON ====================
     async function boot() {
       const bust = `?t=${Date.now()}`;
       try {
-        const [liqRes, epsRes, aiRes, ovRes] = await Promise.all([
+        const [liqRes, epsRes, aiRes, capexRes, ovRes] = await Promise.all([
           fetch(`./data/liquidity.json${bust}`),
           fetch(`./data/eps.json${bust}`).catch(() => ({ ok: false })),
           fetch(`./data/ai_risk.json${bust}`).catch(() => ({ ok: false })),
+          fetch(`./data/ai_capex.json${bust}`).catch(() => ({ ok: false })),
           fetch(`./data/overview.json${bust}`)
         ]);
         if (!liqRes.ok) throw new Error(`HTTP ${liqRes.status} loading liquidity.json`);
         state.liq = await liqRes.json();
         if (epsRes && epsRes.ok) state.eps = await epsRes.json();
         if (aiRes && aiRes.ok) state.aiRisk = await aiRes.json();
+        if (capexRes && capexRes.ok) state.aiCapex = await capexRes.json();
         if (ovRes.ok) state.overview = await ovRes.json();
         renderOverview();
         renderLiquidity();
         if (state.eps) renderEarnings();
         if (state.aiRisk) renderAiRisk();
+        if (state.aiCapex) renderAiCapex();
       } catch (err) {
         document.getElementById('banner-error').classList.remove('hidden');
         document.getElementById('banner-error-msg').textContent = `加载数据失败（${err.message}）。请确认 GitHub Actions 已成功运行并生成 docs/data/liquidity.json。`;

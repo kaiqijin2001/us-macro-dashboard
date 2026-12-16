@@ -70,6 +70,30 @@ def main() -> int:
             }
         )
 
+    capex_path = DATA_DIR / "ai_capex.json"
+    if capex_path.exists():
+        cx = json.loads(capex_path.read_text(encoding="utf-8"))
+        ck = cx.get("kpis", {})
+        c27 = ck.get("total_2027_b")
+        c27_4w = ck.get("total_2027_4w_pct")
+        s5 = ck.get("sum_5y_t")
+        lq = ck.get("latest_qtr_label")
+        lqb = ck.get("latest_qtr_b")
+        modules.append(
+            {
+                "id": "ai_capex",
+                "title": "AI Capex · 资本开支预期",
+                "status": "active",
+                "latest_date": cx.get("latest_date"),
+                "regime": cx.get("regime"),
+                "highlights": [
+                    f"5大巨头 27E ${c27}B ({c27_4w:+.1f}% 4W)" if (c27 is not None and c27_4w is not None) else "27E 共识加载中",
+                    f"27E–31E 累计 ${s5}T" if s5 is not None else "5年累计加载中",
+                    f"{lq} 实际 ${lqb}B" if (lq and lqb is not None) else "历史季度自动同步",
+                ],
+            }
+        )
+
     # Planned extensible modules
     modules.extend(
         [
