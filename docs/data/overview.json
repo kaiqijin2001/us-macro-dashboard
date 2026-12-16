@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-16 01:18 UTC",
+  "updated_at": "2026-12-16 01:35 UTC",
   "modules": [
     {
       "id": "liquidity",
@@ -35,6 +35,22 @@
         "SPX 27E $425.15 (20.4% YTD)",
         "SOX 27E $699.17 (93.3% YTD)",
         "28E P/E: 14.0x / 10.0x"
+      ]
+    },
+    {
+      "id": "ai_risk",
+      "title": "AI 风险 · 热门 5Y CDS",
+      "status": "active",
+      "latest_date": "2026-12-16",
+      "regime": {
+        "code": "calm",
+        "label": "AI 信用环境平稳 · 正常",
+        "short": "绿灯 · 平稳",
+        "level": "green",
+        "summary": "Mag 7 与 AI 基建链 5Y CDS 利差整体稳定，未见显著信用风险定价。"
+      },
+      "highlights": [
+        "0/12 标的有数据"
       ]
     },
     {
