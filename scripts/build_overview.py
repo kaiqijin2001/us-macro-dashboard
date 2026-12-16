@@ -94,6 +94,29 @@ def main() -> int:
             }
         )
 
+    ashare_path = DATA_DIR / "ashare.json"
+    if ashare_path.exists():
+        cn = json.loads(ashare_path.read_text(encoding="utf-8"))
+        ak = cn.get("kpis", {})
+        vol_t = ak.get("total_turnover_t")
+        vol_chg = ak.get("turnover_chg_1d_pct")
+        sse_v = ak.get("sse_latest")
+        sse_c = ak.get("sse_chg_1d")
+        modules.append(
+            {
+                "id": "ashare",
+                "title": "A股市场与总成交额",
+                "status": "active",
+                "latest_date": cn.get("latest_date"),
+                "regime": cn.get("regime"),
+                "highlights": [
+                    f"总成交额 {vol_t:.2f}万亿 ({vol_chg:+.1f}%)" if (vol_t is not None and vol_chg is not None) else "成交额加载中",
+                    f"上证 {sse_v:.1f} ({sse_c:+.2f}%)" if (sse_v is not None and sse_c is not None) else "上证加载中",
+                    f"领涨: {ak.get('best_1d', '--')}",
+                ],
+            }
+        )
+
     # Planned extensible modules
     modules.extend(
         [

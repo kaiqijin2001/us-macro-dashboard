@@ -3,9 +3,12 @@ name: Update Macro Dashboard Data
 on:
   schedule:
     # Off-peak minutes to avoid GitHub Actions :00/:30 queue congestion:
-    # 23:43 UTC Mon-Fri (07:43 CST next morning) & 01:17 UTC Tue-Sat (09:17 CST fallback)
+    # 23:43 UTC Mon-Fri (07:43 CST next morning, US close)
+    # 01:17 UTC Tue-Sat (09:17 CST fallback)
+    # 07:37 UTC Mon-Fri (15:37 CST, A-share close)
     - cron: "43 23 * * 1-5"
     - cron: "17 1 * * 2-6"
+    - cron: "37 7 * * 1-5"
   push:
     branches: [main]
     paths:
@@ -49,6 +52,9 @@ jobs:
 
       - name: Process AI Capex (2027E-2031E + SEC EDGAR Quarterly) module
         run: python scripts/fetch_ai_capex.py
+
+      - name: Fetch A-Share Market & Turnover module
+        run: python scripts/fetch_ashare.py
 
       - name: Build multi-module overview
         run: python scripts/build_overview.py

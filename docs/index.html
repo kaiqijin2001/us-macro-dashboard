@@ -223,6 +223,7 @@
         <button data-tab="earnings" class="tab-btn">盈利预期 Earnings</button>
         <button data-tab="ai_risk" class="tab-btn">AI 风险 AI Risk</button>
         <button data-tab="ai_capex" class="tab-btn">AI Capex 资本开支</button>
+        <button data-tab="ashare" class="tab-btn">A股 A-Share</button>
         <button data-tab="breadth" class="tab-btn">市场宽度 Breadth<span class="tab-tag">规划中</span></button>
       </nav>
     </header>
@@ -854,6 +855,162 @@
       </div>
     </section>
 
+    <!-- ==================== 模块 5：A股 A-Share ==================== -->
+    <section id="view-ashare" class="hidden stack">
+      <!-- 状态与控制条 -->
+      <div class="card ctrl-bar">
+        <div class="regime-wrap">
+          <span class="muted" style="font-size: 12px;">A股量价状态：</span>
+          <span id="cn-regime-pill" class="regime-badge">
+            <span id="cn-regime-dot" class="dot"></span>
+            <span id="cn-regime-text">--</span>
+          </span>
+          <span id="cn-meta-hint" class="muted mono" style="font-size: 12px;"></span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <div class="seg-group" aria-label="涨跌配色">
+            <button data-cnscheme="cn" class="seg-btn active">红涨绿跌</button>
+            <button data-cnscheme="us" class="seg-btn">绿涨红跌</button>
+          </div>
+          <div class="seg-group mono" aria-label="时间跨度">
+            <button data-cnrange="22" class="seg-btn">1M</button>
+            <button data-cnrange="65" class="seg-btn">3M</button>
+            <button data-cnrange="130" class="seg-btn active">6M</button>
+            <button data-cnrange="260" class="seg-btn">1Y</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4张核心 KPI 卡 -->
+      <div class="grid-kpi">
+        <div class="card">
+          <div class="kpi-head"><span id="cn-kpi-vol-title">A股总成交额</span><span id="cn-kpi-vol-chg" class="mono">--</span></div>
+          <div class="kpi-val-row">
+            <span id="cn-kpi-vol" class="kpi-val mono">--</span>
+            <span id="cn-kpi-vol-ma" class="kpi-chg mono muted">--</span>
+          </div>
+          <div class="kpi-sub"><span>近1年量能分位</span><span id="cn-kpi-vol-pct" class="mono">--</span></div>
+          <div class="bar-bg"><div id="cn-kpi-vol-bar" class="bar-fill" style="width: 0%; background: var(--c1);"></div></div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-head"><span>今日最强 / 最弱指数</span><span class="mono">5大宽基</span></div>
+          <div class="kpi-val-row">
+            <span id="cn-kpi-best" class="mono" style="font-size: 17px; font-weight: 700;">--</span>
+          </div>
+          <div class="kpi-sub"><span>最弱指数</span><span id="cn-kpi-worst" class="mono">--</span></div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-head"><span>大小盘剪刀差 (20日)</span><span class="mono">中证1000-沪深300</span></div>
+          <div class="kpi-val-row">
+            <span id="cn-kpi-size" class="kpi-val mono">--</span>
+          </div>
+          <div class="kpi-sub"><span id="cn-kpi-size-hint">--</span></div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-head"><span>科技成长动能 (20日)</span><span class="mono">科创50-上证</span></div>
+          <div class="kpi-val-row">
+            <span id="cn-kpi-tech" class="kpi-val mono">--</span>
+          </div>
+          <div class="kpi-sub"><span id="cn-kpi-tech-hint">--</span></div>
+        </div>
+      </div>
+
+      <!-- 一、五大核心指数走势对比 -->
+      <div class="card">
+        <div class="chart-head">
+          <div>
+            <h2 class="chart-title">一、五大核心指数走势对比（上证 · 沪深300 · 创业板 · 科创50 · 中证1000）</h2>
+            <p class="chart-sub">相对涨跌幅模式同图比强弱；切至“单指数点位 + 均线”可查看具体点位与 MA20 / MA60</p>
+          </div>
+          <div class="seg-group" aria-label="指数展示模式">
+            <button data-cnmode="rel" class="seg-btn active">相对涨跌幅 (%)</button>
+            <button data-cnmode="single" class="seg-btn">单指数点位 + 均线</button>
+          </div>
+        </div>
+
+        <div id="cn-idx-pills" style="display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--border);"></div>
+
+        <div class="canvas-box tall">
+          <canvas id="chart-cn-idx"></canvas>
+          <div id="tip-cn-idx" class="tooltip mono hidden"></div>
+        </div>
+
+        <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>指数名称 (点击切换单指数)</th>
+                  <th>近30日走势</th>
+                  <th class="text-right">最新点位</th>
+                  <th class="text-right">日涨跌</th>
+                  <th class="text-right">5日涨跌</th>
+                  <th class="text-right">20日涨跌</th>
+                  <th class="text-right">近1年</th>
+                  <th class="text-right">偏离MA60</th>
+                </tr>
+              </thead>
+              <tbody id="cn-idx-tbody" class="mono"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 二、A股全市场总成交额监控 -->
+      <div class="card">
+        <div class="chart-head">
+          <div>
+            <h2 class="chart-title">二、A股全市场总成交额（万亿元）与量能均线</h2>
+            <p class="chart-sub">左轴：每日成交额柱状图 + MA5 / MA20（虚线 1.0T 活跃线 / 2.0T 过热线）；右轴可叠加宽基指数</p>
+          </div>
+          <div class="seg-group" aria-label="右轴叠加指数">
+            <button data-cnov="SSE" class="seg-btn active">上证</button>
+            <button data-cnov="CSI300" class="seg-btn">沪深300</button>
+            <button data-cnov="STAR50" class="seg-btn">科创50</button>
+            <button data-cnov="CSI1000" class="seg-btn">中证1000</button>
+            <button data-cnov="NONE" class="seg-btn">无</button>
+          </div>
+        </div>
+        <div id="cn-vol-legend" class="legend" style="margin-bottom: 8px;"></div>
+        <div class="canvas-box tall">
+          <canvas id="chart-cn-vol"></canvas>
+          <div id="tip-cn-vol" class="tooltip mono hidden"></div>
+        </div>
+      </div>
+
+      <!-- 三 & 四、风格轮动相对强弱 -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="chart-head">
+            <div>
+              <h3 class="chart-title">三、大小盘风格轮动（中证1000 / 沪深300）</h3>
+              <p class="chart-sub">起点归一化 = 100 · 上行代表小盘成长占优</p>
+            </div>
+            <span id="cn-ratio-size-val" class="mono" style="font-size: 12px; font-weight: 600;">--</span>
+          </div>
+          <div class="canvas-box">
+            <canvas id="chart-cn-ratio-size"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="chart-head">
+            <div>
+              <h3 class="chart-title">四、科技成长相对强弱（科创50 &amp; 创业板 / 沪深300）</h3>
+              <p class="chart-sub">蓝: 科创50/沪深300 · 绿: 创业板指/沪深300（起点 = 100）</p>
+            </div>
+            <span id="cn-ratio-tech-val" class="mono" style="font-size: 12px; font-weight: 600;">--</span>
+          </div>
+          <div class="canvas-box">
+            <canvas id="chart-cn-ratio-tech"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== 规划中模块占位 ==================== -->
     <section id="view-placeholder" class="hidden">
       <div class="card center-box">
@@ -867,7 +1024,7 @@
 
     <footer>
       <span id="footer-date">最新数据日期: --</span>
-      <span>Powered by FRED, Yahoo Finance, SEC EDGAR, DTCC, Bloomberg Uploads &amp; GitHub Actions</span>
+      <span>Powered by FRED, Yahoo Finance, Eastmoney, DTCC, Bloomberg Uploads &amp; GitHub Actions</span>
     </footer>
   </div>
 
@@ -887,10 +1044,17 @@
       capexVelYear: '2027',
       capexHistEntity: 'TOTAL',
       capexHistBasis: 'qtr',
+      cnScheme: 'cn',
+      cnMode: 'rel',
+      cnRange: 130,
+      cnActive: new Set(['SSE', 'CSI300', 'CHINEXT', 'STAR50', 'CSI1000']),
+      cnSingle: 'STAR50',
+      cnOverlay: 'SSE',
       liq: null,
       eps: null,
       aiRisk: null,
       aiCapex: null,
+      ashare: null,
       overview: null
     };
 
@@ -903,6 +1067,7 @@
       if (state.eps) renderEarnings();
       if (state.aiRisk) renderAiRisk();
       if (state.aiCapex) renderAiCapex();
+      if (state.ashare) renderAshare();
       if (state.overview) renderOverview();
     }
     const savedTheme = localStorage.getItem('macro-theme') || 'dark';
@@ -2212,6 +2377,438 @@
       }
     }
 
+    // ==================== 模块 5：A股 A-Share ====================
+    let cnIdxMeta = null, cnVolMeta = null;
+    let cnHoverBound = false;
+
+    function cnPalette() {
+      const C = colors();
+      return { ...C, arr: [C.c1, C.c2, C.c3, C.c4, '#ec4899'] };
+    }
+    function cnUp(P) { return state.cnScheme === 'cn' ? P.error : P.success; }
+    function cnDown(P) { return state.cnScheme === 'cn' ? P.success : P.error; }
+    function cnSignColor(v, P) { return (v == null || v >= 0) ? cnUp(P) : cnDown(P); }
+
+    function cnSma(arr, win) {
+      return arr.map((_, i) => {
+        if (i < win - 1) return null;
+        let s = 0, cnt = 0;
+        for (let k = i - win + 1; k <= i; k++) {
+          if (arr[k] != null) { s += arr[k]; cnt++; }
+        }
+        return cnt === win ? s / win : null;
+      });
+    }
+
+    function renderAshare() {
+      const d = state.ashare;
+      if (!d || !d.dates || !d.dates.length) return;
+      const P = cnPalette();
+      const dates = d.dates;
+      const n = dates.length;
+      const indices = d.indices || [];
+      const series = d.series || {};
+      const turn = d.turnover || {};
+      const k = d.kpis || {};
+
+      // Regime & meta
+      const reg = d.regime || { label: '--', level: 'neutral' };
+      const regCol = reg.level === 'bullish' ? cnUp(P) : reg.level === 'warning' ? P.warning : P.c1;
+      document.getElementById('cn-regime-dot').style.background = regCol;
+      document.getElementById('cn-regime-text').textContent = reg.label;
+      document.getElementById('cn-meta-hint').textContent = `最新交易日 ${d.latest_date || '--'} · ${(d.sources || []).join('/') || 'Eastmoney'}`;
+
+      // KPIs
+      document.getElementById('cn-kpi-vol-title').textContent = k.turnover_scope ? `成交额 · ${k.turnover_scope}` : 'A股总成交额';
+      document.getElementById('cn-kpi-vol').textContent = k.total_turnover_t != null ? `${k.total_turnover_t.toFixed(2)} 万亿` : '--';
+      const vChgEl = document.getElementById('cn-kpi-vol-chg');
+      vChgEl.textContent = k.turnover_chg_1d_pct != null ? `${k.turnover_chg_1d_pct >= 0 ? '+' : ''}${k.turnover_chg_1d_pct.toFixed(1)}%` : '--';
+      vChgEl.style.color = cnSignColor(k.turnover_chg_1d_pct, P);
+      document.getElementById('cn-kpi-vol-ma').textContent = k.turnover_ma5_t != null ? `MA5 ${k.turnover_ma5_t.toFixed(2)}T` : '--';
+      const pctRank = k.turnover_pct_rank != null ? k.turnover_pct_rank : 0;
+      document.getElementById('cn-kpi-vol-pct').textContent = k.turnover_pct_rank != null ? `${k.turnover_pct_rank}%` : '--';
+      document.getElementById('cn-kpi-vol-bar').style.width = `${pctRank}%`;
+
+      const bestEl = document.getElementById('cn-kpi-best');
+      bestEl.textContent = k.best_1d || '--';
+      bestEl.style.color = cnSignColor(k.best_1d_val, P);
+      document.getElementById('cn-kpi-worst').textContent = k.worst_1d || '--';
+
+      const szEl = document.getElementById('cn-kpi-size');
+      szEl.textContent = k.size_spread_20d != null ? `${k.size_spread_20d >= 0 ? '+' : ''}${k.size_spread_20d.toFixed(1)}%` : '--';
+      szEl.style.color = cnSignColor(k.size_spread_20d, P);
+      document.getElementById('cn-kpi-size-hint').textContent = (k.size_spread_20d || 0) >= 0 ? '小盘弹性跑赢权重蓝筹' : '权重蓝筹防御占优';
+
+      const tcEl = document.getElementById('cn-kpi-tech');
+      tcEl.textContent = k.tech_spread_20d != null ? `${k.tech_spread_20d >= 0 ? '+' : ''}${k.tech_spread_20d.toFixed(1)}%` : '--';
+      tcEl.style.color = cnSignColor(k.tech_spread_20d, P);
+      document.getElementById('cn-kpi-tech-hint').textContent = (k.tech_spread_20d || 0) >= 0 ? '硬科技风险偏好占优' : '科技成长相对走弱';
+
+      // Index selector pills
+      const pillWrap = document.getElementById('cn-idx-pills');
+      pillWrap.innerHTML = '';
+      indices.forEach((m, i) => {
+        const active = state.cnMode === 'rel' ? state.cnActive.has(m.id) : state.cnSingle === m.id;
+        const btn = document.createElement('button');
+        btn.className = 'btn';
+        btn.style.display = 'inline-flex';
+        btn.style.alignItems = 'center';
+        btn.style.gap = '6px';
+        btn.style.opacity = active ? '1' : '0.45';
+        btn.style.borderColor = active ? 'var(--primary)' : 'var(--border)';
+        btn.innerHTML = `<span class="dot" style="background:${P.arr[i % P.arr.length]};"></span>${m.name}`;
+        btn.onclick = () => {
+          if (state.cnMode === 'rel') {
+            if (state.cnActive.has(m.id) && state.cnActive.size > 1) state.cnActive.delete(m.id);
+            else state.cnActive.add(m.id);
+          } else {
+            state.cnSingle = m.id;
+          }
+          renderAshare();
+        };
+        pillWrap.appendChild(btn);
+      });
+
+      const startIdx = Math.max(0, n - state.cnRange);
+      const slDates = dates.slice(startIdx);
+      const slN = slDates.length;
+
+      // ---- Chart 1: 5 Indices Comparison / Single Index + MA20/MA60 ----
+      {
+        const canvas = document.getElementById('chart-cn-idx');
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width && rect.height && slN >= 2) {
+          const dpr = window.devicePixelRatio || 1;
+          canvas.width = rect.width * dpr;
+          canvas.height = rect.height * dpr;
+          const ctx = canvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+          const W = rect.width, H = rect.height;
+          const pad = { l: 56, r: 20, t: 16, b: 28 };
+          const plotW = W - pad.l - pad.r, plotH = H - pad.t - pad.b;
+
+          const lines = [];
+          if (state.cnMode === 'rel') {
+            indices.forEach((m, i) => {
+              if (!state.cnActive.has(m.id)) return;
+              const raw = (series[m.id] || []).slice(startIdx);
+              const base = raw.find(v => v != null) || 1;
+              const vals = raw.map(v => v == null ? null : ((v - base) / base) * 100);
+              lines.push({ name: m.name, color: P.arr[i % P.arr.length], vals, raw, dash: false });
+            });
+          } else {
+            const idx = Math.max(0, indices.findIndex(x => x.id === state.cnSingle));
+            const m = indices[idx];
+            if (m) {
+              const full = series[m.id] || [];
+              const raw = full.slice(startIdx);
+              const ma20 = cnSma(full, 20).slice(startIdx);
+              const ma60 = cnSma(full, 60).slice(startIdx);
+              lines.push({ name: m.name, color: P.arr[idx % P.arr.length], vals: raw, raw, dash: false });
+              lines.push({ name: 'MA20', color: P.warning, vals: ma20, raw: ma20, dash: true });
+              lines.push({ name: 'MA60', color: P.muted, vals: ma60, raw: ma60, dash: true });
+            }
+          }
+
+          let minV = Infinity, maxV = -Infinity;
+          lines.forEach(s => s.vals.forEach(v => { if (v != null) { if (v < minV) minV = v; if (v > maxV) maxV = v; } }));
+          if (!isFinite(minV)) { minV = 0; maxV = 100; }
+          if (minV === maxV) { minV -= 1; maxV += 1; }
+          const mg = (maxV - minV) * 0.1;
+          minV -= mg; maxV += mg;
+          const xOf = i => pad.l + (i / Math.max(1, slN - 1)) * plotW;
+          const yOf = v => pad.t + (1 - (v - minV) / (maxV - minV)) * plotH;
+
+          ctx.strokeStyle = P.border; ctx.lineWidth = 1;
+          ctx.font = '11px ui-monospace, Menlo, monospace';
+          ctx.fillStyle = P.muted; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+          for (let g = 0; g <= 4; g++) {
+            const v = minV + (maxV - minV) * (g / 4), y = yOf(v);
+            ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+            ctx.fillText(state.cnMode === 'rel' ? `${v >= 0 ? '+' : ''}${v.toFixed(0)}%` : v.toFixed(0), pad.l - 6, y);
+          }
+          if (state.cnMode === 'rel' && minV < 0 && maxV > 0) {
+            ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = P.muted;
+            ctx.beginPath(); ctx.moveTo(pad.l, yOf(0)); ctx.lineTo(W - pad.r, yOf(0)); ctx.stroke();
+            ctx.restore();
+          }
+          ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+          const tc = Math.min(6, slN);
+          for (let t = 0; t < tc; t++) {
+            const i = Math.round((t / Math.max(1, tc - 1)) * (slN - 1));
+            ctx.fillText(slDates[i].slice(2, 7), xOf(i), H - pad.b + 8);
+          }
+          lines.forEach(s => {
+            ctx.save();
+            ctx.strokeStyle = s.color; ctx.lineWidth = s.dash ? 1.5 : 2.1;
+            if (s.dash) ctx.setLineDash([5, 4]);
+            ctx.lineJoin = 'round'; ctx.beginPath();
+            let st = false;
+            s.vals.forEach((v, i) => {
+              if (v == null) return;
+              const x = xOf(i), y = yOf(v);
+              if (!st) { ctx.moveTo(x, y); st = true; } else ctx.lineTo(x, y);
+            });
+            ctx.stroke(); ctx.restore();
+          });
+          cnIdxMeta = { pad, plotW, slDates, lines };
+        }
+      }
+
+      // ---- Table: 5 Indices ----
+      const tbody = document.getElementById('cn-idx-tbody');
+      tbody.innerHTML = '';
+      const fmtChg = v => v == null ? '<span class="muted">--</span>' : `<span style="color:${cnSignColor(v, P)};">${v >= 0 ? '+' : ''}${v.toFixed(2)}%</span>`;
+      indices.forEach((m, i) => {
+        const tr = document.createElement('tr');
+        tr.className = 'cds-row';
+        tr.onclick = () => {
+          state.cnMode = 'single';
+          state.cnSingle = m.id;
+          document.querySelectorAll('[data-cnmode]').forEach(x => x.classList.toggle('active', x.dataset.cnmode === 'single'));
+          renderAshare();
+        };
+        const sp = makeSparkline((series[m.id] || []).slice(-30).filter(v => v != null), P.arr[i % P.arr.length]);
+        tr.innerHTML = `
+          <td style="font-family:inherit; font-weight:600; white-space:nowrap;">
+            <span class="dot" style="background:${P.arr[i % P.arr.length]}; margin-right:6px;"></span>${m.name}
+            <span class="muted mono" style="font-weight:400; font-size:11px; margin-left:4px;">${m.code}</span>
+          </td>
+          <td>${sp}</td>
+          <td class="text-right" style="font-weight:600;">${m.latest != null ? m.latest.toFixed(2) : '--'}</td>
+          <td class="text-right" style="font-weight:600;">${fmtChg(m.chg_1d)}</td>
+          <td class="text-right">${fmtChg(m.chg_5d)}</td>
+          <td class="text-right">${fmtChg(m.chg_20d)}</td>
+          <td class="text-right">${fmtChg(m.chg_1y)}</td>
+          <td class="text-right">${fmtChg(m.dev_ma60)}</td>`;
+        tbody.appendChild(tr);
+      });
+
+      // ---- Chart 2: Total Turnover + MA5/MA20 + Benchmark Overlay ----
+      {
+        const canvas = document.getElementById('chart-cn-vol');
+        const rect = canvas.getBoundingClientRect();
+        const tot = (turn.total || []).slice(startIdx);
+        const m5 = (turn.ma5 || []).slice(startIdx);
+        const m20 = (turn.ma20 || []).slice(startIdx);
+        const hasOv = state.cnOverlay !== 'NONE' && series[state.cnOverlay];
+        const ovArr = hasOv ? series[state.cnOverlay].slice(startIdx) : null;
+        const ovMeta = hasOv ? indices.find(x => x.id === state.cnOverlay) : null;
+
+        document.getElementById('cn-vol-legend').innerHTML = `
+          <span class="legend-item"><span class="dot" style="background:${cnUp(P)};"></span>日成交额</span>
+          <span class="legend-item"><span class="dot" style="background:${P.warning};"></span>MA5</span>
+          <span class="legend-item"><span class="dot" style="background:${P.c4};"></span>MA20</span>
+          ${hasOv ? `<span class="legend-item"><span class="dot" style="background:${P.fg};"></span>${ovMeta ? ovMeta.name : state.cnOverlay} (右轴)</span>` : ''}`;
+
+        const validTot = tot.filter(v => v != null);
+        if (rect.width && rect.height && validTot.length) {
+          const dpr = window.devicePixelRatio || 1;
+          canvas.width = rect.width * dpr;
+          canvas.height = rect.height * dpr;
+          const ctx = canvas.getContext('2d');
+          ctx.scale(dpr, dpr);
+          const W = rect.width, H = rect.height;
+          const pad = { l: 52, r: hasOv ? 54 : 18, t: 18, b: 28 };
+          const plotW = W - pad.l - pad.r, plotH = H - pad.t - pad.b;
+
+          const maxVol = Math.max(2.0, ...validTot) * 1.12;
+          const yVol = v => pad.t + (1 - v / maxVol) * plotH;
+          let minOv = 0, maxOv = 1;
+          if (hasOv) {
+            const vo = ovArr.filter(v => v != null);
+            minOv = Math.min(...vo); maxOv = Math.max(...vo);
+            const mg = Math.max(1, (maxOv - minOv) * 0.12);
+            minOv -= mg; maxOv += mg;
+          }
+          const yOv = v => pad.t + (1 - (v - minOv) / (maxOv - minOv)) * plotH;
+
+          ctx.strokeStyle = P.border; ctx.lineWidth = 1;
+          ctx.font = '11px ui-monospace, Menlo, monospace';
+          for (let g = 0; g <= 4; g++) {
+            const y = pad.t + plotH * (1 - g / 4);
+            ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+            ctx.fillStyle = P.muted; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+            ctx.fillText(`${(maxVol * g / 4).toFixed(1)}T`, pad.l - 6, y);
+            if (hasOv) {
+              ctx.textAlign = 'left';
+              ctx.fillText((minOv + (maxOv - minOv) * (g / 4)).toFixed(0), W - pad.r + 6, y);
+            }
+          }
+
+          [1.0, 2.0].forEach(ref => {
+            if (ref >= maxVol) return;
+            const y = yVol(ref);
+            ctx.save(); ctx.setLineDash([4, 4]);
+            ctx.strokeStyle = ref === 2.0 ? P.error : P.muted; ctx.globalAlpha = 0.5;
+            ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+            ctx.restore();
+          });
+
+          const slotW = plotW / Math.max(1, slN);
+          const barW = Math.max(1.5, slotW * 0.68);
+          const xC = i => pad.l + slotW * (i + 0.5);
+          const refPx = hasOv ? ovArr : (series.SSE || []).slice(startIdx);
+          tot.forEach((v, i) => {
+            if (v == null) return;
+            const up = i === 0 || refPx[i] == null || refPx[i - 1] == null ? true : refPx[i] >= refPx[i - 1];
+            ctx.fillStyle = up ? cnUp(P) : cnDown(P);
+            ctx.globalAlpha = 0.45;
+            ctx.fillRect(xC(i) - barW / 2, yVol(v), barW, Math.max(1, yVol(0) - yVol(v)));
+          });
+          ctx.globalAlpha = 1;
+
+          const drawLn = (arr, col, lw) => {
+            ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath();
+            let st = false;
+            arr.forEach((v, i) => { if (v == null) return; if (!st) { ctx.moveTo(xC(i), yVol(v)); st = true; } else ctx.lineTo(xC(i), yVol(v)); });
+            ctx.stroke();
+          };
+          drawLn(m5, P.warning, 1.8);
+          drawLn(m20, P.c4, 1.8);
+
+          if (hasOv) {
+            ctx.strokeStyle = P.fg; ctx.lineWidth = 2; ctx.beginPath();
+            let st = false;
+            ovArr.forEach((v, i) => { if (v == null) return; if (!st) { ctx.moveTo(xC(i), yOv(v)); st = true; } else ctx.lineTo(xC(i), yOv(v)); });
+            ctx.stroke();
+          }
+          ctx.fillStyle = P.muted; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+          const tc = Math.min(6, slN);
+          for (let t = 0; t < tc; t++) {
+            const i = Math.round((t / Math.max(1, tc - 1)) * (slN - 1));
+            ctx.fillText(slDates[i].slice(2, 7), xC(i), H - pad.b + 8);
+          }
+          cnVolMeta = { pad, plotW, slDates, startIdx, tot, m5, m20, ovArr, ovName: ovMeta ? ovMeta.name : '', turn };
+        }
+      }
+
+      // ---- Charts 3 & 4: Style Rotation Ratios ----
+      function drawCnRatio(canvasId, defs) {
+        const canvas = document.getElementById(canvasId);
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height || slN < 2) return null;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        const W = rect.width, H = rect.height;
+        const pad = { l: 46, r: 16, t: 14, b: 26 };
+        const plotW = W - pad.l - pad.r, plotH = H - pad.t - pad.b;
+
+        const out = defs.map(def => {
+          const a = (series[def.num] || []).slice(startIdx);
+          const b = (series[def.den] || []).slice(startIdx);
+          let base = null;
+          const vals = a.map((v, i) => {
+            if (v == null || !b[i]) return null;
+            const r = v / b[i];
+            if (base == null) base = r;
+            return (r / base) * 100;
+          });
+          return { ...def, vals };
+        });
+        let minV = Infinity, maxV = -Infinity;
+        out.forEach(s => s.vals.forEach(v => { if (v != null) { if (v < minV) minV = v; if (v > maxV) maxV = v; } }));
+        if (!isFinite(minV)) return null;
+        const mg = Math.max(1, (maxV - minV) * 0.12);
+        minV -= mg; maxV += mg;
+        const xOf = i => pad.l + (i / Math.max(1, slN - 1)) * plotW;
+        const yOf = v => pad.t + (1 - (v - minV) / (maxV - minV)) * plotH;
+
+        ctx.strokeStyle = P.border; ctx.lineWidth = 1;
+        ctx.font = '11px ui-monospace, Menlo, monospace';
+        ctx.fillStyle = P.muted; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        for (let g = 0; g <= 3; g++) {
+          const v = minV + (maxV - minV) * (g / 3), y = yOf(v);
+          ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+          ctx.fillText(v.toFixed(0), pad.l - 6, y);
+        }
+        if (minV < 100 && maxV > 100) {
+          ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = P.muted;
+          ctx.beginPath(); ctx.moveTo(pad.l, yOf(100)); ctx.lineTo(W - pad.r, yOf(100)); ctx.stroke();
+          ctx.restore();
+        }
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        [0, Math.floor(slN / 2), slN - 1].forEach(i => ctx.fillText(slDates[i].slice(2, 7), xOf(i), H - pad.b + 6));
+        out.forEach(s => {
+          ctx.strokeStyle = s.color; ctx.lineWidth = 2; ctx.beginPath();
+          let st = false;
+          s.vals.forEach((v, i) => { if (v == null) return; if (!st) { ctx.moveTo(xOf(i), yOf(v)); st = true; } else ctx.lineTo(xOf(i), yOf(v)); });
+          ctx.stroke();
+        });
+        return out;
+      }
+
+      const r1 = drawCnRatio('chart-cn-ratio-size', [{ num: 'CSI1000', den: 'CSI300', color: P.arr[4] }]);
+      if (r1 && r1[0]) {
+        const lv = [...r1[0].vals].reverse().find(v => v != null);
+        if (lv != null) document.getElementById('cn-ratio-size-val').textContent = `当前 ${lv.toFixed(1)} (${lv >= 100 ? '+' : ''}${(lv - 100).toFixed(1)}%)`;
+      }
+      const r2 = drawCnRatio('chart-cn-ratio-tech', [
+        { num: 'STAR50', den: 'CSI300', color: P.c1 },
+        { num: 'CHINEXT', den: 'CSI300', color: P.c2 }
+      ]);
+      if (r2 && r2[0] && r2[1]) {
+        const l1 = [...r2[0].vals].reverse().find(v => v != null);
+        const l2 = [...r2[1].vals].reverse().find(v => v != null);
+        document.getElementById('cn-ratio-tech-val').textContent = `科创 ${l1 != null ? l1.toFixed(1) : '--'} / 创业 ${l2 != null ? l2.toFixed(1) : '--'}`;
+      }
+
+      if (!cnHoverBound) {
+        cnHoverBound = true;
+        const c1 = document.getElementById('chart-cn-idx');
+        const t1 = document.getElementById('tip-cn-idx');
+        c1.addEventListener('mousemove', e => {
+          if (!cnIdxMeta) return;
+          const r = c1.getBoundingClientRect(), mx = e.clientX - r.left;
+          const { pad, plotW, slDates, lines } = cnIdxMeta;
+          if (mx < pad.l || mx > r.width - pad.r) { t1.classList.add('hidden'); return; }
+          const i = Math.max(0, Math.min(slDates.length - 1, Math.round(((mx - pad.l) / plotW) * (slDates.length - 1))));
+          let html = `<div style="font-weight:600; margin-bottom:4px;">${slDates[i]}</div>`;
+          lines.forEach(s => {
+            if (s.vals[i] == null) return;
+            const vs = state.cnMode === 'rel'
+              ? `${s.vals[i] >= 0 ? '+' : ''}${s.vals[i].toFixed(1)}% (${s.raw[i].toFixed(0)})`
+              : s.vals[i].toFixed(2);
+            html += `<div style="display:flex; justify-content:space-between; gap:12px;">
+              <span><span class="dot" style="background:${s.color}; margin-right:5px;"></span>${s.name}</span>
+              <span>${vs}</span></div>`;
+          });
+          t1.innerHTML = html; t1.classList.remove('hidden');
+          t1.style.left = `${Math.min(r.width - t1.offsetWidth - 8, Math.max(8, mx + 12))}px`;
+          t1.style.top = '10px';
+        });
+        c1.addEventListener('mouseleave', () => t1.classList.add('hidden'));
+
+        const c2 = document.getElementById('chart-cn-vol');
+        const t2 = document.getElementById('tip-cn-vol');
+        c2.addEventListener('mousemove', e => {
+          if (!cnVolMeta) return;
+          const r = c2.getBoundingClientRect(), mx = e.clientX - r.left;
+          const { pad, plotW, slDates, startIdx, tot, m5, m20, ovArr, ovName, turn } = cnVolMeta;
+          if (mx < pad.l || mx > r.width - pad.r) { t2.classList.add('hidden'); return; }
+          const i = Math.max(0, Math.min(slDates.length - 1, Math.round(((mx - pad.l) / plotW) * (slDates.length - 1))));
+          if (tot[i] == null) { t2.classList.add('hidden'); return; }
+          const gi = startIdx + i;
+          const sh = turn.sh && turn.sh[gi], sz = turn.sz && turn.sz[gi], bj = turn.bj && turn.bj[gi];
+          let html = `<div style="font-weight:600; margin-bottom:4px;">${slDates[i]}</div>
+            <div style="display:flex; justify-content:space-between; gap:12px;"><span>总成交额</span><span style="font-weight:600;">${tot[i].toFixed(2)} 万亿</span></div>`;
+          if (sh != null && sz != null) {
+            const bjTxt = bj != null ? ` / ${(bj * 1e4).toFixed(0)}` : '';
+            html += `<div style="display:flex; justify-content:space-between; gap:12px; color:var(--muted);"><span>沪 / 深${bj != null ? ' / 北' : ''}</span><span>${(sh * 1e4).toFixed(0)} / ${(sz * 1e4).toFixed(0)}${bjTxt} 亿</span></div>`;
+          }
+          if (m5[i] != null) html += `<div style="display:flex; justify-content:space-between; gap:12px;"><span>MA5 / MA20</span><span>${m5[i].toFixed(2)} / ${m20[i] != null ? m20[i].toFixed(2) : '--'}T</span></div>`;
+          if (ovArr && ovArr[i] != null) html += `<div style="display:flex; justify-content:space-between; gap:12px; margin-top:4px; padding-top:4px; border-top:1px solid var(--border);"><span>${ovName}</span><span style="font-weight:600;">${ovArr[i].toFixed(2)}</span></div>`;
+          t2.innerHTML = html; t2.classList.remove('hidden');
+          t2.style.left = `${Math.min(r.width - t2.offsetWidth - 8, Math.max(8, mx + 12))}px`;
+          t2.style.top = '10px';
+        });
+        c2.addEventListener('mouseleave', () => t2.classList.add('hidden'));
+      }
+    }
+
     // ==================== 导航与控件 ====================
     function switchTab(tab) {
       state.tab = tab;
@@ -2221,6 +2818,7 @@
       document.getElementById('view-earnings').classList.toggle('hidden', tab !== 'earnings');
       document.getElementById('view-ai_risk').classList.toggle('hidden', tab !== 'ai_risk');
       document.getElementById('view-ai_capex').classList.toggle('hidden', tab !== 'ai_capex');
+      document.getElementById('view-ashare').classList.toggle('hidden', tab !== 'ashare');
       const isPh = tab === 'breadth';
       document.getElementById('view-placeholder').classList.toggle('hidden', !isPh);
 
@@ -2232,6 +2830,7 @@
       if (tab === 'earnings' && state.eps) requestAnimationFrame(renderEarnings);
       if (tab === 'ai_risk' && state.aiRisk) requestAnimationFrame(renderAiRisk);
       if (tab === 'ai_capex' && state.aiCapex) requestAnimationFrame(renderAiCapex);
+      if (tab === 'ashare' && state.ashare) requestAnimationFrame(renderAshare);
       if (tab === 'overview' && state.overview) renderOverview();
     }
 
@@ -2312,22 +2911,52 @@
         renderAiCapex();
       });
     });
+    document.querySelectorAll('[data-cnscheme]').forEach(b => {
+      b.addEventListener('click', () => {
+        state.cnScheme = b.dataset.cnscheme;
+        document.querySelectorAll('[data-cnscheme]').forEach(x => x.classList.toggle('active', x === b));
+        renderAshare();
+      });
+    });
+    document.querySelectorAll('[data-cnrange]').forEach(b => {
+      b.addEventListener('click', () => {
+        state.cnRange = Number(b.dataset.cnrange);
+        document.querySelectorAll('[data-cnrange]').forEach(x => x.classList.toggle('active', x === b));
+        renderAshare();
+      });
+    });
+    document.querySelectorAll('[data-cnmode]').forEach(b => {
+      b.addEventListener('click', () => {
+        state.cnMode = b.dataset.cnmode;
+        document.querySelectorAll('[data-cnmode]').forEach(x => x.classList.toggle('active', x === b));
+        renderAshare();
+      });
+    });
+    document.querySelectorAll('[data-cnov]').forEach(b => {
+      b.addEventListener('click', () => {
+        state.cnOverlay = b.dataset.cnov;
+        document.querySelectorAll('[data-cnov]').forEach(x => x.classList.toggle('active', x === b));
+        renderAshare();
+      });
+    });
     window.addEventListener('resize', () => {
       if (state.tab === 'liquidity' && state.liq) renderLiquidity();
       if (state.tab === 'earnings' && state.eps) renderEarnings();
       if (state.tab === 'ai_risk' && state.aiRisk) renderAiRisk();
       if (state.tab === 'ai_capex' && state.aiCapex) renderAiCapex();
+      if (state.tab === 'ashare' && state.ashare) renderAshare();
     });
 
     // ==================== 启动拉取 JSON ====================
     async function boot() {
       const bust = `?t=${Date.now()}`;
       try {
-        const [liqRes, epsRes, aiRes, capexRes, ovRes] = await Promise.all([
+        const [liqRes, epsRes, aiRes, capexRes, cnRes, ovRes] = await Promise.all([
           fetch(`./data/liquidity.json${bust}`),
           fetch(`./data/eps.json${bust}`).catch(() => ({ ok: false })),
           fetch(`./data/ai_risk.json${bust}`).catch(() => ({ ok: false })),
           fetch(`./data/ai_capex.json${bust}`).catch(() => ({ ok: false })),
+          fetch(`./data/ashare.json${bust}`).catch(() => ({ ok: false })),
           fetch(`./data/overview.json${bust}`)
         ]);
         if (!liqRes.ok) throw new Error(`HTTP ${liqRes.status} loading liquidity.json`);
@@ -2335,12 +2964,14 @@
         if (epsRes && epsRes.ok) state.eps = await epsRes.json();
         if (aiRes && aiRes.ok) state.aiRisk = await aiRes.json();
         if (capexRes && capexRes.ok) state.aiCapex = await capexRes.json();
+        if (cnRes && cnRes.ok) state.ashare = await cnRes.json();
         if (ovRes.ok) state.overview = await ovRes.json();
         renderOverview();
         renderLiquidity();
         if (state.eps) renderEarnings();
         if (state.aiRisk) renderAiRisk();
         if (state.aiCapex) renderAiCapex();
+        if (state.ashare) renderAshare();
       } catch (err) {
         document.getElementById('banner-error').classList.remove('hidden');
         document.getElementById('banner-error-msg').textContent = `加载数据失败（${err.message}）。请确认 GitHub Actions 已成功运行并生成 docs/data/liquidity.json。`;
