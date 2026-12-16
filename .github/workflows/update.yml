@@ -2,8 +2,10 @@ name: Update Macro Dashboard Data
 
 on:
   schedule:
-    # Run Mon-Fri at 23:30 UTC (after US market close / 07:30 CST next morning)
-    - cron: "30 23 * * 1-5"
+    # Off-peak minutes to avoid GitHub Actions :00/:30 queue congestion:
+    # 23:43 UTC Mon-Fri (07:43 CST next morning) & 01:17 UTC Tue-Sat (09:17 CST fallback)
+    - cron: "43 23 * * 1-5"
+    - cron: "17 1 * * 2-6"
   push:
     branches: [main]
     paths:
