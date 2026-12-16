@@ -339,10 +339,10 @@ def _parse_dtcc_day(d_str: str) -> Dict[str, Dict[str, Any]]:
                 src_id = str(row.get(col_src_id, "")).upper() if col_src_id else ""
                 if coupon_bp is None and src_id and "RED" not in src_id:
                     sp = -1.0
-                # On 500bp-coupon HY CDS, small values (e.g. 0.205 or 20.5) are upfront points, not bps
-                if coupon_bp is not None and coupon_bp >= 450 and (0.01 < sp < 0.75 or 1.0 <= sp <= 75.0):
-                    upf_frac = sp if sp < 1.0 else sp / 100.0
-                    est = _upfront_to_spread_bp(upf_frac, coupon_bp, tenor_yrs)
+                # On 500bp-coupon HY CDS (or CoreWeave), integer-scale points (e.g. 15-65) are upfront points, never decimal bps (< 1.0)
+                if ((coupon_bp is not None and coupon_bp >= 450) or tk == "CRWV") and (1.0 <= sp <= 65.0):
+                    eff_coupon = coupon_bp if (coupon_bp is not None and coupon_bp >= 450) else 500.0
+                    est = _upfront_to_spread_bp(sp / 100.0, eff_coupon, tenor_yrs)
                     if est is not None:
                         bp = est
                         approx = True
