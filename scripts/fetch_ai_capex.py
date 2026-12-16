@@ -49,7 +49,8 @@ SEC_CAPEX_TAGS = [
 ]
 
 SEC_HEADERS = {
-    "User-Agent": "USMacroDashboard/1.0 (https://github.com/kaiqijin2001/us-macro-dashboard)",
+    "User-Agent": "USMacroDashboard kaiqijin2001@users.noreply.github.com",
+    "Accept": "application/json",
     "Accept-Encoding": "gzip, deflate",
 }
 
