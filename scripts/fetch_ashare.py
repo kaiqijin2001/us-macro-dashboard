@@ -37,10 +37,9 @@ INDEX_SPECS = [
     {"id": "CSI1000", "name": "中证1000", "code": "000852.SH", "em": "1.000852", "tx": "sh000852", "yf": "000852.SS"},
 ]
 
-# Extra series needed to sum full-market turnover (SH + SZ + BJ)
 EXTRA_TURNOVER_SPECS = [
-    {"id": "SZSE", "name": "深证成指", "em": "0.399001", "tx": "sz399001"},
-    {"id": "BJ50", "name": "北证50", "em": "0.899050", "tx": "bj899050"},
+    {"id": "SZSE", "name": "深证成指", "em": "0.399001", "tx": "sz399001", "sohu": "zs_399001"},
+    {"id": "BJ50", "name": "北证50", "em": "0.899050", "tx": "bj899050", "sohu": None},
 ]
 
 EM_HEADERS = {
@@ -53,8 +52,84 @@ EM_HEADERS = {
 }
 
 
+def _normalize_rmb_amount(raw: float, symbol: str) -> float:
+    """Normalize turnover amount to RMB yuan (handles 万元 vs 元 automatically)."""
+    # Daily SH/SZ market turnover is ~200B-2T RMB (2e11 - 2e12 yuan, or 2e7 - 2e8 万元).
+    # BJ50 daily turnover is ~5B-80B RMB (5e9 - 8e10 yuan, or 5e5 - 8e6 万元).
+    if "bj" in symbol.lower():
+        return raw * 1e4 if raw < 1e9 else raw
+    return raw * 1e4 if raw < 5e10 else raw
+
+
+def _fetch_tencent_newfqkline(symbol: str, limit: int = 320) -> Dict[str, Tuple[float, Optional[float]]]:
+    """Primary: Tencent newfqkline API -> {YYYY-MM-DD: (close, amount_rmb)}."""
+    urls = [
+        f"https://proxy.finance.qq.com/ifzqgtimg/appstock/app/newfqkline/get?param={symbol},day,,,{limit},qfq",
+        f"https://web.ifzq.gtimg.cn/appstock/app/newfqkline/get?param={symbol},day,,,{limit},qfq",
+    ]
+    last_err: Optional[Exception] = None
+    for url in urls:
+        try:
+            resp = requests.get(url, headers={"User-Agent": EM_HEADERS["User-Agent"]}, timeout=20)
+            resp.raise_for_status()
+            js = resp.json()
+            node = (js.get("data") or {}).get(symbol) or {}
+            rows = node.get("day") or node.get("qfqday") or []
+            out: Dict[str, Tuple[float, Optional[float]]] = {}
+            for row in rows:
+                if len(row) < 6:
+                    continue
+                d_str = str(row[0])[:10]
+                close = float(row[2])
+                amt: Optional[float] = None
+                if len(row) >= 9 and row[8] not in (None, "", "0", 0):
+                    try:
+                        amt = _normalize_rmb_amount(float(row[8]), symbol)
+                    except Exception:
+                        amt = None
+                out[d_str] = (close, amt)
+            if out:
+                return out
+        except Exception as exc:
+            last_err = exc
+    raise RuntimeError(f"Tencent newfqkline failed for {symbol}: {last_err}")
+
+
+def _fetch_sohu_kline(sohu_code: str, days_back: int = 460) -> Dict[str, Tuple[float, Optional[float]]]:
+    """Fallback with exact turnover: Sohu hisHq API -> {YYYY-MM-DD: (close, amount_rmb)}."""
+    end_d = dt.date.today()
+    start_d = end_d - dt.timedelta(days=days_back)
+    url = "https://q.stock.sohu.com/hisHq"
+    params = {
+        "code": sohu_code,
+        "start": start_d.strftime("%Y%m%d"),
+        "end": end_d.strftime("%Y%m%d"),
+        "stat": "1",
+        "order": "A",
+        "period": "d",
+    }
+    resp = requests.get(url, params=params, headers={"User-Agent": EM_HEADERS["User-Agent"]}, timeout=20)
+    resp.raise_for_status()
+    js = resp.json()
+    if not isinstance(js, list) or not js or not js[0].get("hq"):
+        raise RuntimeError(f"Sohu hisHq empty for {sohu_code}")
+    out: Dict[str, Tuple[float, Optional[float]]] = {}
+    for row in js[0]["hq"]:
+        if len(row) < 9:
+            continue
+        d_str = str(row[0])[:10]
+        close = float(row[2])
+        amt: Optional[float] = None
+        try:
+            amt = _normalize_rmb_amount(float(row[8]), sohu_code)
+        except Exception:
+            amt = None
+        out[d_str] = (close, amt)
+    return out
+
+
 def _fetch_eastmoney_kline(secid: str, limit: int = 320) -> Dict[str, Tuple[float, float]]:
-    """Return {YYYY-MM-DD: (close, amount_rmb)} from Eastmoney daily kline API."""
+    """Fallback: Eastmoney daily kline API -> {YYYY-MM-DD: (close, amount_rmb)}."""
     url = "https://push2his.eastmoney.com/api/qt/stock/kline/get"
     params = {
         "secid": secid,
@@ -65,53 +140,23 @@ def _fetch_eastmoney_kline(secid: str, limit: int = 320) -> Dict[str, Tuple[floa
         "end": "20500101",
         "lmt": str(limit),
     }
-    last_err: Optional[Exception] = None
-    for attempt in range(3):
-        try:
-            resp = requests.get(url, params=params, headers=EM_HEADERS, timeout=20)
-            resp.raise_for_status()
-            js = resp.json()
-            klines = (js.get("data") or {}).get("klines") or []
-            out: Dict[str, Tuple[float, float]] = {}
-            for line in klines:
-                parts = str(line).split(",")
-                if len(parts) < 7:
-                    continue
-                d_str = parts[0][:10]
-                close = float(parts[2])
-                amount = float(parts[6])  # RMB yuan
-                out[d_str] = (close, amount)
-            if out:
-                return out
-        except Exception as exc:
-            last_err = exc
-            time.sleep(0.8 * (attempt + 1))
-    raise RuntimeError(f"Eastmoney kline failed for {secid}: {last_err}")
-
-
-def _fetch_tencent_kline(symbol: str, limit: int = 320) -> Dict[str, Tuple[float, Optional[float]]]:
-    """Fallback: Tencent daily kline API -> {YYYY-MM-DD: (close, amount_rmb_or_None)}."""
-    url = f"https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param={symbol},day,,,{limit},qfq"
-    resp = requests.get(url, headers={"User-Agent": EM_HEADERS["User-Agent"]}, timeout=20)
+    resp = requests.get(url, params=params, headers=EM_HEADERS, timeout=12)
     resp.raise_for_status()
     js = resp.json()
-    node = (js.get("data") or {}).get(symbol) or {}
-    rows = node.get("day") or node.get("qfqday") or []
-    out: Dict[str, Tuple[float, Optional[float]]] = {}
-    for row in rows:
-        if len(row) < 6:
+    klines = (js.get("data") or {}).get("klines") or []
+    out: Dict[str, Tuple[float, float]] = {}
+    for line in klines:
+        parts = str(line).split(",")
+        if len(parts) < 7:
             continue
-        d_str = str(row[0])[:10]
-        close = float(row[2])
-        # Tencent index day rows may include amount in extra dict/col or omit it
-        out[d_str] = (close, None)
+        out[parts[0][:10]] = (float(parts[2]), float(parts[6]))
     if not out:
-        raise RuntimeError(f"Tencent kline empty for {symbol}")
+        raise RuntimeError(f"Eastmoney kline empty for {secid}")
     return out
 
 
 def _fetch_yf_close_map(symbol: str) -> Dict[str, Tuple[float, Optional[float]]]:
-    """Second fallback: Yahoo Finance daily close."""
+    """Last-resort fallback: Yahoo Finance daily close."""
     import yfinance as yf  # type: ignore
 
     hist = yf.Ticker(symbol).history(period="18mo", auto_adjust=False)
@@ -122,8 +167,7 @@ def _fetch_yf_close_map(symbol: str) -> Dict[str, Tuple[float, Optional[float]]]
         c = row.get("Close")
         if c is None or (isinstance(c, float) and c != c):
             continue
-        d_str = idx.strftime("%Y-%m-%d")
-        out[d_str] = (float(c), None)
+        out[idx.strftime("%Y-%m-%d")] = (float(c), None)
     return out
 
 
@@ -157,36 +201,55 @@ def main() -> int:
         sid = spec["id"]
         fetched: Dict[str, Tuple[float, Optional[float]]] = {}
         try:
-            fetched = _fetch_eastmoney_kline(spec["em"], limit=320)
-            if "Eastmoney" not in sources_used:
-                sources_used.append("Eastmoney")
+            fetched = _fetch_tencent_newfqkline(spec["tx"], limit=320)
+            if "Tencent" not in sources_used:
+                sources_used.append("Tencent")
         except Exception as exc:
-            warnings.append(f"Eastmoney {sid}: {exc}")
+            warnings.append(f"Tencent {sid}: {exc}")
             try:
-                fetched = _fetch_tencent_kline(spec["tx"], limit=320)
-                if "Tencent" not in sources_used:
-                    sources_used.append("Tencent")
+                fetched = _fetch_sohu_kline(f"zs_{spec['code'].split('.')[0]}")
+                if "Sohu" not in sources_used:
+                    sources_used.append("Sohu")
             except Exception as exc2:
-                warnings.append(f"Tencent {sid}: {exc2}")
+                warnings.append(f"Sohu {sid}: {exc2}")
                 try:
                     fetched = _fetch_yf_close_map(spec["yf"])
                     if "Yahoo Finance" not in sources_used:
                         sources_used.append("Yahoo Finance")
                 except Exception as exc3:
                     warnings.append(f"Yahoo {sid}: {exc3}")
+        # If SSE turnover was missing in Tencent, supplement via Sohu
+        if sid == "SSE" and fetched and all(v[1] is None for v in fetched.values()):
+            try:
+                sohu_sse = _fetch_sohu_kline("zs_000001")
+                for dk, (_, amt) in sohu_sse.items():
+                    if dk in fetched and amt is not None:
+                        fetched[dk] = (fetched[dk][0], amt)
+                if "Sohu" not in sources_used:
+                    sources_used.append("Sohu")
+            except Exception as exc_s:
+                warnings.append(f"Sohu SSE turnover: {exc_s}")
         raw_indices[sid] = fetched
-        time.sleep(0.15)
+        time.sleep(0.12)
 
     # Fetch SZSE (399001) & BJ50 (899050) for full-market turnover
     extra_turnover: Dict[str, Dict[str, Tuple[float, Optional[float]]]] = {}
     for spec in EXTRA_TURNOVER_SPECS:
         sid = spec["id"]
+        fetched_ex: Dict[str, Tuple[float, Optional[float]]] = {}
         try:
-            extra_turnover[sid] = _fetch_eastmoney_kline(spec["em"], limit=320)
+            fetched_ex = _fetch_tencent_newfqkline(spec["tx"], limit=320)
         except Exception as exc:
-            warnings.append(f"Turnover {sid}: {exc}")
-            extra_turnover[sid] = {}
-        time.sleep(0.15)
+            warnings.append(f"Tencent turnover {sid}: {exc}")
+        if (not fetched_ex or all(v[1] is None for v in fetched_ex.values())) and spec.get("sohu"):
+            try:
+                fetched_ex = _fetch_sohu_kline(spec["sohu"])
+                if "Sohu" not in sources_used:
+                    sources_used.append("Sohu")
+            except Exception as exc2:
+                warnings.append(f"Sohu turnover {sid}: {exc2}")
+        extra_turnover[sid] = fetched_ex
+        time.sleep(0.12)
 
     # Build master trading calendar from SSE (or union of available dates)
     base_dates = sorted(raw_indices["SSE"].keys()) if raw_indices["SSE"] else sorted(
