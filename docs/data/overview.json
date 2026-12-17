@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-16 09:44 UTC",
+  "updated_at": "2026-12-17 03:32 UTC",
   "modules": [
     {
       "id": "liquidity",
       "title": "美股宏观流动性",
       "status": "active",
-      "latest_date": "2026-12-16",
+      "latest_date": "2026-12-17",
       "regime": {
         "code": "tight",
         "label": "边际收紧 / 警惕背离",
@@ -14,9 +14,9 @@
         "summary": "部分流动性指标边际转紧，建议控制杠杆，向盈利确定性高的优质大盘集中。"
       },
       "highlights": [
-        "净流动性 $5.875T",
-        "HY OAS 385.0 bp",
-        "SOFR-上限 -11.0 bp"
+        "净流动性 $5.866T",
+        "HY OAS 391.0 bp",
+        "SOFR-上限 -5.0 bp"
       ]
     },
     {
@@ -34,14 +34,14 @@
       "highlights": [
         "SPX 27E $424.41 (20.2% YTD)",
         "SOX 27E $699.38 (93.3% YTD)",
-        "28E P/E: 14.2x / 10.1x"
+        "28E P/E: 14.2x / 10.6x"
       ]
     },
     {
       "id": "ai_risk",
       "title": "AI 风险 · 热门 5Y CDS",
       "status": "active",
-      "latest_date": "2026-12-15",
+      "latest_date": "2026-12-16",
       "regime": {
         "code": "stress",
         "label": "AI 信用利差走阔 · 警惕",
@@ -50,7 +50,7 @@
         "summary": "部分 AI 算力链信用保护成本显著抬升（重点关注: CRWV, ORCL, SFTBY）。"
       },
       "highlights": [
-        "NVDA 135.0bp",
+        "NVDA 133.0bp",
         "MSFT 45.0bp",
         "AAPL 44.5bp"
       ]
@@ -74,15 +74,15 @@
       "id": "ashare",
       "title": "A股市场与总成交额",
       "status": "active",
-      "latest_date": "2026-12-16",
+      "latest_date": "2026-12-17",
       "regime": {
-        "label": "温和震荡 · 结构轮动",
+        "label": "缩量整理 · 存量博弈",
         "level": "neutral"
       },
       "highlights": [
-        "总成交额 1.41万亿 (+3.7%)",
-        "上证 3622.1 (-0.15%)",
-        "领涨: 创业板指 +1.29%"
+        "总成交额 0.90万亿 (-36.1%)",
+        "上证 3617.8 (-0.12%)",
+        "领涨: 中证1000 +0.28%"
       ]
     },
     {
