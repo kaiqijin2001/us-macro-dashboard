@@ -1,7 +1,7 @@
 {
   "module": "liquidity",
   "title": "美股宏观流动性",
-  "updated_at": "2026-12-17 03:32 UTC",
+  "updated_at": "2026-12-17 07:24 UTC",
   "latest_date": "2026-12-17",
   "regime": {
     "code": "tight",
@@ -24,7 +24,7 @@
     "sofr_iorb_bp": 5.0,
     "sofr_upper_bp": -5.0,
     "tips10_pct": 2.77,
-    "dxy": 106.5,
+    "dxy": 106.51,
     "move": 86.6,
     "vix_ratio": 0.97,
     "nfci": -0.43
@@ -8447,8 +8447,8 @@
       105.51,
       105.92,
       105.72,
-      106.5,
-      106.5
+      106.62,
+      106.51
     ],
     "move": [
       105.0,
