@@ -1,7 +1,7 @@
 {
   "module": "liquidity",
   "title": "美股宏观流动性",
-  "updated_at": "2026-12-17 07:24 UTC",
+  "updated_at": "2026-12-17 14:35 UTC",
   "latest_date": "2026-12-17",
   "regime": {
     "code": "tight",
@@ -21,12 +21,12 @@
     "reserves_t": 2.992,
     "hy_oas_bp": 391.0,
     "hy_oas_20d_chg": 39.0,
-    "sofr_iorb_bp": 5.0,
-    "sofr_upper_bp": -5.0,
+    "sofr_iorb_bp": 3.0,
+    "sofr_upper_bp": -7.0,
     "tips10_pct": 2.77,
-    "dxy": 106.51,
+    "dxy": 106.33,
     "move": 86.6,
-    "vix_ratio": 0.97,
+    "vix_ratio": 0.9,
     "nfci": -0.43
   },
   "alerts": [
@@ -39,13 +39,13 @@
     {
       "name": "短端回购压力 (SOFR - IORB)",
       "rule": "利差 > +5 bp",
-      "value": "+5.0 bp",
+      "value": "+3.0 bp",
       "level": "yellow"
     },
     {
       "name": "利率走廊突破 (SOFR - 目标上限)",
       "rule": "击穿上限 > 0 bp",
-      "value": "-5.0 bp",
+      "value": "-7.0 bp",
       "level": "green"
     },
     {
@@ -63,8 +63,8 @@
     {
       "name": "VIX 期限结构 (VIX / VIX3M)",
       "rule": "倒挂 > 1.00",
-      "value": "0.97",
-      "level": "yellow"
+      "value": "0.90",
+      "level": "green"
     }
   ],
   "series": {
@@ -4638,7 +4638,7 @@
       6984.6,
       6893.5,
       6974.1,
-      6974.1
+      7073.8
     ],
     "hy_oas_bp": [
       354.0,
@@ -6161,8 +6161,8 @@
       -2.0,
       -1.0,
       5.0,
-      5.0,
-      5.0
+      3.0,
+      3.0
     ],
     "sofr_upper_bp": [
       -19.0,
@@ -6923,8 +6923,8 @@
       -12.0,
       -11.0,
       -5.0,
-      -5.0,
-      -5.0
+      -7.0,
+      -7.0
     ],
     "tips10_pct": [
       1.81,
@@ -8448,7 +8448,7 @@
       105.92,
       105.72,
       106.62,
-      106.51
+      106.33
     ],
     "move": [
       105.0,
@@ -9972,7 +9972,7 @@
       0.98,
       0.98,
       0.97,
-      0.97
+      0.9
     ],
     "nfci": [
       -0.39,

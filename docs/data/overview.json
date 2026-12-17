@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-17 07:24 UTC",
+  "updated_at": "2026-12-17 14:36 UTC",
   "modules": [
     {
       "id": "liquidity",
@@ -16,7 +16,7 @@
       "highlights": [
         "净流动性 $5.866T",
         "HY OAS 391.0 bp",
-        "SOFR-上限 -5.0 bp"
+        "SOFR-上限 -7.0 bp"
       ]
     },
     {
@@ -34,7 +34,7 @@
       "highlights": [
         "SPX 27E $424.41 (20.2% YTD)",
         "SOX 27E $699.38 (93.3% YTD)",
-        "28E P/E: 14.2x / 10.6x"
+        "28E P/E: 14.4x / 11.1x"
       ]
     },
     {
