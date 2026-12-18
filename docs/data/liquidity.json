@@ -1,7 +1,7 @@
 {
   "module": "liquidity",
   "title": "美股宏观流动性",
-  "updated_at": "2026-12-18 06:44 UTC",
+  "updated_at": "2026-12-18 14:20 UTC",
   "latest_date": "2026-12-18",
   "regime": {
     "code": "tight",
@@ -13,17 +13,17 @@
   "gamma_weather": {
     "ticker": "SPX",
     "date": "2026-12-17",
-    "updated_at": "2026-12-18 06:44 UTC",
+    "updated_at": "2026-12-18 14:20 UTC",
     "horizon_days": 28,
     "expiries_count": 19,
     "price": 7196.6,
     "call_wall": 7400.0,
     "put_wall": 7000.0,
-    "gamma_flip": 7285.54,
-    "flip_dist_pct": -1.24,
-    "net_gex_1pt_m": -236.35,
-    "net_gex_1pct_b": -17.01,
-    "net_dex_b": -748.9,
+    "gamma_flip": 7270.89,
+    "flip_dist_pct": -1.03,
+    "net_gex_1pt_m": -374.65,
+    "net_gex_1pct_b": -26.96,
+    "net_dex_b": -776.95,
     "weather_code": "showers",
     "weather_en": "Showers",
     "weather_zh": "阵雨 · 负GEX放大",
@@ -37,16 +37,16 @@
     {
       "date": "2026-12-17",
       "price": 7196.6,
-      "net_gex_1pt_m": -236.35,
-      "net_gex_1pct_b": -17.01,
-      "net_dex_b": -748.9,
-      "gamma_flip": 7285.54,
+      "net_gex_1pt_m": -374.65,
+      "net_gex_1pct_b": -26.96,
+      "net_dex_b": -776.95,
+      "gamma_flip": 7270.89,
       "call_wall": 7400.0,
       "put_wall": 7000.0,
       "weather_code": "showers",
       "weather_en": "Showers",
       "level": "yellow",
-      "updated_at": "2026-12-18 06:44 UTC"
+      "updated_at": "2026-12-18 14:20 UTC"
     }
   ],
   "kpis": {
@@ -60,11 +60,11 @@
     "reserves_t": 2.996,
     "hy_oas_bp": 389.0,
     "hy_oas_20d_chg": 13.0,
-    "sofr_iorb_bp": 3.0,
-    "sofr_upper_bp": -7.0,
+    "sofr_iorb_bp": 2.0,
+    "sofr_upper_bp": -8.0,
     "tips10_pct": 2.81,
-    "dxy": 105.83,
-    "move": 87.8,
+    "dxy": 106.3,
+    "move": 88.6,
     "vix_ratio": 0.93,
     "nfci": -0.43
   },
@@ -78,13 +78,13 @@
     {
       "name": "短端回购压力 (SOFR - IORB)",
       "rule": "利差 > +5 bp",
-      "value": "+3.0 bp",
+      "value": "+2.0 bp",
       "level": "yellow"
     },
     {
       "name": "利率走廊突破 (SOFR - 目标上限)",
       "rule": "击穿上限 > 0 bp",
-      "value": "-7.0 bp",
+      "value": "-8.0 bp",
       "level": "green"
     },
     {
@@ -96,7 +96,7 @@
     {
       "name": "美债波动率 (MOVE)",
       "rule": "突破 > 120",
-      "value": "87.8",
+      "value": "88.6",
       "level": "green"
     },
     {
@@ -108,7 +108,7 @@
     {
       "name": "标普做市商 Gamma 结构 (SPX GEX)",
       "rule": "深度负GEX (Storm) / 跌破 Flip > 3%",
-      "value": "Showers · Flip 7,286 (-236M)",
+      "value": "Showers · Flip 7,271 (-375M)",
       "level": "yellow"
     }
   ],
@@ -6206,8 +6206,8 @@
       -1.0,
       5.0,
       3.0,
-      3.0,
-      3.0
+      2.0,
+      2.0
     ],
     "sofr_upper_bp": [
       -19.0,
@@ -6968,8 +6968,8 @@
       -11.0,
       -5.0,
       -7.0,
-      -7.0,
-      -7.0
+      -8.0,
+      -8.0
     ],
     "tips10_pct": [
       1.8,
@@ -8493,7 +8493,7 @@
       105.72,
       106.62,
       106.05,
-      105.83
+      106.3
     ],
     "move": [
       106.9,
@@ -9255,7 +9255,7 @@
       92.6,
       86.6,
       87.8,
-      87.8
+      88.6
     ],
     "vix_ratio": [
       0.88,
