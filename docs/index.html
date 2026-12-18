@@ -396,6 +396,10 @@
               <span class="gex-metric-lbl">NET GEX (/pt)</span>
               <span id="gex-net" class="gex-metric-val">--</span>
             </div>
+            <div class="gex-metric">
+              <span class="gex-metric-lbl">NET DEX</span>
+              <span id="gex-dex" class="gex-metric-val">--</span>
+            </div>
           </div>
         </div>
         <div class="gex-foot">
@@ -1493,16 +1497,30 @@
           netEl.style.color = C.muted;
         }
 
+        const dexEl = document.getElementById('gex-dex');
+        if (gw.net_dex_b != null) {
+          dexEl.textContent = `${gw.net_dex_b >= 0 ? '+' : '-'}$${Math.abs(gw.net_dex_b).toFixed(1)}B`;
+          dexEl.style.color = gw.net_dex_b >= 0 ? C.success : C.error;
+          dexEl.title = gw.net_dex_b >= 0
+            ? '净 Delta 敞口为正：未平仓期权偏向 Call（偏多结构）'
+            : '净 Delta 敞口为负：未平仓期权偏向 Put（防守较重，反弹时亦为潜在轧空燃料）';
+        } else {
+          dexEl.textContent = 'N/A';
+          dexEl.style.color = C.muted;
+        }
+
         const deltaEl = document.getElementById('gex-delta');
         const distTxt = gw.flip_dist_pct != null ? `现价距 Flip ${gw.flip_dist_pct >= 0 ? '+' : ''}${gw.flip_dist_pct.toFixed(2)}%` : '';
         if (gw.prev && gw.prev.weather_en) {
           const p = gw.prev;
           const pFlip = p.gamma_flip != null && gw.gamma_flip != null ? ` · Flip ${p.gamma_flip.toFixed(0)} → ${gw.gamma_flip.toFixed(0)}` : '';
-          const pGex = p.net_gex_1pt_m != null && gw.net_gex_1pt_m != null ? ` · Net GEX ${p.net_gex_1pt_m >= 0 ? '+' : ''}${p.net_gex_1pt_m.toFixed(0)}M → ${gw.net_gex_1pt_m >= 0 ? '+' : ''}${gw.net_gex_1pt_m.toFixed(0)}M` : '';
-          deltaEl.textContent = `较上次 (${(p.updated_at || '').slice(5, 16)}): ${p.weather_en} → ${gw.weather_en}${pFlip}${pGex}`;
+          const pGex = p.net_gex_1pt_m != null && gw.net_gex_1pt_m != null ? ` · GEX ${p.net_gex_1pt_m >= 0 ? '+' : ''}${p.net_gex_1pt_m.toFixed(0)}M → ${gw.net_gex_1pt_m >= 0 ? '+' : ''}${gw.net_gex_1pt_m.toFixed(0)}M` : '';
+          const pDex = p.net_dex_b != null && gw.net_dex_b != null ? ` · DEX ${p.net_dex_b >= 0 ? '+' : ''}${p.net_dex_b.toFixed(1)}B → ${gw.net_dex_b >= 0 ? '+' : ''}${gw.net_dex_b.toFixed(1)}B` : '';
+          deltaEl.textContent = `较上次 (${(p.updated_at || '').slice(5, 16)}): ${p.weather_en} → ${gw.weather_en}${pFlip}${pGex}${pDex}`;
         } else {
           const pctTxt = gw.net_gex_1pct_b != null ? ` · 每 1% 波动 ≈ ${gw.net_gex_1pct_b >= 0 ? '+' : ''}$${gw.net_gex_1pct_b.toFixed(1)}B` : '';
-          deltaEl.textContent = `${distTxt}${pctTxt} · 自建 ^SPX 期权链模型（次日自动展示日间变化）`;
+          const dexBias = gw.net_dex_b != null ? (gw.net_dex_b >= 0 ? ' · DEX 偏多(Call)' : ' · DEX 偏防守(Put)') : '';
+          deltaEl.textContent = `${distTxt}${pctTxt}${dexBias} · 次日自动展示日间变化`;
         }
         document.getElementById('gex-updated').textContent = gw.updated_at ? `更新于 ${gw.updated_at}` : '';
       } else {

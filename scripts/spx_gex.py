@@ -68,6 +68,12 @@ WEATHER_META: Dict[str, Dict[str, str]] = {
 }
 
 
+def _norm_cdf(x: np.ndarray) -> np.ndarray:
+    """Vectorized standard normal CDF using Python math.erf (no SciPy required)."""
+    inv_sqrt2 = 1.0 / math.sqrt(2.0)
+    return 0.5 * (1.0 + np.fromiter((math.erf(v * inv_sqrt2) for v in x), dtype=float, count=len(x)))
+
+
 def _bs_gamma(
     spot: float,
     strikes: np.ndarray,
@@ -81,6 +87,23 @@ def _bs_gamma(
     d1 = (np.log(spot / strikes) + (rate - div_yield + 0.5 * iv * iv) * years) / (iv * sqrt_t)
     pdf = np.exp(-0.5 * d1 * d1) / SQRT_2PI
     return np.exp(-div_yield * years) * pdf / (spot * iv * sqrt_t)
+
+
+def _bs_delta(
+    spot: float,
+    strikes: np.ndarray,
+    years: np.ndarray,
+    iv: np.ndarray,
+    is_put: np.ndarray,
+    rate: float = DEFAULT_RATE,
+    div_yield: float = DEFAULT_DIV_YIELD,
+) -> np.ndarray:
+    """Vectorized Black-Scholes delta (calls positive, puts negative)."""
+    sqrt_t = np.sqrt(years)
+    d1 = (np.log(spot / strikes) + (rate - div_yield + 0.5 * iv * iv) * years) / (iv * sqrt_t)
+    cdf = _norm_cdf(d1)
+    disc_q = np.exp(-div_yield * years)
+    return np.where(is_put, disc_q * (cdf - 1.0), disc_q * cdf)
 
 
 def _find_gamma_flip(
@@ -234,9 +257,12 @@ def fetch_spx_gamma_weather(
     sign = np.where(is_put, -1.0, 1.0)
 
     gamma = _bs_gamma(spot, strikes, years_v, iv)
+    delta = _bs_delta(spot, strikes, years_v, iv, is_put)
     # Per 1-point move (GammaGrid unit) & per 1% move (SqueezeMetrics / Nomura unit)
     net_gex_1pt = float(np.sum(sign * gamma * oi * 100.0 * spot))
     net_gex_1pct = net_gex_1pt * (spot * 0.01)
+    # Net DEX: delta * OI * 100 * S (calls positive, puts negative — no dealer sign)
+    net_dex_usd = float(np.sum(delta * oi * 100.0 * spot))
 
     # Dynamic wall window: 2x widest ATM expected move across horizon, floored at 5%
     reaches: List[float] = []
@@ -275,6 +301,7 @@ def fetch_spx_gamma_weather(
                 "weather_en": prev_snapshot.get("weather_en"),
                 "gamma_flip": prev_snapshot.get("gamma_flip"),
                 "net_gex_1pt_m": prev_snapshot.get("net_gex_1pt_m"),
+                "net_dex_b": prev_snapshot.get("net_dex_b"),
             }
         elif prev_snapshot.get("prev"):
             # Preserve the prior comparison anchor within the same day
@@ -292,6 +319,7 @@ def fetch_spx_gamma_weather(
         "flip_dist_pct": safe_round(flip_dist_pct, 2),
         "net_gex_1pt_m": safe_round(net_gex_1pt / 1e6, 2),
         "net_gex_1pct_b": safe_round(net_gex_1pct / 1e9, 2),
+        "net_dex_b": safe_round(net_dex_usd / 1e9, 2),
         "weather_code": weather_code,
         "weather_en": meta["en"],
         "weather_zh": meta["zh"],
