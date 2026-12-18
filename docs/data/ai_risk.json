@@ -1,29 +1,29 @@
 {
   "module": "ai_risk",
   "title": "AI 风险监测 · 热门 5Y CDS",
-  "updated_at": "2026-12-17 14:35 UTC",
-  "latest_date": "2026-12-16",
+  "updated_at": "2026-12-18 02:44 UTC",
+  "latest_date": "2026-12-17",
   "active_count": 12,
   "total_count": 12,
   "regime": {
-    "code": "stress",
-    "label": "AI 信用利差走阔 · 警惕",
-    "short": "红灯 · 走阔",
-    "level": "red",
-    "summary": "部分 AI 算力链信用保护成本显著抬升（重点关注: CRWV, ORCL, SFTBY）。"
+    "code": "watch",
+    "label": "局部信用承压 · 关注",
+    "short": "黄灯 · 关注",
+    "level": "yellow",
+    "summary": "大盘科技巨头 CDS 保持低位，但高杠杆算力基础设施 CDS 处于高位区间。"
   },
   "cds_items": [
     {
       "ticker": "NVDA",
       "name": "Nvidia",
       "group": "Mag 7",
-      "latest_bp": 133.0,
-      "latest_date": "2026-12-16",
+      "latest_bp": 131.0,
+      "latest_date": "2026-12-17",
       "latest_source": "DTCC",
       "is_approx": false,
       "prev_chg": -2.0,
-      "chg_7d": -7.0,
-      "chg_30d": 5.0,
+      "chg_7d": -9.0,
+      "chg_30d": 19.0,
       "dates": [
         "2026-09-16",
         "2026-09-18",
@@ -60,7 +60,8 @@
         "2026-12-08",
         "2026-12-09",
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17"
       ],
       "values": [
         83.3,
@@ -98,7 +99,8 @@
         142.0,
         140.0,
         135.0,
-        133.0
+        133.0,
+        131.0
       ]
     },
     {
@@ -501,13 +503,13 @@
       "ticker": "CRWV",
       "name": "CoreWeave",
       "group": "AI Infra",
-      "latest_bp": 1250.6,
-      "latest_date": "2026-12-16",
+      "latest_bp": 1137.6,
+      "latest_date": "2026-12-17",
       "latest_source": "DTCC",
       "is_approx": true,
-      "prev_chg": 11.3,
-      "chg_7d": 180.7,
-      "chg_30d": 195.1,
+      "prev_chg": -113.0,
+      "chg_7d": 67.7,
+      "chg_30d": 76.9,
       "dates": [
         "2026-09-14",
         "2026-09-15",
@@ -567,7 +569,8 @@
         "2026-12-11",
         "2026-12-14",
         "2026-12-15",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17"
       ],
       "values": [
         716.4,
@@ -628,7 +631,8 @@
         1144.0,
         1157.8,
         1239.3,
-        1250.6
+        1250.6,
+        1137.6
       ]
     },
     {
@@ -729,12 +733,12 @@
       "ticker": "AVGO",
       "name": "Broadcom",
       "group": "AI Infra",
-      "latest_bp": 165.0,
-      "latest_date": "2026-12-16",
+      "latest_bp": 166.0,
+      "latest_date": "2026-12-17",
       "latest_source": "DTCC",
       "is_approx": false,
-      "prev_chg": -4.0,
-      "chg_7d": -11.0,
+      "prev_chg": 1.0,
+      "chg_7d": -7.0,
       "chg_30d": null,
       "dates": [
         "2026-09-14",
@@ -773,7 +777,8 @@
         "2026-12-09",
         "2026-12-10",
         "2026-12-14",
-        "2026-12-16"
+        "2026-12-16",
+        "2026-12-17"
       ],
       "values": [
         111.0,
@@ -812,7 +817,8 @@
         176.0,
         173.0,
         169.0,
-        165.0
+        165.0,
+        166.0
       ]
     },
     {
