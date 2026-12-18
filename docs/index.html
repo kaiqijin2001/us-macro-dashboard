@@ -195,6 +195,55 @@
     .muted { color: var(--muted); }
     .center-box { text-align: center; padding: 40px 20px; }
     footer { margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+
+    /* SPX Gamma Weather Card */
+    .gex-card {
+      padding: 14px 16px;
+      border-left: 3px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .gex-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .gex-left { display: flex; align-items: flex-start; gap: 11px; min-width: 240px; flex: 1; }
+    .gex-icon {
+      width: 34px; height: 34px; border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; background: var(--bg); border: 1px solid var(--border);
+      flex-shrink: 0; margin-top: 1px;
+    }
+    .gex-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .gex-title { font-size: 14px; font-weight: 700; letter-spacing: -0.01em; }
+    .gex-meta { font-size: 11px; color: var(--muted); letter-spacing: 0.03em; text-transform: uppercase; }
+    .gex-desc { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .gex-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      align-items: baseline;
+    }
+    .gex-metric { display: flex; flex-direction: column; gap: 2px; min-width: 78px; }
+    .gex-metric-lbl { font-size: 10px; color: var(--muted); letter-spacing: 0.05em; text-transform: uppercase; }
+    .gex-metric-val { font-size: 15px; font-weight: 700; }
+    .gex-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .gex-link { color: var(--primary); text-decoration: none; font-weight: 500; }
+    .gex-link:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
@@ -309,6 +358,52 @@
           </div>
           <div class="kpi-sub"><span>红线: MOVE&gt;120 / 倒挂&gt;1</span><span id="kpi-move-status">--</span></div>
           <div class="bar-bg"><div id="kpi-move-bar" class="bar-fill" style="width: 0%; background: var(--c2);"></div></div>
+        </div>
+      </div>
+
+      <!-- SPX 做市商 Gamma 结构轻量提示卡 -->
+      <div id="gex-weather-card" class="card gex-card hidden">
+        <div class="gex-top">
+          <div class="gex-left">
+            <div id="gex-icon" class="gex-icon">⛅</div>
+            <div>
+              <div class="gex-title-row">
+                <span id="gex-title" class="gex-title">--</span>
+                <span id="gex-regime-tag" class="regime-badge" style="padding: 1px 8px; font-size: 11px;">--</span>
+                <span id="gex-meta" class="gex-meta mono">SPX GAMMA WEATHER</span>
+              </div>
+              <div id="gex-desc" class="gex-desc">--</div>
+            </div>
+          </div>
+          <div class="gex-metrics mono">
+            <div class="gex-metric">
+              <span class="gex-metric-lbl">SPX PRICE</span>
+              <span id="gex-price" class="gex-metric-val">--</span>
+            </div>
+            <div class="gex-metric">
+              <span class="gex-metric-lbl">CALL WALL</span>
+              <span id="gex-call-wall" class="gex-metric-val" style="color: var(--success);">--</span>
+            </div>
+            <div class="gex-metric">
+              <span class="gex-metric-lbl">PUT WALL</span>
+              <span id="gex-put-wall" class="gex-metric-val" style="color: var(--c4);">--</span>
+            </div>
+            <div class="gex-metric">
+              <span class="gex-metric-lbl">GAMMA FLIP</span>
+              <span id="gex-flip" class="gex-metric-val">--</span>
+            </div>
+            <div class="gex-metric">
+              <span class="gex-metric-lbl">NET GEX (/pt)</span>
+              <span id="gex-net" class="gex-metric-val">--</span>
+            </div>
+          </div>
+        </div>
+        <div class="gex-foot">
+          <span id="gex-delta" class="mono">自建 ^SPX 期权链估算（未来 ~30 天到期 · Put-Call Parity 修复 IV）</span>
+          <span>
+            <span id="gex-updated" class="mono" style="margin-right: 10px;"></span>
+            <a class="gex-link" href="https://app.gammagrid.io" target="_blank" rel="noopener noreferrer">GammaGrid 盘中热力图 ↗</a>
+          </span>
         </div>
       </div>
 
@@ -1360,6 +1455,58 @@
         const mvBar = document.getElementById('kpi-move-bar');
         mvBar.style.width = `${Math.max(10, Math.min(100, Math.round((k.move - 60) / 1.0)))}%`;
         mvBar.style.background = alertMove ? C.error : k.move > 105 ? C.warning : C.c2;
+      }
+
+      // SPX Gamma Weather 轻量提示卡
+      const gexCard = document.getElementById('gex-weather-card');
+      const gw = data.gamma_weather;
+      if (gw && gw.weather_code) {
+        gexCard.classList.remove('hidden');
+        const gCol = gw.level === 'red' ? C.error : gw.level === 'yellow' ? C.warning : C.success;
+        const iconMap = { clear: '☀️', fair: '🌤️', unsettled: '⛅', showers: '🌧️', storm: '⛈️' };
+        gexCard.style.borderLeftColor = gCol;
+        document.getElementById('gex-icon').textContent = iconMap[gw.weather_code] || '⛅';
+        document.getElementById('gex-title').textContent = `${gw.weather_en} · ${gw.weather_zh}`;
+        const regTag = document.getElementById('gex-regime-tag');
+        regTag.textContent = gw.regime_zh || gw.regime;
+        regTag.style.borderColor = gCol;
+        regTag.style.color = gCol;
+        document.getElementById('gex-meta').textContent =
+          `${gw.ticker || 'SPX'} · 未来 ${gw.horizon_days ?? '--'} 天 · ${gw.expiries_count ?? '--'} 个到期日`;
+        document.getElementById('gex-desc').textContent = gw.description || '';
+
+        const fmtPx = v => v != null ? Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A';
+        document.getElementById('gex-price').textContent = fmtPx(gw.price);
+        document.getElementById('gex-call-wall').textContent = fmtPx(gw.call_wall);
+        document.getElementById('gex-put-wall').textContent = fmtPx(gw.put_wall);
+        const flipEl = document.getElementById('gex-flip');
+        flipEl.textContent = fmtPx(gw.gamma_flip);
+        flipEl.style.color = gCol;
+
+        const netEl = document.getElementById('gex-net');
+        if (gw.net_gex_1pt_m != null) {
+          netEl.textContent = `${gw.net_gex_1pt_m >= 0 ? '+' : ''}${gw.net_gex_1pt_m.toFixed(1)}M`;
+          netEl.style.color = gw.net_gex_1pt_m >= 0 ? C.success : C.error;
+          netEl.title = gw.net_gex_1pct_b != null ? `每 1% 波动对冲约 ${gw.net_gex_1pct_b >= 0 ? '+' : ''}$${gw.net_gex_1pct_b.toFixed(1)}B` : '';
+        } else {
+          netEl.textContent = 'N/A';
+          netEl.style.color = C.muted;
+        }
+
+        const deltaEl = document.getElementById('gex-delta');
+        const distTxt = gw.flip_dist_pct != null ? `现价距 Flip ${gw.flip_dist_pct >= 0 ? '+' : ''}${gw.flip_dist_pct.toFixed(2)}%` : '';
+        if (gw.prev && gw.prev.weather_en) {
+          const p = gw.prev;
+          const pFlip = p.gamma_flip != null && gw.gamma_flip != null ? ` · Flip ${p.gamma_flip.toFixed(0)} → ${gw.gamma_flip.toFixed(0)}` : '';
+          const pGex = p.net_gex_1pt_m != null && gw.net_gex_1pt_m != null ? ` · Net GEX ${p.net_gex_1pt_m >= 0 ? '+' : ''}${p.net_gex_1pt_m.toFixed(0)}M → ${gw.net_gex_1pt_m >= 0 ? '+' : ''}${gw.net_gex_1pt_m.toFixed(0)}M` : '';
+          deltaEl.textContent = `较上次 (${(p.updated_at || '').slice(5, 16)}): ${p.weather_en} → ${gw.weather_en}${pFlip}${pGex}`;
+        } else {
+          const pctTxt = gw.net_gex_1pct_b != null ? ` · 每 1% 波动 ≈ ${gw.net_gex_1pct_b >= 0 ? '+' : ''}$${gw.net_gex_1pct_b.toFixed(1)}B` : '';
+          deltaEl.textContent = `${distTxt}${pctTxt} · 自建 ^SPX 期权链模型（次日自动展示日间变化）`;
+        }
+        document.getElementById('gex-updated').textContent = gw.updated_at ? `更新于 ${gw.updated_at}` : '';
+      } else {
+        gexCard.classList.add('hidden');
       }
 
       // 子图角标与 NFCI

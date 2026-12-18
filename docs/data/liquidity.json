@@ -65,6 +65,12 @@
       "rule": "倒挂 > 1.00",
       "value": "0.93",
       "level": "green"
+    },
+    {
+      "name": "标普做市商 Gamma 结构 (SPX GEX)",
+      "rule": "深度负GEX (Storm) / 跌破 Flip > 3%",
+      "value": "Showers · Flip 7,286 (-229M)",
+      "level": "yellow"
     }
   ],
   "series": {
@@ -10737,5 +10743,26 @@
       -0.43
     ]
   },
-  "warnings": []
+  "warnings": [],
+  "gamma_weather": {
+    "ticker": "SPX",
+    "updated_at": "2026-12-18 03:40 UTC",
+    "horizon_days": 28,
+    "expiries_count": 19,
+    "price": 7196.6,
+    "call_wall": 7400.0,
+    "put_wall": 7000.0,
+    "gamma_flip": 7286.03,
+    "flip_dist_pct": -1.24,
+    "net_gex_1pt_m": -228.75,
+    "net_gex_1pct_b": -16.46,
+    "weather_code": "showers",
+    "weather_en": "Showers",
+    "weather_zh": "阵雨 · 负GEX放大",
+    "regime": "amplifying",
+    "regime_zh": "放大波动",
+    "level": "yellow",
+    "description": "负 Gamma 但距翻转点较近（≤3%），波动放大但反弹仍可回到正区间。",
+    "prev": null
+  }
 }

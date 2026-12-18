@@ -20,6 +20,15 @@ def main() -> int:
     liq_path = DATA_DIR / "liquidity.json"
     if liq_path.exists():
         liq = json.loads(liq_path.read_text(encoding="utf-8"))
+        liq_hl = [
+            f"净流动性 ${liq['kpis'].get('net_liq_t', 'N/A')}T",
+            f"HY OAS {liq['kpis'].get('hy_oas_bp', 'N/A')} bp",
+            f"SOFR-上限 {liq['kpis'].get('sofr_upper_bp', 'N/A')} bp",
+        ]
+        gw = liq.get("gamma_weather")
+        if gw and gw.get("weather_en"):
+            flip_txt = f"Flip {gw['gamma_flip']:.0f}" if gw.get("gamma_flip") is not None else "Flip --"
+            liq_hl.append(f"SPX GEX: {gw['weather_en']} ({flip_txt})")
         modules.append(
             {
                 "id": "liquidity",
@@ -27,11 +36,7 @@ def main() -> int:
                 "status": "active",
                 "latest_date": liq.get("latest_date"),
                 "regime": liq.get("regime"),
-                "highlights": [
-                    f"净流动性 ${liq['kpis'].get('net_liq_t', 'N/A')}T",
-                    f"HY OAS {liq['kpis'].get('hy_oas_bp', 'N/A')} bp",
-                    f"SOFR-上限 {liq['kpis'].get('sofr_upper_bp', 'N/A')} bp",
-                ],
+                "highlights": liq_hl,
             }
         )
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import json
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -10,6 +11,7 @@ from typing import Any, Dict, List, Optional
 import pandas as pd
 
 from common import fetch_fred_series, fetch_yf_close, percentile_rank, safe_round, write_json_atomic
+from spx_gex import fetch_spx_gamma_weather
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_FILE = ROOT / "docs" / "data" / "liquidity.json"
@@ -27,6 +29,7 @@ def compute_liquidity_payload(
     raw: Dict[str, pd.Series],
     warnings: Optional[List[str]] = None,
     lookback_days: int = 760,
+    gamma_weather: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Align series, compute Fed Net Liquidity, regime, and alert rules."""
     warnings = warnings or []
@@ -188,6 +191,19 @@ def compute_liquidity_payload(
             "summary": "基础流动性与信用利差整体温和，货币市场资金充裕，适合标配或超配风险资产。",
         }
 
+    if gamma_weather:
+        gw_flip = gamma_weather.get("gamma_flip")
+        gw_gex = gamma_weather.get("net_gex_1pt_m")
+        gw_en = gamma_weather.get("weather_en", "--")
+        flip_s = f"Flip {gw_flip:,.0f}" if gw_flip is not None else "Flip N/A"
+        gex_s = f"{gw_gex:+.0f}M" if gw_gex is not None else "N/A"
+        add_alert(
+            "标普做市商 Gamma 结构 (SPX GEX)",
+            "深度负GEX (Storm) / 跌破 Flip > 3%",
+            f"{gw_en} · {flip_s} ({gex_s})",
+            gamma_weather.get("level", "green"),
+        )
+
     def to_list(col: str, digits: int = 2) -> List[Optional[float]]:
         return [safe_round(v, digits) for v in valid[col].tolist()]
 
@@ -197,6 +213,7 @@ def compute_liquidity_payload(
         "updated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "latest_date": valid.index[-1].strftime("%Y-%m-%d"),
         "regime": regime,
+        "gamma_weather": gamma_weather,
         "kpis": {
             "net_liq_t": safe_round(nl_now, 3),
             "net_liq_4w_pct": safe_round(nl_4w_pct, 2),
@@ -237,6 +254,16 @@ def compute_liquidity_payload(
     }
 
 
+def _load_prev_gamma() -> Optional[Dict[str, Any]]:
+    if not OUT_FILE.exists():
+        return None
+    try:
+        old = json.loads(OUT_FILE.read_text(encoding="utf-8"))
+        return old.get("gamma_weather")
+    except Exception:
+        return None
+
+
 def main() -> int:
     warnings: List[str] = []
     start = (dt.date.today() - dt.timedelta(days=1500)).strftime("%Y-%m-%d")
@@ -261,7 +288,14 @@ def main() -> int:
         "VIX3M": _fetch_optional(fetch_yf_close, "VIX3M", warnings, symbol="^VIX3M", period="4y"),
     }
 
-    payload = compute_liquidity_payload(raw, warnings=warnings)
+    prev_gamma = _load_prev_gamma()
+    gamma_weather: Optional[Dict[str, Any]] = prev_gamma
+    try:
+        gamma_weather = fetch_spx_gamma_weather(horizon_days=30, prev_snapshot=prev_gamma)
+    except Exception as exc:
+        warnings.append(f"SPX_GEX: {exc}")
+
+    payload = compute_liquidity_payload(raw, warnings=warnings, gamma_weather=gamma_weather)
     write_json_atomic(OUT_FILE, payload)
     print(f"Wrote {OUT_FILE} (latest_date={payload['latest_date']}, regime={payload['regime']['code']})")
     if warnings:

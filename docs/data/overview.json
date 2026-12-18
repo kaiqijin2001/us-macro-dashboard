@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18 02:44 UTC",
+  "updated_at": "2026-12-18 03:40 UTC",
   "modules": [
     {
       "id": "liquidity",
@@ -16,7 +16,8 @@
       "highlights": [
         "净流动性 $5.881T",
         "HY OAS 389.0 bp",
-        "SOFR-上限 -7.0 bp"
+        "SOFR-上限 -7.0 bp",
+        "SPX GEX: Showers (Flip 7286)"
       ]
     },
     {
@@ -34,23 +35,23 @@
       "highlights": [
         "SPX 27E $424.41 (20.2% YTD)",
         "SOX 27E $699.38 (93.3% YTD)",
-        "28E P/E: 14.7x / 11.6x"
+        "28E P/E: 14.4x / 11.1x"
       ]
     },
     {
       "id": "ai_risk",
       "title": "AI 风险 · 热门 5Y CDS",
       "status": "active",
-      "latest_date": "2026-12-17",
+      "latest_date": "2026-12-16",
       "regime": {
-        "code": "watch",
-        "label": "局部信用承压 · 关注",
-        "short": "黄灯 · 关注",
-        "level": "yellow",
-        "summary": "大盘科技巨头 CDS 保持低位，但高杠杆算力基础设施 CDS 处于高位区间。"
+        "code": "stress",
+        "label": "AI 信用利差走阔 · 警惕",
+        "short": "红灯 · 走阔",
+        "level": "red",
+        "summary": "部分 AI 算力链信用保护成本显著抬升（重点关注: CRWV, ORCL, SFTBY）。"
       },
       "highlights": [
-        "NVDA 131.0bp",
+        "NVDA 133.0bp",
         "MSFT 45.0bp",
         "AAPL 44.5bp"
       ]
@@ -74,15 +75,15 @@
       "id": "ashare",
       "title": "A股市场与总成交额",
       "status": "active",
-      "latest_date": "2026-12-18",
+      "latest_date": "2026-12-17",
       "regime": {
-        "label": "缩量地量 · 观望情绪浓",
-        "level": "warning"
+        "label": "缩量整理 · 存量博弈",
+        "level": "neutral"
       },
       "highlights": [
-        "总成交额 0.70万亿 (-48.4%)",
-        "上证 3627.0 (+0.30%)",
-        "领涨: 科创50 +0.82%"
+        "总成交额 1.36万亿 (-3.6%)",
+        "上证 3616.0 (-0.17%)",
+        "领涨: 创业板指 +0.31%"
       ]
     },
     {
