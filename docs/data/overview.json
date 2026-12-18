@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18 03:42 UTC",
+  "updated_at": "2026-12-18 06:19 UTC",
   "modules": [
     {
       "id": "liquidity",
@@ -17,7 +17,7 @@
         "净流动性 $5.881T",
         "HY OAS 389.0 bp",
         "SOFR-上限 -7.0 bp",
-        "SPX GEX: Showers (Flip 7286)"
+        "SPX GEX: Showers (Flip 7280)"
       ]
     },
     {
@@ -77,13 +77,13 @@
       "status": "active",
       "latest_date": "2026-12-18",
       "regime": {
-        "label": "缩量地量 · 观望情绪浓",
-        "level": "warning"
+        "label": "缩量整理 · 存量博弈",
+        "level": "neutral"
       },
       "highlights": [
-        "总成交额 0.84万亿 (-38.3%)",
-        "上证 3626.2 (+0.28%)",
-        "领涨: 科创50 +0.75%"
+        "总成交额 1.13万亿 (-16.7%)",
+        "上证 3610.4 (-0.16%)",
+        "领涨: 科创50 +0.10%"
       ]
     },
     {
