@@ -1,7 +1,7 @@
 {
   "module": "liquidity",
   "title": "美股宏观流动性",
-  "updated_at": "2026-12-18 06:37 UTC",
+  "updated_at": "2026-12-18 06:44 UTC",
   "latest_date": "2026-12-18",
   "regime": {
     "code": "tight",
@@ -13,17 +13,17 @@
   "gamma_weather": {
     "ticker": "SPX",
     "date": "2026-12-17",
-    "updated_at": "2026-12-18 06:37 UTC",
+    "updated_at": "2026-12-18 06:44 UTC",
     "horizon_days": 28,
     "expiries_count": 19,
     "price": 7196.6,
     "call_wall": 7400.0,
     "put_wall": 7000.0,
-    "gamma_flip": 7287.39,
-    "flip_dist_pct": -1.26,
-    "net_gex_1pt_m": -241.23,
-    "net_gex_1pct_b": -17.36,
-    "net_dex_b": -748.31,
+    "gamma_flip": 7285.54,
+    "flip_dist_pct": -1.24,
+    "net_gex_1pt_m": -236.35,
+    "net_gex_1pct_b": -17.01,
+    "net_dex_b": -748.9,
     "weather_code": "showers",
     "weather_en": "Showers",
     "weather_zh": "阵雨 · 负GEX放大",
@@ -37,16 +37,16 @@
     {
       "date": "2026-12-17",
       "price": 7196.6,
-      "net_gex_1pt_m": -241.23,
-      "net_gex_1pct_b": -17.36,
-      "net_dex_b": -748.31,
-      "gamma_flip": 7287.39,
+      "net_gex_1pt_m": -236.35,
+      "net_gex_1pct_b": -17.01,
+      "net_dex_b": -748.9,
+      "gamma_flip": 7285.54,
       "call_wall": 7400.0,
       "put_wall": 7000.0,
       "weather_code": "showers",
       "weather_en": "Showers",
       "level": "yellow",
-      "updated_at": "2026-12-18 06:37 UTC"
+      "updated_at": "2026-12-18 06:44 UTC"
     }
   ],
   "kpis": {
@@ -108,7 +108,7 @@
     {
       "name": "标普做市商 Gamma 结构 (SPX GEX)",
       "rule": "深度负GEX (Storm) / 跌破 Flip > 3%",
-      "value": "Showers · Flip 7,287 (-241M)",
+      "value": "Showers · Flip 7,286 (-236M)",
       "level": "yellow"
     }
   ],
