@@ -11,10 +11,11 @@ from typing import Any, Dict, List, Optional
 import pandas as pd
 
 from common import fetch_fred_series, fetch_yf_close, percentile_rank, safe_round, write_json_atomic
-from spx_gex import fetch_spx_gamma_weather
+from spx_gex import fetch_spx_gamma_weather, update_gex_history
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_FILE = ROOT / "docs" / "data" / "liquidity.json"
+GEX_HIST_FILE = ROOT / "docs" / "data" / "gex_history.json"
 
 
 def _fetch_optional(fn, label: str, warnings: List[str], **kwargs) -> pd.Series:
@@ -30,6 +31,7 @@ def compute_liquidity_payload(
     warnings: Optional[List[str]] = None,
     lookback_days: int = 760,
     gamma_weather: Optional[Dict[str, Any]] = None,
+    gamma_history: Optional[List[Dict[str, Any]]] = None,
 ) -> Dict[str, Any]:
     """Align series, compute Fed Net Liquidity, regime, and alert rules."""
     warnings = warnings or []
@@ -214,6 +216,7 @@ def compute_liquidity_payload(
         "latest_date": valid.index[-1].strftime("%Y-%m-%d"),
         "regime": regime,
         "gamma_weather": gamma_weather,
+        "gamma_history": gamma_history or [],
         "kpis": {
             "net_liq_t": safe_round(nl_now, 3),
             "net_liq_4w_pct": safe_round(nl_4w_pct, 2),
@@ -295,7 +298,13 @@ def main() -> int:
     except Exception as exc:
         warnings.append(f"SPX_GEX: {exc}")
 
-    payload = compute_liquidity_payload(raw, warnings=warnings, gamma_weather=gamma_weather)
+    gamma_history = update_gex_history(GEX_HIST_FILE, gamma_weather)
+    payload = compute_liquidity_payload(
+        raw,
+        warnings=warnings,
+        gamma_weather=gamma_weather,
+        gamma_history=gamma_history,
+    )
     write_json_atomic(OUT_FILE, payload)
     print(f"Wrote {OUT_FILE} (latest_date={payload['latest_date']}, regime={payload['regime']['code']})")
     if warnings:

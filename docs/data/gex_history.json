@@ -1,0 +1,21 @@
+{
+  "ticker": "SPX",
+  "updated_at": "2026-12-18 06:35 UTC",
+  "count": 1,
+  "records": [
+    {
+      "date": "2026-12-17",
+      "price": 7196.6,
+      "net_gex_1pt_m": -237.33,
+      "net_gex_1pct_b": -17.08,
+      "net_dex_b": -748.84,
+      "gamma_flip": 7285.4,
+      "call_wall": 7400.0,
+      "put_wall": 7000.0,
+      "weather_code": "showers",
+      "weather_en": "Showers",
+      "level": "yellow",
+      "updated_at": "2026-12-18 06:35 UTC"
+    }
+  ]
+}

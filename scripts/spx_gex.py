@@ -7,14 +7,16 @@ and vectorized Black-Scholes gamma (pure NumPy/math, no SciPy required).
 from __future__ import annotations
 
 import datetime as dt
+import json
 import math
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import numpy as np
 import pandas as pd
 import yfinance as yf
 
-from common import safe_round
+from common import safe_round, write_json_atomic
 
 SQRT_2PI = math.sqrt(2.0 * math.pi)
 YEAR_SECONDS = 365.25 * 86400.0
@@ -192,7 +194,9 @@ def fetch_spx_gamma_weather(
     hist = ticker.history(period="5d")
     if hist is None or hist.empty or "Close" not in hist:
         raise RuntimeError("Failed to fetch ^SPX spot price from Yahoo Finance")
-    spot = float(hist["Close"].dropna().iloc[-1])
+    close_s = hist["Close"].dropna()
+    spot = float(close_s.iloc[-1])
+    trade_date = pd.Timestamp(close_s.index[-1]).strftime("%Y-%m-%d")
 
     all_exps = list(ticker.options or [])
     exps = [e for e in all_exps if 0 <= (dt.date.fromisoformat(e) - today).days <= horizon_days]
@@ -309,6 +313,7 @@ def fetch_spx_gamma_weather(
 
     return {
         "ticker": "SPX",
+        "date": trade_date,
         "updated_at": now_str,
         "horizon_days": max_exp_days,
         "expiries_count": len(used_exps),
@@ -331,8 +336,60 @@ def fetch_spx_gamma_weather(
     }
 
 
-if __name__ == "__main__":
-    import json
+def load_gex_history(history_path: Path) -> List[Dict[str, Any]]:
+    """Load persisted daily SPX GEX/DEX history rows."""
+    if not history_path.exists():
+        return []
+    try:
+        raw = json.loads(history_path.read_text(encoding="utf-8"))
+        rows = raw.get("records", raw) if isinstance(raw, dict) else raw
+        if isinstance(rows, list):
+            return [r for r in rows if isinstance(r, dict) and r.get("date")]
+    except Exception:
+        pass
+    return []
 
+
+def update_gex_history(
+    history_path: Path,
+    snapshot: Optional[Dict[str, Any]],
+    max_rows: int = 365,
+) -> List[Dict[str, Any]]:
+    """Upsert today's US trading-day GEX/DEX record into history_path and return sorted rows."""
+    rows = load_gex_history(history_path)
+    by_date: Dict[str, Dict[str, Any]] = {str(r["date"]): r for r in rows}
+
+    if snapshot and snapshot.get("price") is not None:
+        d_key = str(snapshot.get("date") or str(snapshot.get("updated_at", ""))[:10])
+        if len(d_key) == 10:
+            by_date[d_key] = {
+                "date": d_key,
+                "price": snapshot.get("price"),
+                "net_gex_1pt_m": snapshot.get("net_gex_1pt_m"),
+                "net_gex_1pct_b": snapshot.get("net_gex_1pct_b"),
+                "net_dex_b": snapshot.get("net_dex_b"),
+                "gamma_flip": snapshot.get("gamma_flip"),
+                "call_wall": snapshot.get("call_wall"),
+                "put_wall": snapshot.get("put_wall"),
+                "weather_code": snapshot.get("weather_code"),
+                "weather_en": snapshot.get("weather_en"),
+                "level": snapshot.get("level"),
+                "updated_at": snapshot.get("updated_at"),
+            }
+
+    ordered = [by_date[k] for k in sorted(by_date.keys())][-max_rows:]
+    write_json_atomic(
+        history_path,
+        {
+            "ticker": "SPX",
+            "updated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+            "count": len(ordered),
+            "records": ordered,
+        },
+    )
+    return ordered
+
+
+if __name__ == "__main__":
     res = fetch_spx_gamma_weather()
     print(json.dumps(res, ensure_ascii=False, indent=2))

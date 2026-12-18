@@ -244,6 +244,28 @@
     }
     .gex-link { color: var(--primary); text-decoration: none; font-weight: 500; }
     .gex-link:hover { text-decoration: underline; }
+    .gex-zone-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; padding-top: 6px; border-top: 1px solid var(--border);
+    }
+    .gex-zone-title { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+    .gex-split { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 12px; }
+    @media (min-width: 640px) { .gex-split { grid-template-columns: repeat(2, 1fr); } }
+    .gex-mini-box {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 9px;
+      padding: 10px 12px; font-size: 12px; line-height: 1.55;
+    }
+    .gex-mini-box b { color: var(--fg); }
+    .gex-callout {
+      background: var(--bg); border: 1px solid var(--border); border-left: 3px solid var(--warning);
+      border-radius: 8px; padding: 10px 12px; font-size: 12px; line-height: 1.6; color: var(--muted);
+      margin-top: 12px;
+    }
+    .gex-callout b { color: var(--fg); }
+    .gex-empty-chart {
+      height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; color: var(--muted); font-size: 12px; gap: 4px; padding: 12px;
+    }
   </style>
 </head>
 <body>
@@ -506,6 +528,113 @@
             </thead>
             <tbody id="alert-tbody" class="mono"></tbody>
           </table>
+        </div>
+      </div>
+
+      <!-- ==================== 专区：SPX 期权做市商结构（GEX & DEX 历史与规律） ==================== -->
+      <div class="gex-zone-head">
+        <div>
+          <h2 class="gex-zone-title">SPX 期权做市商结构专区 · GEX &amp; DEX 历史追踪与实战规律</h2>
+          <p class="chart-sub" style="margin-top: 2px;">每日美股收盘后自动追加记录至 docs/data/gex_history.json，按美股交易日去重沉淀</p>
+        </div>
+        <span id="gex-hist-count" class="pill mono">已记录 -- 个交易日</span>
+      </div>
+
+      <div class="grid-2">
+        <!-- 左卡：GEX & DEX 历史走势与每日记录表 -->
+        <div class="card">
+          <div class="chart-head">
+            <div>
+              <h3 class="chart-title">Net GEX &amp; Net DEX 每日历史追踪</h3>
+              <p class="chart-sub">左轴: Net GEX (M/pt，0轴上方正Gamma) · 右轴: Net DEX ($B)</p>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><span class="legend-line" style="background: var(--c3);"></span>Net GEX</span>
+              <span class="legend-item"><span class="legend-line" style="background: var(--c4);"></span>Net DEX</span>
+            </div>
+          </div>
+          <div class="canvas-box" id="gex-hist-chart-wrap">
+            <canvas id="chart-gex-hist"></canvas>
+            <div id="tooltip-gex-hist" class="tooltip mono hidden"></div>
+            <div id="gex-hist-empty" class="gex-empty-chart hidden">
+              <strong style="color: var(--fg);">历史序列已启动记录</strong>
+              <span>当前累计不足 2 个交易日，次日收盘自动更新后将绘制 GEX / DEX 双轴趋势图</span>
+            </div>
+          </div>
+          <div class="table-wrap" style="margin-top: 12px; max-height: 220px; overflow-y: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>交易日</th>
+                  <th>天气</th>
+                  <th>SPX</th>
+                  <th>Net GEX (/pt)</th>
+                  <th>Net DEX</th>
+                  <th class="text-right">Flip / 墙</th>
+                </tr>
+              </thead>
+              <tbody id="gex-hist-tbody" class="mono"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 右卡：GEX & DEX 实战规律速查 -->
+        <div class="card">
+          <div class="chart-head">
+            <div>
+              <h3 class="chart-title">GEX &amp; DEX 实战规律速查</h3>
+              <p class="chart-sub">区分波动放大器（GEX）与持仓方向/轧空燃料（DEX）</p>
+            </div>
+          </div>
+
+          <div class="gex-split">
+            <div class="gex-mini-box muted">
+              <b>Net GEX（管波动率 / 加速度）</b><br />
+              • <span style="color: var(--success);">正值</span>：减震器（做市商高抛低吸，压制振幅）<br />
+              • <span style="color: var(--error);">负值</span>：放大器（追涨杀跌，<b>双向放大振幅</b>）
+            </div>
+            <div class="gex-mini-box muted">
+              <b>Net DEX（管仓位偏向 / 轧空燃料）</b><br />
+              • <span style="color: var(--success);">正值</span>：未平仓偏 Call（多头仓位重）<br />
+              • <span style="color: var(--error);">负值</span>：偏 Put 防守（跌时有压，<b>反弹时反成轧空燃料</b>）
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>价格 × GEX 日间变化</th>
+                  <th>市场含义与应对</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="white-space: nowrap; font-weight: 500;">上涨 + GEX 修复/收窄</td>
+                  <td class="muted">脱离 Put 密集区，做市商回补期货形成逼空顺风；若继续翻正往往是情绪拐点。</td>
+                </tr>
+                <tr>
+                  <td style="white-space: nowrap; font-weight: 500;">上涨 + GEX 反而更负</td>
+                  <td class="muted">背离信号（脆弱反弹）：资金仍在加仓 Put 防守，回踩时易再次触发急杀。</td>
+                </tr>
+                <tr>
+                  <td style="white-space: nowrap; font-weight: 500;">下跌 + GEX 急剧变负</td>
+                  <td class="muted">踩踏加速期：越跌越卖呈非线性放大，切忌窄止损硬接、控制杠杆。</td>
+                </tr>
+                <tr>
+                  <td style="white-space: nowrap; font-weight: 500;">下跌 + GEX 维持正值</td>
+                  <td class="muted">良性回调：做市商逢低买盘托底，多为区间震荡洗盘，不易失控。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="gex-callout">
+            <b>为什么负 GEX 持续很久，却在特定一天突然引爆？（三要素口诀）</b><br />
+            1. <b>长期轻度负 GEX 只是“干柴”</b>，本身不会自燃；<br />
+            2. <b>价格踩进 Put Wall</b>（Gamma 呈钟形暴增）＋ <b>临近月度/季度到期前 2–3 天</b>（Gamma 随 1/√T 飙升）＝ 浇满汽油；<br />
+            3. 叠加 <b>宏观/科技股催化点火</b> 或 <b>假期前盘口变薄</b> ＝ 极易走出单日 2%–3% 单边加速或暴力轧空（负 GEX + 负 DEX 叠加 VIX 回落时尤甚）。
+          </div>
         </div>
       </div>
     </section>
@@ -1617,6 +1746,56 @@
           { label: 'VIX/3M', values: sl(s.vix_ratio), color: C.c2, axis: 'right', fmt: v => v.toFixed(2) }
         ]
       });
+
+      // SPX GEX & DEX 每日历史追踪图与台账表
+      const gHist = Array.isArray(data.gamma_history) ? data.gamma_history : [];
+      document.getElementById('gex-hist-count').textContent = `已记录 ${gHist.length} 个交易日`;
+      const emptyEl = document.getElementById('gex-hist-empty');
+      const gCanvas = document.getElementById('chart-gex-hist');
+      if (gHist.length >= 2) {
+        emptyEl.classList.add('hidden');
+        gCanvas.classList.remove('hidden');
+        drawChart('chart-gex-hist', 'tooltip-gex-hist', {
+          dates: gHist.map(r => r.date),
+          refLine: 0,
+          series: [
+            { label: 'Net GEX', values: gHist.map(r => r.net_gex_1pt_m), color: C.c3, fill: true, axis: 'left', fmt: v => `${v >= 0 ? '+' : ''}${v.toFixed(1)}M` },
+            { label: 'Net DEX', values: gHist.map(r => r.net_dex_b), color: C.c4, axis: 'right', fmt: v => `${v >= 0 ? '+' : '-'}$${Math.abs(v).toFixed(1)}B` }
+          ]
+        });
+      } else {
+        gCanvas.classList.add('hidden');
+        emptyEl.classList.remove('hidden');
+      }
+
+      const histBody = document.getElementById('gex-hist-tbody');
+      if (gHist.length) {
+        const rev = [...gHist].reverse();
+        histBody.innerHTML = rev.map((r, idx) => {
+          const prev = rev[idx + 1];
+          const wCol = r.level === 'red' ? C.error : r.level === 'yellow' ? C.warning : C.success;
+          const gexCol = (r.net_gex_1pt_m ?? 0) >= 0 ? C.success : C.error;
+          const dexCol = (r.net_dex_b ?? 0) >= 0 ? C.success : C.error;
+          const gexDiff = (prev && prev.net_gex_1pt_m != null && r.net_gex_1pt_m != null)
+            ? ` <span class="muted">(${r.net_gex_1pt_m - prev.net_gex_1pt_m >= 0 ? '+' : ''}${(r.net_gex_1pt_m - prev.net_gex_1pt_m).toFixed(0)})</span>` : '';
+          const dexDiff = (prev && prev.net_dex_b != null && r.net_dex_b != null)
+            ? ` <span class="muted">(${r.net_dex_b - prev.net_dex_b >= 0 ? '+' : ''}${(r.net_dex_b - prev.net_dex_b).toFixed(1)})</span>` : '';
+          const gexTxt = r.net_gex_1pt_m != null ? `${r.net_gex_1pt_m >= 0 ? '+' : ''}${r.net_gex_1pt_m.toFixed(1)}M` : '--';
+          const dexTxt = r.net_dex_b != null ? `${r.net_dex_b >= 0 ? '+' : '-'}$${Math.abs(r.net_dex_b).toFixed(1)}B` : '--';
+          const walls = `${r.gamma_flip != null ? Math.round(r.gamma_flip) : '--'} · ${r.put_wall != null ? Math.round(r.put_wall) : '--'}/${r.call_wall != null ? Math.round(r.call_wall) : '--'}`;
+          return `
+            <tr>
+              <td>${r.date}</td>
+              <td><span style="color:${wCol};font-weight:600;">${r.weather_en || '--'}</span></td>
+              <td>${r.price != null ? r.price.toFixed(1) : '--'}</td>
+              <td style="color:${gexCol};">${gexTxt}${gexDiff}</td>
+              <td style="color:${dexCol};">${dexTxt}${dexDiff}</td>
+              <td class="text-right muted">${walls}</td>
+            </tr>`;
+        }).join('');
+      } else {
+        histBody.innerHTML = '<tr><td colspan="6" class="muted" style="text-align:center;">暂无历史记录</td></tr>';
+      }
     }
 
     function renderOverview() {
