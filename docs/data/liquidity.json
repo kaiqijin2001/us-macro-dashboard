@@ -1,7 +1,7 @@
 {
   "module": "liquidity",
   "title": "美股宏观流动性",
-  "updated_at": "2026-12-18 06:19 UTC",
+  "updated_at": "2026-12-18 06:37 UTC",
   "latest_date": "2026-12-18",
   "regime": {
     "code": "tight",
@@ -13,17 +13,17 @@
   "gamma_weather": {
     "ticker": "SPX",
     "date": "2026-12-17",
-    "updated_at": "2026-12-18 06:35 UTC",
+    "updated_at": "2026-12-18 06:37 UTC",
     "horizon_days": 28,
     "expiries_count": 19,
     "price": 7196.6,
     "call_wall": 7400.0,
     "put_wall": 7000.0,
-    "gamma_flip": 7285.4,
-    "flip_dist_pct": -1.23,
-    "net_gex_1pt_m": -237.33,
-    "net_gex_1pct_b": -17.08,
-    "net_dex_b": -748.84,
+    "gamma_flip": 7287.39,
+    "flip_dist_pct": -1.26,
+    "net_gex_1pt_m": -241.23,
+    "net_gex_1pct_b": -17.36,
+    "net_dex_b": -748.31,
     "weather_code": "showers",
     "weather_en": "Showers",
     "weather_zh": "阵雨 · 负GEX放大",
@@ -33,6 +33,22 @@
     "description": "负 Gamma 但距翻转点较近（≤3%），波动放大但反弹仍可回到正区间。",
     "prev": null
   },
+  "gamma_history": [
+    {
+      "date": "2026-12-17",
+      "price": 7196.6,
+      "net_gex_1pt_m": -241.23,
+      "net_gex_1pct_b": -17.36,
+      "net_dex_b": -748.31,
+      "gamma_flip": 7287.39,
+      "call_wall": 7400.0,
+      "put_wall": 7000.0,
+      "weather_code": "showers",
+      "weather_en": "Showers",
+      "level": "yellow",
+      "updated_at": "2026-12-18 06:37 UTC"
+    }
+  ],
   "kpis": {
     "net_liq_t": 5.881,
     "net_liq_4w_pct": 0.96,
@@ -47,8 +63,8 @@
     "sofr_iorb_bp": 3.0,
     "sofr_upper_bp": -7.0,
     "tips10_pct": 2.81,
-    "dxy": 105.87,
-    "move": 86.6,
+    "dxy": 105.83,
+    "move": 87.8,
     "vix_ratio": 0.93,
     "nfci": -0.43
   },
@@ -80,7 +96,7 @@
     {
       "name": "美债波动率 (MOVE)",
       "rule": "突破 > 120",
-      "value": "86.6",
+      "value": "87.8",
       "level": "green"
     },
     {
@@ -92,7 +108,7 @@
     {
       "name": "标普做市商 Gamma 结构 (SPX GEX)",
       "rule": "深度负GEX (Storm) / 跌破 Flip > 3%",
-      "value": "Showers · Flip 7,280 (-225M)",
+      "value": "Showers · Flip 7,287 (-241M)",
       "level": "yellow"
     }
   ],
@@ -8477,7 +8493,7 @@
       105.72,
       106.62,
       106.05,
-      105.87
+      105.83
     ],
     "move": [
       106.9,
@@ -9238,8 +9254,8 @@
       92.4,
       92.6,
       86.6,
-      86.6,
-      86.6
+      87.8,
+      87.8
     ],
     "vix_ratio": [
       0.88,
@@ -10766,21 +10782,5 @@
       -0.43
     ]
   },
-  "warnings": [],
-  "gamma_history": [
-    {
-      "date": "2026-12-17",
-      "price": 7196.6,
-      "net_gex_1pt_m": -237.33,
-      "net_gex_1pct_b": -17.08,
-      "net_dex_b": -748.84,
-      "gamma_flip": 7285.4,
-      "call_wall": 7400.0,
-      "put_wall": 7000.0,
-      "weather_code": "showers",
-      "weather_en": "Showers",
-      "level": "yellow",
-      "updated_at": "2026-12-18 06:35 UTC"
-    }
-  ]
+  "warnings": []
 }
