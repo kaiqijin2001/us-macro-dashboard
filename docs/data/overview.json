@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-21 17:11 UTC",
+  "updated_at": "2026-12-22 04:11 UTC",
   "modules": [
     {
       "id": "liquidity",
       "title": "美股宏观流动性",
       "status": "active",
-      "latest_date": "2026-12-21",
+      "latest_date": "2026-12-22",
       "regime": {
         "code": "normal",
         "label": "流动性顺风 · Risk-On",
@@ -16,8 +16,8 @@
       "highlights": [
         "净流动性 $5.9T",
         "HY OAS 365.0 bp",
-        "SOFR-上限 None bp",
-        "SPX GEX: Unsettled (Flip 7268)"
+        "SOFR-上限 -7.0 bp",
+        "SPX GEX: Unsettled (Flip 7300)"
       ]
     },
     {
@@ -35,14 +35,14 @@
       "highlights": [
         "SPX 27E $424.41 (20.2% YTD)",
         "SOX 27E $699.38 (93.3% YTD)",
-        "28E P/E: 14.9x / 11.3x"
+        "28E P/E: 15.0x / 11.5x"
       ]
     },
     {
       "id": "ai_risk",
       "title": "AI 风险 · 热门 5Y CDS",
       "status": "active",
-      "latest_date": "2026-12-18",
+      "latest_date": "2026-12-21",
       "regime": {
         "code": "watch",
         "label": "局部信用承压 · 关注",
@@ -75,15 +75,15 @@
       "id": "ashare",
       "title": "A股市场与总成交额",
       "status": "active",
-      "latest_date": "2026-12-21",
+      "latest_date": "2026-12-22",
       "regime": {
         "label": "缩量整理 · 存量博弈",
         "level": "neutral"
       },
       "highlights": [
-        "总成交额 1.37万亿 (+0.9%)",
-        "上证 3624.3 (+0.12%)",
-        "领涨: 中证1000 +2.10%"
+        "总成交额 0.87万亿 (-36.1%)",
+        "上证 3607.2 (-0.47%)",
+        "领涨: 上证指数 -0.47%"
       ]
     },
     {
