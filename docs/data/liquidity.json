@@ -1,7 +1,7 @@
 {
   "module": "liquidity",
   "title": "美股宏观流动性",
-  "updated_at": "2026-12-22 04:11 UTC",
+  "updated_at": "2026-12-22 07:37 UTC",
   "latest_date": "2026-12-22",
   "regime": {
     "code": "normal",
@@ -13,17 +13,17 @@
   "gamma_weather": {
     "ticker": "SPX",
     "date": "2026-12-21",
-    "updated_at": "2026-12-22 04:11 UTC",
+    "updated_at": "2026-12-22 07:37 UTC",
     "horizon_days": 30,
     "expiries_count": 20,
     "price": 7349.16,
     "call_wall": 7400.0,
     "put_wall": 7000.0,
-    "gamma_flip": 7300.26,
-    "flip_dist_pct": 0.67,
-    "net_gex_1pt_m": 149.92,
-    "net_gex_1pct_b": 11.02,
-    "net_dex_b": 79.3,
+    "gamma_flip": 7286.97,
+    "flip_dist_pct": 0.85,
+    "net_gex_1pt_m": 190.24,
+    "net_gex_1pct_b": 13.98,
+    "net_dex_b": 110.0,
     "weather_code": "unsettled",
     "weather_en": "Unsettled",
     "weather_zh": "多变 · 临界翻转",
@@ -58,16 +58,16 @@
     {
       "date": "2026-12-21",
       "price": 7349.16,
-      "net_gex_1pt_m": 149.92,
-      "net_gex_1pct_b": 11.02,
-      "net_dex_b": 79.3,
-      "gamma_flip": 7300.26,
+      "net_gex_1pt_m": 190.24,
+      "net_gex_1pct_b": 13.98,
+      "net_dex_b": 110.0,
+      "gamma_flip": 7286.97,
       "call_wall": 7400.0,
       "put_wall": 7000.0,
       "weather_code": "unsettled",
       "weather_en": "Unsettled",
       "level": "yellow",
-      "updated_at": "2026-12-22 04:11 UTC"
+      "updated_at": "2026-12-22 07:37 UTC"
     }
   ],
   "kpis": {
@@ -84,7 +84,7 @@
     "sofr_iorb_bp": 3.0,
     "sofr_upper_bp": -7.0,
     "tips10_pct": 2.84,
-    "dxy": 106.25,
+    "dxy": 106.28,
     "move": 86.9,
     "vix_ratio": 0.85,
     "nfci": -0.43
@@ -129,7 +129,7 @@
     {
       "name": "标普做市商 Gamma 结构 (SPX GEX)",
       "rule": "深度负GEX (Storm) / 跌破 Flip > 3%",
-      "value": "Unsettled · Flip 7,300 (+150M)",
+      "value": "Unsettled · Flip 7,287 (+190M)",
       "level": "yellow"
     }
   ],
@@ -8513,8 +8513,8 @@
       106.62,
       106.05,
       106.29,
-      106.25,
-      106.25
+      106.16,
+      106.28
     ],
     "move": [
       105.8,
