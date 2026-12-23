@@ -1,7 +1,7 @@
 {
   "module": "liquidity",
   "title": "美股宏观流动性",
-  "updated_at": "2026-12-23 03:39 UTC",
+  "updated_at": "2026-12-23 07:20 UTC",
   "latest_date": "2026-12-23",
   "regime": {
     "code": "normal",
@@ -12,18 +12,18 @@
   },
   "gamma_weather": {
     "ticker": "SPX",
-    "date": "2026-12-22",
-    "updated_at": "2026-12-23 03:39 UTC",
+    "date": "2026-12-21",
+    "updated_at": "2026-12-23 07:20 UTC",
     "horizon_days": 30,
     "expiries_count": 20,
-    "price": 7318.07,
+    "price": 7349.16,
     "call_wall": 7400.0,
     "put_wall": 7000.0,
-    "gamma_flip": 7285.43,
-    "flip_dist_pct": 0.45,
-    "net_gex_1pt_m": 104.14,
-    "net_gex_1pct_b": 7.62,
-    "net_dex_b": 51.59,
+    "gamma_flip": 7296.15,
+    "flip_dist_pct": 0.72,
+    "net_gex_1pt_m": 145.19,
+    "net_gex_1pct_b": 10.67,
+    "net_dex_b": 106.45,
     "weather_code": "unsettled",
     "weather_en": "Unsettled",
     "weather_zh": "多变 · 临界翻转",
@@ -58,16 +58,16 @@
     {
       "date": "2026-12-21",
       "price": 7349.16,
-      "net_gex_1pt_m": 190.24,
-      "net_gex_1pct_b": 13.98,
-      "net_dex_b": 110.0,
-      "gamma_flip": 7286.97,
+      "net_gex_1pt_m": 145.19,
+      "net_gex_1pct_b": 10.67,
+      "net_dex_b": 106.45,
+      "gamma_flip": 7296.15,
       "call_wall": 7400.0,
       "put_wall": 7000.0,
       "weather_code": "unsettled",
       "weather_en": "Unsettled",
       "level": "yellow",
-      "updated_at": "2026-12-22 07:37 UTC"
+      "updated_at": "2026-12-23 07:20 UTC"
     },
     {
       "date": "2026-12-22",
@@ -98,9 +98,9 @@
     "sofr_iorb_bp": 2.0,
     "sofr_upper_bp": -8.0,
     "tips10_pct": 2.87,
-    "dxy": 106.21,
+    "dxy": 106.27,
     "move": 86.9,
-    "vix_ratio": 0.86,
+    "vix_ratio": 0.85,
     "nfci": -0.43
   },
   "alerts": [
@@ -137,13 +137,13 @@
     {
       "name": "VIX 期限结构 (VIX / VIX3M)",
       "rule": "倒挂 > 1.00",
-      "value": "0.86",
+      "value": "0.85",
       "level": "green"
     },
     {
       "name": "标普做市商 Gamma 结构 (SPX GEX)",
       "rule": "深度负GEX (Storm) / 跌破 Flip > 3%",
-      "value": "Unsettled · Flip 7,285 (+104M)",
+      "value": "Unsettled · Flip 7,296 (+145M)",
       "level": "yellow"
     }
   ],
@@ -4717,8 +4717,8 @@
       7196.6,
       7301.3,
       7349.2,
-      7318.1,
-      7318.1
+      7349.2,
+      7349.2
     ],
     "hy_oas_bp": [
       345.0,
@@ -8527,8 +8527,8 @@
       106.05,
       106.29,
       106.16,
-      106.21,
-      106.21
+      106.16,
+      106.27
     ],
     "move": [
       105.9,
@@ -10051,8 +10051,8 @@
       0.93,
       0.86,
       0.85,
-      0.86,
-      0.86
+      0.85,
+      0.85
     ],
     "nfci": [
       -0.39,
