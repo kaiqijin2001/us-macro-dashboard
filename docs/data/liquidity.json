@@ -1,7 +1,7 @@
 {
   "module": "liquidity",
   "title": "美股宏观流动性",
-  "updated_at": "2026-12-23 07:20 UTC",
+  "updated_at": "2026-12-23 15:07 UTC",
   "latest_date": "2026-12-23",
   "regime": {
     "code": "normal",
@@ -12,18 +12,18 @@
   },
   "gamma_weather": {
     "ticker": "SPX",
-    "date": "2026-12-21",
-    "updated_at": "2026-12-23 07:20 UTC",
+    "date": "2026-12-23",
+    "updated_at": "2026-12-23 15:07 UTC",
     "horizon_days": 30,
     "expiries_count": 20,
-    "price": 7349.16,
+    "price": 7340.07,
     "call_wall": 7400.0,
     "put_wall": 7000.0,
-    "gamma_flip": 7296.15,
-    "flip_dist_pct": 0.72,
-    "net_gex_1pt_m": 145.19,
-    "net_gex_1pct_b": 10.67,
-    "net_dex_b": 106.45,
+    "gamma_flip": 7305.01,
+    "flip_dist_pct": 0.48,
+    "net_gex_1pt_m": 118.77,
+    "net_gex_1pct_b": 8.72,
+    "net_dex_b": 62.99,
     "weather_code": "unsettled",
     "weather_en": "Unsettled",
     "weather_zh": "多变 · 临界翻转",
@@ -82,6 +82,20 @@
       "weather_en": "Unsettled",
       "level": "yellow",
       "updated_at": "2026-12-23 03:39 UTC"
+    },
+    {
+      "date": "2026-12-23",
+      "price": 7340.07,
+      "net_gex_1pt_m": 118.77,
+      "net_gex_1pct_b": 8.72,
+      "net_dex_b": 62.99,
+      "gamma_flip": 7305.01,
+      "call_wall": 7400.0,
+      "put_wall": 7000.0,
+      "weather_code": "unsettled",
+      "weather_en": "Unsettled",
+      "level": "yellow",
+      "updated_at": "2026-12-23 15:07 UTC"
     }
   ],
   "kpis": {
@@ -98,10 +112,10 @@
     "sofr_iorb_bp": 2.0,
     "sofr_upper_bp": -8.0,
     "tips10_pct": 2.87,
-    "dxy": 106.27,
-    "move": 86.9,
+    "dxy": 106.46,
+    "move": 84.4,
     "vix_ratio": 0.85,
-    "nfci": -0.43
+    "nfci": -0.44
   },
   "alerts": [
     {
@@ -131,7 +145,7 @@
     {
       "name": "美债波动率 (MOVE)",
       "rule": "突破 > 120",
-      "value": "86.9",
+      "value": "84.4",
       "level": "green"
     },
     {
@@ -143,7 +157,7 @@
     {
       "name": "标普做市商 Gamma 结构 (SPX GEX)",
       "rule": "深度负GEX (Storm) / 跌破 Flip > 3%",
-      "value": "Unsettled · Flip 7,296 (+145M)",
+      "value": "Unsettled · Flip 7,305 (+119M)",
       "level": "yellow"
     }
   ],
@@ -4718,7 +4732,7 @@
       7301.3,
       7349.2,
       7349.2,
-      7349.2
+      7335.3
     ],
     "hy_oas_bp": [
       345.0,
@@ -8528,7 +8542,7 @@
       106.29,
       106.16,
       106.16,
-      106.27
+      106.46
     ],
     "move": [
       105.9,
@@ -9290,7 +9304,7 @@
       87.0,
       86.9,
       86.9,
-      86.9
+      84.4
     ],
     "vix_ratio": [
       0.89,
@@ -10461,11 +10475,11 @@
       -0.52,
       -0.52,
       -0.52,
-      -0.53,
-      -0.53,
-      -0.53,
-      -0.53,
-      -0.53,
+      -0.52,
+      -0.52,
+      -0.52,
+      -0.52,
+      -0.52,
       -0.53,
       -0.53,
       -0.53,
@@ -10811,10 +10825,10 @@
       -0.43,
       -0.43,
       -0.43,
-      -0.43,
-      -0.43,
-      -0.43,
-      -0.43
+      -0.44,
+      -0.44,
+      -0.44,
+      -0.44
     ]
   },
   "warnings": []
