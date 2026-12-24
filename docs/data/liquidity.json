@@ -1,7 +1,7 @@
 {
   "module": "liquidity",
   "title": "美股宏观流动性",
-  "updated_at": "2026-12-24 07:29 UTC",
+  "updated_at": "2026-12-24 15:02 UTC",
   "latest_date": "2026-12-28",
   "regime": {
     "code": "normal",
@@ -12,32 +12,32 @@
   },
   "gamma_weather": {
     "ticker": "SPX",
-    "date": "2026-12-23",
-    "updated_at": "2026-12-24 07:29 UTC",
+    "date": "2026-12-24",
+    "updated_at": "2026-12-24 15:02 UTC",
     "horizon_days": 29,
     "expiries_count": 19,
-    "price": 7378.44,
-    "call_wall": 7400.0,
+    "price": 7412.71,
+    "call_wall": 7500.0,
     "put_wall": 7000.0,
-    "gamma_flip": 7328.44,
-    "flip_dist_pct": 0.68,
-    "net_gex_1pt_m": 206.76,
-    "net_gex_1pct_b": 15.26,
-    "net_dex_b": 116.45,
-    "weather_code": "unsettled",
-    "weather_en": "Unsettled",
-    "weather_zh": "多变 · 临界翻转",
-    "regime": "neutral",
-    "regime_zh": "临界变盘",
-    "level": "yellow",
-    "description": "现价紧贴 Gamma Flip（±1% 内），正负 Gamma 随时可能切换。",
+    "gamma_flip": 7312.18,
+    "flip_dist_pct": 1.36,
+    "net_gex_1pt_m": 387.86,
+    "net_gex_1pct_b": 28.75,
+    "net_dex_b": 185.0,
+    "weather_code": "fair",
+    "weather_en": "Fair",
+    "weather_zh": "多云 · 温和正GEX",
+    "regime": "damping",
+    "regime_zh": "温和压制",
+    "level": "green",
+    "description": "正 Gamma 但距翻转点较近（1%–3%），压制效果可能随回撤减弱。",
     "prev": {
-      "updated_at": "2026-12-23 15:07 UTC",
+      "updated_at": "2026-12-24 07:29 UTC",
       "weather_code": "unsettled",
       "weather_en": "Unsettled",
-      "gamma_flip": 7305.01,
-      "net_gex_1pt_m": 118.77,
-      "net_dex_b": 62.99
+      "gamma_flip": 7328.44,
+      "net_gex_1pt_m": 206.76,
+      "net_dex_b": 116.45
     }
   },
   "gamma_history": [
@@ -96,6 +96,20 @@
       "weather_en": "Unsettled",
       "level": "yellow",
       "updated_at": "2026-12-24 07:29 UTC"
+    },
+    {
+      "date": "2026-12-24",
+      "price": 7412.71,
+      "net_gex_1pt_m": 387.86,
+      "net_gex_1pct_b": 28.75,
+      "net_dex_b": 185.0,
+      "gamma_flip": 7312.18,
+      "call_wall": 7500.0,
+      "put_wall": 7000.0,
+      "weather_code": "fair",
+      "weather_en": "Fair",
+      "level": "green",
+      "updated_at": "2026-12-24 15:02 UTC"
     }
   ],
   "kpis": {
@@ -109,12 +123,12 @@
     "reserves_t": 2.996,
     "hy_oas_bp": 358.0,
     "hy_oas_20d_chg": -2.0,
-    "sofr_iorb_bp": 2.0,
-    "sofr_upper_bp": -8.0,
+    "sofr_iorb_bp": 4.0,
+    "sofr_upper_bp": -6.0,
     "tips10_pct": 2.86,
-    "dxy": 106.23,
-    "move": 85.1,
-    "vix_ratio": 0.82,
+    "dxy": 106.1,
+    "move": 83.6,
+    "vix_ratio": 0.81,
     "nfci": -0.44
   },
   "alerts": [
@@ -127,13 +141,13 @@
     {
       "name": "短端回购压力 (SOFR - IORB)",
       "rule": "利差 > +5 bp",
-      "value": "+2.0 bp",
+      "value": "+4.0 bp",
       "level": "yellow"
     },
     {
       "name": "利率走廊突破 (SOFR - 目标上限)",
       "rule": "击穿上限 > 0 bp",
-      "value": "-8.0 bp",
+      "value": "-6.0 bp",
       "level": "green"
     },
     {
@@ -145,20 +159,20 @@
     {
       "name": "美债波动率 (MOVE)",
       "rule": "突破 > 120",
-      "value": "85.1",
+      "value": "83.6",
       "level": "green"
     },
     {
       "name": "VIX 期限结构 (VIX / VIX3M)",
       "rule": "倒挂 > 1.00",
-      "value": "0.82",
+      "value": "0.81",
       "level": "green"
     },
     {
       "name": "标普做市商 Gamma 结构 (SPX GEX)",
       "rule": "深度负GEX (Storm) / 跌破 Flip > 3%",
-      "value": "Unsettled · Flip 7,328 (+207M)",
-      "level": "yellow"
+      "value": "Fair · Flip 7,312 (+388M)",
+      "level": "green"
     }
   ],
   "series": {
@@ -4730,9 +4744,9 @@
       7349.2,
       7318.1,
       7378.4,
-      7378.4,
-      7378.4,
-      7378.4
+      7420.1,
+      7420.1,
+      7420.1
     ],
     "hy_oas_bp": [
       342.0,
@@ -6253,10 +6267,10 @@
       3.0,
       2.0,
       2.0,
-      2.0,
-      2.0,
-      2.0,
-      2.0
+      4.0,
+      4.0,
+      4.0,
+      4.0
     ],
     "sofr_upper_bp": [
       -19.0,
@@ -7015,10 +7029,10 @@
       -7.0,
       -8.0,
       -8.0,
-      -8.0,
-      -8.0,
-      -8.0,
-      -8.0
+      -6.0,
+      -6.0,
+      -6.0,
+      -6.0
     ],
     "tips10_pct": [
       1.8,
@@ -8540,9 +8554,9 @@
       106.16,
       106.11,
       106.37,
-      106.23,
-      106.23,
-      106.23
+      106.1,
+      106.1,
+      106.1
     ],
     "move": [
       104.3,
@@ -9302,9 +9316,9 @@
       86.9,
       86.9,
       85.1,
-      85.1,
-      85.1,
-      85.1
+      83.6,
+      83.6,
+      83.6
     ],
     "vix_ratio": [
       0.88,
@@ -10064,9 +10078,9 @@
       0.85,
       0.86,
       0.82,
-      0.82,
-      0.82,
-      0.82
+      0.81,
+      0.81,
+      0.81
     ],
     "nfci": [
       -0.4,

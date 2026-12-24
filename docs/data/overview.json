@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24 07:29 UTC",
+  "updated_at": "2026-12-24 15:02 UTC",
   "modules": [
     {
       "id": "liquidity",
@@ -16,8 +16,8 @@
       "highlights": [
         "净流动性 $5.899T",
         "HY OAS 358.0 bp",
-        "SOFR-上限 -8.0 bp",
-        "SPX GEX: Unsettled (Flip 7328)"
+        "SOFR-上限 -6.0 bp",
+        "SPX GEX: Fair (Flip 7312)"
       ]
     },
     {
@@ -35,7 +35,7 @@
       "highlights": [
         "SPX 27E $424.41 (20.2% YTD)",
         "SOX 27E $699.38 (93.3% YTD)",
-        "28E P/E: 15.0x / 11.2x"
+        "28E P/E: 15.1x / 11.2x"
       ]
     },
     {
