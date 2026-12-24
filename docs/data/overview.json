@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-23 15:07 UTC",
+  "updated_at": "2026-12-24 03:42 UTC",
   "modules": [
     {
       "id": "liquidity",
       "title": "美股宏观流动性",
       "status": "active",
-      "latest_date": "2026-12-23",
+      "latest_date": "2026-12-28",
       "regime": {
         "code": "normal",
         "label": "流动性顺风 · Risk-On",
@@ -14,10 +14,10 @@
         "summary": "基础流动性与信用利差整体温和，货币市场资金充裕，适合标配或超配风险资产。"
       },
       "highlights": [
-        "净流动性 $5.9T",
-        "HY OAS 357.0 bp",
+        "净流动性 $5.899T",
+        "HY OAS 358.0 bp",
         "SOFR-上限 -8.0 bp",
-        "SPX GEX: Unsettled (Flip 7305)"
+        "SPX GEX: Unsettled (Flip 7328)"
       ]
     },
     {
@@ -35,14 +35,14 @@
       "highlights": [
         "SPX 27E $424.41 (20.2% YTD)",
         "SOX 27E $699.38 (93.3% YTD)",
-        "28E P/E: 14.9x / 11.0x"
+        "28E P/E: 15.0x / 11.2x"
       ]
     },
     {
       "id": "ai_risk",
       "title": "AI 风险 · 热门 5Y CDS",
       "status": "active",
-      "latest_date": "2026-12-22",
+      "latest_date": "2026-12-23",
       "regime": {
         "code": "watch",
         "label": "局部信用承压 · 关注",
@@ -75,15 +75,15 @@
       "id": "ashare",
       "title": "A股市场与总成交额",
       "status": "active",
-      "latest_date": "2026-12-23",
+      "latest_date": "2026-12-24",
       "regime": {
-        "label": "缩量整理 · 存量博弈",
-        "level": "neutral"
+        "label": "缩量地量 · 观望情绪浓",
+        "level": "warning"
       },
       "highlights": [
-        "总成交额 1.32万亿 (-8.6%)",
-        "上证 3578.6 (-0.68%)",
-        "领涨: 上证指数 -0.68%"
+        "总成交额 0.79万亿 (-40.4%)",
+        "上证 3574.9 (-0.10%)",
+        "领涨: 中证1000 +0.72%"
       ]
     },
     {

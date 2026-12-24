@@ -1,8 +1,8 @@
 {
   "module": "ai_risk",
   "title": "AI 风险监测 · 热门 5Y CDS",
-  "updated_at": "2026-12-23 15:07 UTC",
-  "latest_date": "2026-12-22",
+  "updated_at": "2026-12-24 03:42 UTC",
+  "latest_date": "2026-12-23",
   "active_count": 12,
   "total_count": 12,
   "regime": {
@@ -471,13 +471,13 @@
       "ticker": "CRWV",
       "name": "CoreWeave",
       "group": "AI Infra",
-      "latest_bp": 1137.6,
-      "latest_date": "2026-12-17",
+      "latest_bp": 1146.9,
+      "latest_date": "2026-12-23",
       "latest_source": "DTCC",
       "is_approx": true,
-      "prev_chg": -113.0,
-      "chg_7d": 67.7,
-      "chg_30d": 76.9,
+      "prev_chg": 9.3,
+      "chg_7d": -103.7,
+      "chg_30d": 43.2,
       "dates": [
         "2026-09-21",
         "2026-09-22",
@@ -533,7 +533,8 @@
         "2026-12-14",
         "2026-12-15",
         "2026-12-16",
-        "2026-12-17"
+        "2026-12-17",
+        "2026-12-23"
       ],
       "values": [
         788.2,
@@ -590,7 +591,8 @@
         1157.8,
         1239.3,
         1250.6,
-        1137.6
+        1137.6,
+        1146.9
       ]
     },
     {
