@@ -1350,9 +1350,10 @@
         <div style="display: flex; align-items: center; gap: 7px; flex-wrap: wrap;">
           <button id="j-btn-new" class="btn btn-primary">+ 记录买卖</button>
           <button id="j-btn-init-pos" class="btn" title="录入你当前已有的持仓（不扣减当前现金）">+ 录入已有持仓</button>
-          <button id="j-btn-cash" class="btn" title="手动修正现金余额或记录出入金">现金校准 / 出入金</button>
+          <button id="j-btn-cash" class="btn" title="手动修正美元/港币现金余额或记录出入金">现金校准 / 出入金</button>
+          <button id="j-btn-refresh-prices" class="btn" title="触发私有仓库 GitHub Actions 立即抓取最新股票行情与汇率（约 25 秒）">🔄 刷新行情</button>
           <button id="j-btn-ai-export" class="btn" title="生成结构化复盘摘要，便于 Agent 定期复盘">🤖 AI 复盘摘要</button>
-          <button id="j-btn-sync" class="btn" title="从 GitHub 私有仓库拉取并合并最新交易与每日行情">立即同步</button>
+          <button id="j-btn-sync" class="btn" title="从 GitHub 私有仓库拉取并合并最新交易与行情">立即同步</button>
           <button id="j-btn-settings" class="btn" title="配置 GitHub 私有仓库 Token">云同步设置</button>
         </div>
       </div>
@@ -1375,21 +1376,21 @@
       <div class="grid-kpi">
         <div class="card">
           <div class="kpi-head">
-            <span>总资产 (NAV = 现金 + 持仓)</span>
-            <span id="j-kpi-currency" class="mono">USD</span>
+            <span>总资产 (折合 USD)</span>
+            <span id="j-kpi-currency" class="mono">USD/HKD 7.78</span>
           </div>
           <div class="kpi-val-row">
             <span id="j-kpi-nav" class="kpi-val mono">$0.00</span>
             <span id="j-kpi-cash-pct" class="kpi-chg mono muted">现金占比 --</span>
           </div>
           <div class="kpi-sub">
-            <span id="j-kpi-cash-mv">可用现金 $0.00 · 持仓市值 $0.00</span>
+            <span id="j-kpi-cash-mv">美元 $0.00 · 港币 HK$0.00</span>
           </div>
         </div>
 
         <div class="card">
           <div class="kpi-head">
-            <span>持仓浮动盈亏 (Unrealized)</span>
+            <span>持仓浮动盈亏 (折合 USD)</span>
             <span id="j-kpi-pos-count" class="mono">0 只持仓</span>
           </div>
           <div class="kpi-val-row">
@@ -1397,13 +1398,13 @@
             <span id="j-kpi-unreal-pct" class="kpi-chg mono muted">--</span>
           </div>
           <div class="kpi-sub">
-            <span id="j-kpi-cost-basis">持仓总成本 $0.00</span>
+            <span id="j-kpi-cost-basis">持仓市值 $0.00 · 成本 $0.00</span>
           </div>
         </div>
 
         <div class="card">
           <div class="kpi-head">
-            <span>累计已实现盈亏 (Realized)</span>
+            <span>累计已实现盈亏 (折合 USD)</span>
             <span id="j-kpi-wl" class="mono">0W / 0L</span>
           </div>
           <div class="kpi-val-row">
@@ -1435,7 +1436,7 @@
           <div class="chart-head" style="margin-bottom: 10px;">
             <div>
               <h3 class="chart-title">当前持仓明细（按账户 + 标的自动加权计算成本）</h3>
-              <p class="chart-sub">行情由私有仓库 GitHub Actions 每日收盘自动刷新 · 期权或特殊标的可点「改价」手动更新市价</p>
+              <p class="chart-sub">每日收盘自动刷新 · 也可点上方「🔄 刷新行情」手动拉取最新价，期权/特殊标的可点「改价」</p>
             </div>
             <div style="display: flex; gap: 6px; flex-wrap: wrap;">
               <button id="j-btn-batch-init" class="btn btn-sm">批量粘贴已有持仓</button>
@@ -1675,15 +1676,21 @@
             <input id="jf-ticker" class="j-input mono" type="text" required placeholder="如 NVDA / SPY / 600519" />
           </div>
           <div>
-            <label class="j-label" for="jf-market">市场 / 品种</label>
-            <select id="jf-market" class="j-select">
-              <option value="美股正股">美股正股</option>
-              <option value="美股期权">美股期权</option>
-              <option value="ETF">ETF</option>
-              <option value="A股">A股</option>
-              <option value="港股">港股</option>
-              <option value="其他">其他</option>
-            </select>
+            <label class="j-label" for="jf-market">市场 / 结算币种</label>
+            <div style="display: flex; gap: 6px;">
+              <select id="jf-market" class="j-select" style="flex: 1;">
+                <option value="美股正股">美股正股</option>
+                <option value="美股期权">美股期权</option>
+                <option value="ETF">ETF</option>
+                <option value="港股">港股</option>
+                <option value="A股">A股</option>
+                <option value="其他">其他</option>
+              </select>
+              <select id="jf-currency" class="j-select mono" style="width: 74px;" title="扣减/增加该账户的对应币种现金">
+                <option value="USD">USD</option>
+                <option value="HKD">HKD</option>
+              </select>
+            </div>
           </div>
           <div>
             <label class="j-label" for="jf-emotion">情绪 / 纪律评分</label>
@@ -1822,23 +1829,19 @@
       <div class="stack" style="gap: 14px;">
         <div id="j-acc-list" class="stack" style="gap: 8px;"></div>
         <form id="j-acc-form" style="border-top: 1px solid var(--border); padding-top: 12px;" class="stack">
-          <div style="font-size: 12px; font-weight: 600;">+ 新增账户</div>
+          <div style="font-size: 12px; font-weight: 600;">+ 新增账户（每个账户独立记录美元 + 港币现金）</div>
           <div class="j-form-grid-3">
             <div>
               <label class="j-label" for="ja-name">账户名称 *</label>
               <input id="ja-name" class="j-input" type="text" required placeholder="如 IBKR / Moomoo 期权" />
             </div>
             <div>
-              <label class="j-label" for="ja-cur">币种</label>
-              <select id="ja-cur" class="j-select">
-                <option value="USD">USD ($)</option>
-                <option value="CNY">CNY (¥)</option>
-                <option value="HKD">HKD (HK$)</option>
-              </select>
+              <label class="j-label" for="ja-cash-usd">当前美元现金 (USD $)</label>
+              <input id="ja-cash-usd" class="j-input mono" type="number" step="any" value="0" />
             </div>
             <div>
-              <label class="j-label" for="ja-cash">当前可用现金</label>
-              <input id="ja-cash" class="j-input mono" type="number" step="any" value="0" />
+              <label class="j-label" for="ja-cash-hkd">当前港币现金 (HKD HK$)</label>
+              <input id="ja-cash-hkd" class="j-input mono" type="number" step="any" value="0" />
             </div>
           </div>
           <div style="display: flex; justify-content: flex-end;">
@@ -1851,23 +1854,30 @@
 
   <!-- 4. 现金校准 / 出入金弹窗 -->
   <div id="j-cash-modal" class="j-modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="j-modal" style="max-width: 520px;">
+    <div class="j-modal" style="max-width: 560px;">
       <div class="j-modal-head">
-        <h3>现金校准 / 出入金</h3>
+        <h3>现金校准 / 出入金（美元 &amp; 港币分币种管理）</h3>
         <button id="j-cash-close" class="btn btn-sm">关闭</button>
       </div>
       <form id="j-cash-form" class="stack" style="gap: 12px;">
-        <div class="j-form-grid">
+        <div class="j-form-grid-3">
           <div>
             <label class="j-label" for="jc-account">选择账户 *</label>
             <select id="jc-account" class="j-select" required></select>
           </div>
           <div>
+            <label class="j-label" for="jc-currency">现金币种 *</label>
+            <select id="jc-currency" class="j-select mono">
+              <option value="USD">美元 USD ($)</option>
+              <option value="HKD">港币 HKD (HK$)</option>
+            </select>
+          </div>
+          <div>
             <label class="j-label" for="jc-type">操作类型</label>
             <select id="jc-type" class="j-select">
-              <option value="calibrate">手动校准为实际现金（修正费率/利息差额）</option>
-              <option value="deposit">入金 Deposit（增加现金）</option>
-              <option value="withdraw">出金 Withdraw（减少现金）</option>
+              <option value="calibrate">手动校准为实际现金</option>
+              <option value="deposit">入金 Deposit</option>
+              <option value="withdraw">出金 Withdraw</option>
             </select>
           </div>
         </div>
@@ -2009,7 +2019,7 @@
           <ol>
             <li>打开 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" class="gex-link">GitHub Fine-grained PAT 创建页 ↗</a></li>
             <li><b>Repository access</b> 选择 <code>Only select repositories</code> → 勾选 <code>us-macro-journal-data</code></li>
-            <li><b>Repository permissions</b> 中将 <code>Contents</code> 设为 <code>Read and write</code>，点击 Generate token</li>
+            <li><b>Repository permissions</b> 中将 <code>Contents</code> 和 <code>Actions</code> 都设为 <code>Read and write</code>（后者用于网页「🔄 刷新行情」一键触发），点击 Generate token</li>
             <li>将生成的 Token 粘贴到下方，点击「测试连接并同步」即可（同时拉取每日行情 <code>prices.json</code>）</li>
           </ol>
           <div style="margin-top: 6px; font-size: 11px;">🔒 Token 仅保存在当前浏览器的 <code>localStorage</code> 中，绝不会上传到公开代码库或任何第三方服务器。</div>
@@ -4106,8 +4116,8 @@
     const J_DEFAULT_ACC = {
       id: 'acc_default',
       name: '主账户 (Moomoo)',
-      currency: 'USD',
-      cash: 0,
+      cash_usd: 0,
+      cash_hkd: 0,
       notes: '',
       updated_at: '2026-01-01T00:00:00Z'
     };
@@ -4120,10 +4130,12 @@
       manual_prices: {}, // { TICKER: number }
       deleted: {},       // { id: isoTimestamp }
       prices: {},        // from private prices.json: { TICKER: { price, chg_pct, date } }
+      fx: { USDHKD: 7.78 },
       pricesUpdatedAt: null,
       remoteSha: null,
       lastSyncTs: 0,
       syncing: false,
+      refreshingPrices: false,
       accountFilter: 'all',
       subTab: 'portfolio',
       dim: 'tag',
@@ -4143,6 +4155,34 @@
       const sign = signed ? (v > 0 ? '+' : v < 0 ? '-' : '') : (v < 0 ? '-' : '');
       return `${sign}${sym}${Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     }
+    function jToUsd(v, cur = 'USD') {
+      const n = Number(v) || 0;
+      if (cur === 'HKD') return n / (Number(jState.fx?.USDHKD) || 7.78);
+      if (cur === 'CNY') return n / 7.25;
+      return n;
+    }
+    function jNormAcc(a) {
+      if (!a) return { ...J_DEFAULT_ACC };
+      let usd = a.cash_usd, hkd = a.cash_hkd;
+      if (usd === undefined && hkd === undefined) {
+        const legacy = Number(a.cash) || 0;
+        if (a.currency === 'HKD') { usd = 0; hkd = legacy; }
+        else { usd = legacy; hkd = 0; }
+      }
+      a.cash_usd = Number(usd) || 0;
+      a.cash_hkd = Number(hkd) || 0;
+      return a;
+    }
+    function jGetCash(acc, cur = 'USD') {
+      jNormAcc(acc);
+      return cur === 'HKD' ? acc.cash_hkd : acc.cash_usd;
+    }
+    function jAddCash(acc, cur, delta) {
+      jNormAcc(acc);
+      if (cur === 'HKD') acc.cash_hkd = Number((acc.cash_hkd + delta).toFixed(2));
+      else acc.cash_usd = Number((acc.cash_usd + delta).toFixed(2));
+      return jGetCash(acc, cur);
+    }
     function jToast(msg, isErr = false) {
       const el = document.getElementById('j-toast');
       if (!el) return;
@@ -4150,10 +4190,11 @@
       el.style.borderColor = isErr ? 'var(--error)' : 'var(--primary)';
       el.classList.remove('hidden');
       clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.add('hidden'), 3400);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 3600);
     }
     function jGetAcc(accId) {
-      return jState.accounts.find(a => a.id === accId) || jState.accounts[0] || J_DEFAULT_ACC;
+      const a = jState.accounts.find(x => x.id === accId) || jState.accounts[0] || J_DEFAULT_ACC;
+      return jNormAcc(a);
     }
 
     function jLoadCfg() {
@@ -4171,13 +4212,14 @@
       if (!Array.isArray(jState.accounts) || !jState.accounts.length) {
         jState.accounts = [{ ...J_DEFAULT_ACC }];
       }
+      jState.accounts.forEach(jNormAcc);
     }
     function jLoadLocal() {
       try {
         const raw = localStorage.getItem(J_STORE_KEY) || localStorage.getItem('macro_journal_data_v1');
         if (!raw) { jEnsureAccounts(); return; }
         const p = JSON.parse(raw);
-        jState.accounts = Array.isArray(p.accounts) && p.accounts.length ? p.accounts : [{ ...J_DEFAULT_ACC }];
+        jState.accounts = Array.isArray(p.accounts) && p.accounts.length ? p.accounts.map(jNormAcc) : [{ ...J_DEFAULT_ACC }];
         jState.trades = Array.isArray(p.trades) ? p.trades : [];
         jState.cash_logs = Array.isArray(p.cash_logs) ? p.cash_logs : [];
         jState.plans = Array.isArray(p.plans) ? p.plans : [];
@@ -4264,10 +4306,14 @@
     function jNormTrade(t) {
       const defAccId = (jState.accounts[0] || J_DEFAULT_ACC).id;
       const action = t.action || (t.status === 'closed' && t.exit_price != null ? 'roundtrip' : 'buy');
+      const market = t.market || '美股正股';
+      const currency = t.currency || (market === '港股' ? 'HKD' : 'USD');
       return {
         ...t,
         account_id: t.account_id || defAccId,
         action,
+        market,
+        currency,
         date: t.date || t.exit_date || t.entry_date || '',
         price: t.price != null ? Number(t.price) : Number(t.entry_price || 0),
         qty: Number(t.qty || 0),
@@ -4286,14 +4332,13 @@
           const da = a.date || '';
           const db = b.date || '';
           if (da !== db) return da.localeCompare(db);
-          // 同一天先处理期初持仓和买入，再处理卖出
           const ord = { init_position: 0, buy: 1, sell: 2, roundtrip: 3 };
           if ((ord[a.action] ?? 9) !== (ord[b.action] ?? 9)) return (ord[a.action] ?? 9) - (ord[b.action] ?? 9);
           return (a.created_at || '').localeCompare(b.created_at || '');
         });
 
       const posMap = new Map(); // key = `${account_id}::${ticker}`
-      const realizedEvents = []; // { trade, pnl, retPct, costBasis }
+      const realizedEvents = []; // { trade, pnl, pnlUsd, retPct, costBasis }
       const tradePnlMap = new Map(); // trade.id -> { pnl, retPct, totalAmount }
 
       chrono.forEach(t => {
@@ -4307,19 +4352,21 @@
           const pnl = (Number(t.exit_price || 0) - Number(t.entry_price || 0)) * t.qty * mult * dirSign - t.fee;
           const retPct = cost > 0 ? (pnl / cost) * 100 : 0;
           tradePnlMap.set(t.id, { pnl, retPct, totalAmount: cost });
-          realizedEvents.push({ trade: t, pnl, retPct, costBasis: cost });
+          realizedEvents.push({ trade: t, pnl, pnlUsd: jToUsd(pnl, t.currency), retPct, costBasis: cost });
           return;
         }
 
         if (!posMap.has(key)) {
           posMap.set(key, {
             key, account_id: t.account_id, ticker: t.ticker, market: t.market || '美股正股',
+            currency: t.currency || 'USD',
             multiplier: mult, qty: 0, totalCost: 0, avgCost: 0, firstDate: t.date,
             lastThesis: t.thesis || '', tags: new Set()
           });
         }
         const pos = posMap.get(key);
         if (t.market) pos.market = t.market;
+        if (t.currency) pos.currency = t.currency;
         if (t.thesis && (t.action === 'buy' || t.action === 'init_position')) pos.lastThesis = t.thesis;
         (t.tags || []).forEach(tg => pos.tags.add(tg));
 
@@ -4340,7 +4387,7 @@
           pos.totalCost = pos.qty > 1e-8 ? Math.max(0, pos.totalCost - costSold) : 0;
           if (pos.qty <= 1e-8) { pos.qty = 0; pos.avgCost = 0; }
           tradePnlMap.set(t.id, { pnl, retPct, totalAmount: proceeds });
-          realizedEvents.push({ trade: t, pnl, retPct, costBasis: costSold });
+          realizedEvents.push({ trade: t, pnl, pnlUsd: jToUsd(pnl, pos.currency), retPct, costBasis: costSold });
         }
       });
 
@@ -4362,10 +4409,12 @@
             ...p,
             tags: Array.from(p.tags),
             lastPrice, priceSource, chgPct, priceDate,
-            marketValue: mv, unrealPnl, unrealPct
+            marketValue: mv, marketValueUsd: jToUsd(mv, p.currency),
+            totalCostUsd: jToUsd(p.totalCost, p.currency),
+            unrealPnl, unrealPnlUsd: jToUsd(unrealPnl, p.currency), unrealPct
           };
         })
-        .sort((a, b) => b.marketValue - a.marketValue);
+        .sort((a, b) => b.marketValueUsd - a.marketValueUsd);
 
       return { holdings, realizedEvents, tradePnlMap };
     }
@@ -4477,8 +4526,9 @@
           jGhFetchFile(cfg),
           jGhFetchFile(cfg, 'prices.json').catch(() => ({ exists: false, data: {} }))
         ]);
-        if (priceRes.exists && priceRes.data && priceRes.data.prices) {
-          jState.prices = priceRes.data.prices;
+        if (priceRes.exists && priceRes.data) {
+          if (priceRes.data.prices) jState.prices = priceRes.data.prices;
+          if (priceRes.data.fx && typeof priceRes.data.fx === 'object') jState.fx = { ...jState.fx, ...priceRes.data.fx };
           jState.pricesUpdatedAt = priceRes.data.updated_at || null;
         }
 
@@ -4496,6 +4546,7 @@
         const mergedComparable = JSON.stringify(merged);
 
         Object.assign(jState, merged);
+        jEnsureAccounts();
         jSaveLocal();
 
         if (pushIfChanged && (!remote.exists || remoteComparable !== mergedComparable)) {
@@ -4507,6 +4558,7 @@
               const latest = await jGhFetchFile(cfg);
               const reMerged = jMergeAll(jState, latest.data || {});
               Object.assign(jState, reMerged);
+              jEnsureAccounts();
               jSaveLocal();
               jState.remoteSha = await jGhPutFile(cfg, { version: 2, updated_at: new Date().toISOString(), ...reMerged }, latest.sha, commitMsg || 'Merge trading journal');
             } else {
@@ -4519,7 +4571,7 @@
         const hhmm = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
         jSetSyncBadge('ok', `已同步云端 · ${hhmm}`);
         renderJournal();
-        if (!silent) jToast('已同步私有仓库交易记录与每日行情');
+        if (!silent) jToast('已同步私有仓库交易记录与行情');
         return { ok: true };
       } catch (err) {
         jSetSyncBadge('err', '云同步失败（已存本地）');
@@ -4527,6 +4579,91 @@
         return { ok: false, error: err.message };
       } finally {
         jState.syncing = false;
+      }
+    }
+
+    // 手动触发私有仓库 GitHub Actions 刷新股票最新价与 USD/HKD 汇率
+    async function jTriggerPriceRefresh() {
+      const cfg = jLoadCfg();
+      if (!cfg.token) {
+        jToast('请先在「云同步设置」中配置 GitHub Token（需开启 Contents 与 Actions 读写权限）', true);
+        jOpenSyncModal();
+        return;
+      }
+      if (jState.refreshingPrices) return;
+      jState.refreshingPrices = true;
+      const btn = document.getElementById('j-btn-refresh-prices');
+      if (btn) { btn.disabled = true; btn.textContent = '刷新中...'; }
+      jSetSyncBadge('syncing', '正在触发私有仓库行情刷新...');
+
+      try {
+        // 先确保本地新录入的持仓/计划已推到云端，避免工作流漏抓新标的
+        await jSyncNow({ pushIfChanged: true, silent: true });
+
+        const startedAt = Date.now();
+        const dispUrl = `https://api.github.com/repos/${cfg.repo}/actions/workflows/refresh_prices.yml/dispatches`;
+        const res = await fetch(dispUrl, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${cfg.token}`,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json',
+            'X-GitHub-Api-Version': '2022-11-28'
+          },
+          body: JSON.stringify({ ref: cfg.branch || 'main' })
+        });
+        if (res.status === 403 || res.status === 401) {
+          throw new Error('Token 缺少 Actions 读写权限，请在 GitHub PAT 设置中将 Actions 设为 Read and write');
+        }
+        if (!res.ok) {
+          const errBody = await res.json().catch(() => ({}));
+          throw new Error(errBody.message || `HTTP ${res.status}`);
+        }
+
+        jToast('已触发行情刷新，预计 20-40 秒自动完成...');
+        // 轮询工作流运行状态（每 5 秒一次，最长 90 秒）
+        const runsUrl = `https://api.github.com/repos/${cfg.repo}/actions/workflows/refresh_prices.yml/runs?per_page=1`;
+        let completed = false;
+        for (let i = 0; i < 18; i++) {
+          await new Promise(r => setTimeout(r, 5000));
+          const elapsed = Math.round((Date.now() - startedAt) / 1000);
+          jSetSyncBadge('syncing', `GitHub Actions 抓取最新价中 (${elapsed}s)...`);
+          const rRes = await fetch(`${runsUrl}&_t=${Date.now()}`, {
+            headers: {
+              'Authorization': `Bearer ${cfg.token}`,
+              'Accept': 'application/vnd.github+json',
+              'X-GitHub-Api-Version': '2022-11-28'
+            },
+            cache: 'no-store'
+          });
+          if (!rRes.ok) continue;
+          const rData = await rRes.json();
+          const latestRun = rData.workflow_runs && rData.workflow_runs[0];
+          if (latestRun) {
+            const runTime = new Date(latestRun.created_at).getTime();
+            if (runTime >= startedAt - 15000 && latestRun.status === 'completed') {
+              completed = true;
+              if (latestRun.conclusion !== 'success') {
+                throw new Error(`行情刷新工作流结束状态：${latestRun.conclusion}`);
+              }
+              break;
+            }
+          }
+        }
+
+        // 拉取最新 prices.json
+        await jSyncNow({ pushIfChanged: false, silent: true });
+        if (completed) {
+          jToast('最新股票行情与汇率已刷新完成！');
+        } else {
+          jToast('行情刷新仍在进行中，请稍后点「立即同步」拉取最新价');
+        }
+      } catch (err) {
+        jSetSyncBadge('err', '行情刷新失败');
+        jToast(`行情刷新失败：${err.message}`, true);
+      } finally {
+        jState.refreshingPrices = false;
+        if (btn) { btn.disabled = false; btn.textContent = '🔄 刷新行情'; }
       }
     }
 
@@ -4538,7 +4675,7 @@
 
     function jPopulateAccountSelects() {
       jEnsureAccounts();
-      const opts = jState.accounts.map(a => `<option value="${jEsc(a.id)}">${jEsc(a.name)} (${jEsc(a.currency || 'USD')})</option>`).join('');
+      const opts = jState.accounts.map(a => `<option value="${jEsc(a.id)}">${jEsc(a.name)}</option>`).join('');
       ['jf-account', 'jb-account', 'jc-account', 'jp-account'].forEach(id => {
         const el = document.getElementById(id);
         if (el) {
@@ -4570,36 +4707,39 @@
         }
         const allBtn = `<button class="j-chip-btn ${jState.accountFilter === 'all' ? 'active' : ''}" data-jacc="all">全部账户（合并）</button>`;
         const accBtns = jState.accounts.map(a =>
-          `<button class="j-chip-btn ${jState.accountFilter === a.id ? 'active' : ''}" data-jacc="${jEsc(a.id)}">${jEsc(a.name)} <span class="mono" style="opacity:0.7;">${jEsc(a.currency || 'USD')}</span></button>`
+          `<button class="j-chip-btn ${jState.accountFilter === a.id ? 'active' : ''}" data-jacc="${jEsc(a.id)}">${jEsc(a.name)}</button>`
         ).join('');
         pillWrap.innerHTML = allBtn + accBtns;
       }
 
-      // 计算当前视角下的账户现金、持仓与已实现盈亏
+      // 计算当前视角下的双币种现金（USD + HKD）、持仓市值与已实现盈亏（统一折合 USD 汇总）
       const activeAccs = jState.accountFilter === 'all' ? jState.accounts : jState.accounts.filter(a => a.id === jState.accountFilter);
-      const mainCur = activeAccs.length === 1 ? (activeAccs[0].currency || 'USD') : (activeAccs[0]?.currency || 'USD');
-      const totalCash = activeAccs.reduce((s, a) => s + (Number(a.cash) || 0), 0);
+      const fxRate = Number(jState.fx?.USDHKD) || 7.78;
+      const totalCashUsd = activeAccs.reduce((s, a) => s + jGetCash(a, 'USD'), 0);
+      const totalCashHkd = activeAccs.reduce((s, a) => s + jGetCash(a, 'HKD'), 0);
+      const totalCashEqUsd = totalCashUsd + jToUsd(totalCashHkd, 'HKD');
+      const mainCur = 'USD';
 
       const { holdings, realizedEvents, tradePnlMap } = jComputePortfolio(jState.trades, jState.accountFilter);
-      const totalMV = holdings.reduce((s, h) => s + h.marketValue, 0);
-      const totalCostBasis = holdings.reduce((s, h) => s + h.totalCost, 0);
+      const totalMV = holdings.reduce((s, h) => s + h.marketValueUsd, 0);
+      const totalCostBasis = holdings.reduce((s, h) => s + h.totalCostUsd, 0);
       const totalUnreal = totalMV - totalCostBasis;
       const totalUnrealPct = totalCostBasis > 0 ? (totalUnreal / totalCostBasis) * 100 : null;
-      const totalNAV = totalCash + totalMV;
-      const cashPct = totalNAV > 0 ? (totalCash / totalNAV) * 100 : null;
+      const totalNAV = totalCashEqUsd + totalMV;
+      const cashPct = totalNAV > 0 ? (totalCashEqUsd / totalNAV) * 100 : null;
 
-      // 已实现绩效 KPI
+      // 已实现绩效 KPI（统一折合 USD）
       let totalRealized = 0, monthRealized = 0, wins = 0, losses = 0, winSum = 0, lossSum = 0;
       const ym = new Date().toISOString().slice(0, 7);
       let cum = 0, peak = 0, maxDd = 0;
       const eqDates = [], eqVals = [];
 
-      realizedEvents.forEach(({ trade, pnl }) => {
-        totalRealized += pnl;
-        if ((trade.date || '').startsWith(ym)) monthRealized += pnl;
-        if (pnl > 0) { wins++; winSum += pnl; }
-        else if (pnl < 0) { losses++; lossSum += Math.abs(pnl); }
-        cum += pnl;
+      realizedEvents.forEach(({ trade, pnlUsd }) => {
+        totalRealized += pnlUsd;
+        if ((trade.date || '').startsWith(ym)) monthRealized += pnlUsd;
+        if (pnlUsd > 0) { wins++; winSum += pnlUsd; }
+        else if (pnlUsd < 0) { losses++; lossSum += Math.abs(pnlUsd); }
+        cum += pnlUsd;
         if (cum > peak) peak = cum;
         if (peak - cum > maxDd) maxDd = peak - cum;
         eqDates.push(trade.date || '--');
@@ -4617,22 +4757,22 @@
       const pf = lossSum > 0 ? (winSum / lossSum) : (winSum > 0 ? Infinity : null);
 
       // 更新 4 张 KPI 卡片
-      document.getElementById('j-kpi-currency').textContent = jState.accountFilter === 'all' && new Set(activeAccs.map(a => a.currency)).size > 1 ? '多币种汇总' : mainCur;
-      document.getElementById('j-kpi-nav').textContent = jFmtMoney(totalNAV, mainCur, false);
+      document.getElementById('j-kpi-currency').textContent = `USD/HKD ${fxRate.toFixed(2)}`;
+      document.getElementById('j-kpi-nav').textContent = jFmtMoney(totalNAV, 'USD', false);
       document.getElementById('j-kpi-cash-pct').textContent = cashPct !== null ? `现金 ${cashPct.toFixed(1)}%` : '现金占比 --';
-      document.getElementById('j-kpi-cash-mv').textContent = `现金 ${jFmtMoney(totalCash, mainCur, false)} · 持仓 ${jFmtMoney(totalMV, mainCur, false)}`;
+      document.getElementById('j-kpi-cash-mv').textContent = `美元 ${jFmtMoney(totalCashUsd, 'USD', false)} · 港币 ${jFmtMoney(totalCashHkd, 'HKD', false)}`;
 
       const uEl = document.getElementById('j-kpi-unreal');
-      uEl.textContent = jFmtMoney(totalUnreal, mainCur, true);
+      uEl.textContent = jFmtMoney(totalUnreal, 'USD', true);
       uEl.style.color = totalUnreal > 0 ? 'var(--success)' : totalUnreal < 0 ? 'var(--error)' : 'var(--fg)';
       const upEl = document.getElementById('j-kpi-unreal-pct');
       upEl.textContent = totalUnrealPct !== null ? `${totalUnrealPct >= 0 ? '+' : ''}${totalUnrealPct.toFixed(2)}%` : '--';
       upEl.style.color = uEl.style.color;
       document.getElementById('j-kpi-pos-count').textContent = `${holdings.length} 只持仓`;
-      document.getElementById('j-kpi-cost-basis').textContent = `持仓总成本 ${jFmtMoney(totalCostBasis, mainCur, false)}`;
+      document.getElementById('j-kpi-cost-basis').textContent = `持仓市值 ${jFmtMoney(totalMV, 'USD', false)} · 成本 ${jFmtMoney(totalCostBasis, 'USD', false)}`;
 
       const pEl = document.getElementById('j-kpi-pnl');
-      pEl.textContent = jFmtMoney(totalRealized, mainCur, true);
+      pEl.textContent = jFmtMoney(totalRealized, 'USD', true);
       pEl.style.color = totalRealized > 0 ? 'var(--success)' : totalRealized < 0 ? 'var(--error)' : 'var(--fg)';
       document.getElementById('j-kpi-wl').textContent = `${wins}W / ${losses}L`;
       document.getElementById('j-kpi-winrate').textContent = winRate !== null ? `胜率 ${winRate.toFixed(1)}%` : '胜率 --';
@@ -4640,8 +4780,8 @@
 
       document.getElementById('j-kpi-payoff').textContent = payoff !== null ? `${payoff.toFixed(2)} : 1` : '--';
       document.getElementById('j-kpi-pf').textContent = pf === Infinity ? 'PF ∞' : (pf !== null ? `PF ${pf.toFixed(2)}` : 'PF --');
-      document.getElementById('j-kpi-dd').textContent = maxDd > 0 ? `回撤 -${jFmtMoney(maxDd, mainCur, false)}` : `回撤 ${jFmtMoney(0, mainCur, false)}`;
-      document.getElementById('j-kpi-month').textContent = `本月 ${realizedEvents.length ? jFmtMoney(monthRealized, mainCur, true) : '--'} · 纪律 ${discCnt ? (discSum / discCnt).toFixed(1) : '--'} / 5`;
+      document.getElementById('j-kpi-dd').textContent = maxDd > 0 ? `回撤 -${jFmtMoney(maxDd, 'USD', false)}` : `回撤 ${jFmtMoney(0, 'USD', false)}`;
+      document.getElementById('j-kpi-month').textContent = `本月 ${realizedEvents.length ? jFmtMoney(monthRealized, 'USD', true) : '--'} · 纪律 ${discCnt ? (discSum / discCnt).toFixed(1) : '--'} / 5`;
 
       // 计划数量徽章
       const watchingPlans = jState.plans.filter(p => (jState.accountFilter === 'all' || p.account_id === jState.accountFilter) && p.status === 'watching');
@@ -4655,9 +4795,9 @@
       } else {
         hBody.innerHTML = holdings.map(h => {
           const acc = jGetAcc(h.account_id);
-          const cur = acc.currency || 'USD';
+          const cur = h.currency || 'USD';
           const col = h.unrealPnl > 0 ? 'var(--success)' : h.unrealPnl < 0 ? 'var(--error)' : 'var(--fg)';
-          const weightPct = totalNAV > 0 ? (h.marketValue / totalNAV) * 100 : (totalMV > 0 ? (h.marketValue / totalMV) * 100 : 0);
+          const weightPct = totalNAV > 0 ? (h.marketValueUsd / totalNAV) * 100 : (totalMV > 0 ? (h.marketValueUsd / totalMV) * 100 : 0);
           const chgHtml = h.chgPct !== null
             ? `<div class="mono" style="font-size:10px; color:${h.chgPct >= 0 ? 'var(--success)' : 'var(--error)'};">${h.chgPct >= 0 ? '+' : ''}${h.chgPct.toFixed(2)}%${h.priceDate ? ' · ' + h.priceDate.slice(5) : ''}</div>`
             : `<div class="muted" style="font-size:10px;">${h.priceSource === 'manual' ? '手动市价' : '按成本计'}</div>`;
@@ -4666,7 +4806,7 @@
               <td><span class="j-tag" style="color:var(--fg);">${jEsc(acc.name)}</span></td>
               <td>
                 <div class="mono" style="font-weight:700;">${jEsc(h.ticker)}</div>
-                <div class="muted" style="font-size:11px;">${jEsc(h.market)}</div>
+                <div class="muted" style="font-size:11px;">${jEsc(h.market)} · ${jEsc(cur)}</div>
               </td>
               <td class="text-right mono">${h.qty}${h.multiplier > 1 ? `<span class="muted" style="font-size:10px;">×${h.multiplier}</span>` : ''}</td>
               <td class="text-right mono">${jCurrSym(cur)}${h.avgCost.toFixed(2)}</td>
@@ -4685,8 +4825,8 @@
               </td>
               <td style="max-width: 210px; font-size:11px; color:var(--muted);">${jEsc((h.lastThesis || '').slice(0, 60))}${(h.lastThesis || '').length > 60 ? '…' : ''}</td>
               <td class="text-right" style="white-space:nowrap;">
-                <button class="btn btn-sm" data-jquickbuy="${jEsc(h.account_id)}|${jEsc(h.ticker)}|${jEsc(h.market)}">加仓</button>
-                <button class="btn btn-sm btn-danger" data-jquicksell="${jEsc(h.account_id)}|${jEsc(h.ticker)}|${jEsc(h.market)}|${h.qty}|${h.lastPrice}">卖出</button>
+                <button class="btn btn-sm" data-jquickbuy="${jEsc(h.account_id)}|${jEsc(h.ticker)}|${jEsc(h.market)}|${jEsc(cur)}">加仓</button>
+                <button class="btn btn-sm btn-danger" data-jquicksell="${jEsc(h.account_id)}|${jEsc(h.ticker)}|${jEsc(h.market)}|${jEsc(cur)}|${h.qty}|${h.lastPrice}">卖出</button>
                 <button class="btn btn-sm" data-jsetprice="${jEsc(h.ticker)}|${h.lastPrice}" title="手动更新最新价">改价</button>
               </td>
             </tr>`;
@@ -4733,13 +4873,13 @@
         const g = groups.get(key);
         g.pnl += pnl; g.cnt++; if (pnl > 0) g.wins++;
       };
-      realizedEvents.forEach(({ trade, pnl }) => {
+      realizedEvents.forEach(({ trade, pnlUsd }) => {
         if (jState.dim === 'tag') {
           const tags = (trade.tags && trade.tags.length) ? trade.tags : ['无标签'];
-          tags.forEach(tg => addG(tg, pnl));
-        } else if (jState.dim === 'ticker') addG(trade.ticker, pnl);
-        else if (jState.dim === 'account') addG(jGetAcc(trade.account_id).name, pnl);
-        else addG(trade.emotion || '未填', pnl);
+          tags.forEach(tg => addG(tg, pnlUsd));
+        } else if (jState.dim === 'ticker') addG(trade.ticker, pnlUsd);
+        else if (jState.dim === 'account') addG(jGetAcc(trade.account_id).name, pnlUsd);
+        else addG(trade.emotion || '未填', pnlUsd);
       });
       const gRows = Array.from(groups.entries()).sort((a, b) => b[1].pnl - a[1].pnl);
       if (!gRows.length) {
@@ -4754,7 +4894,7 @@
             <div class="j-bar-item">
               <div class="j-bar-head">
                 <span><b>${jEsc(k)}</b> <span class="muted" style="font-size:11px;">(${g.cnt}笔 · 胜率 ${wr}%)</span></span>
-                <span class="mono" style="font-weight:600; color:${col};">${jFmtMoney(g.pnl, mainCur, true)}</span>
+                <span class="mono" style="font-weight:600; color:${col};">${jFmtMoney(g.pnl, 'USD', true)}</span>
               </div>
               <div class="j-bar-track"><div class="j-bar-fill" style="width:${pct.toFixed(1)}%; background:${col};"></div></div>
             </div>`;
@@ -4774,7 +4914,7 @@
       } else {
         pBody.innerHTML = pList.map(p => {
           const acc = jGetAcc(p.account_id);
-          const cur = acc.currency || 'USD';
+          const cur = p.market === '港股' ? 'HKD' : 'USD';
           const q = jState.prices[(p.ticker || '').toUpperCase()];
           const liveP = q ? Number(q.price) : null;
           const trig = p.trigger_price ? Number(p.trigger_price) : null;
@@ -4830,7 +4970,7 @@
       } else {
         tbody.innerHTML = ledgerList.map(t => {
           const acc = jGetAcc(t.account_id);
-          const cur = acc.currency || 'USD';
+          const cur = t.currency || 'USD';
           const stat = tradePnlMap.get(t.id) || { pnl: null, retPct: null, totalAmount: t.price * t.qty * t.multiplier };
           const actBadge = t.action === 'buy' ? '<span class="j-badge j-badge-long">买入</span>'
             : t.action === 'sell' ? '<span class="j-badge j-badge-short">卖出</span>'
@@ -4851,7 +4991,7 @@
                   <div><div class="muted" style="font-size:11px;">交易原因 / 买入逻辑</div><div style="white-space:pre-wrap;">${jEsc(t.thesis || '（未填写）')}</div></div>
                   <div><div class="muted" style="font-size:11px;">复盘笔记 / 经验教训</div><div style="white-space:pre-wrap;">${jEsc(t.review || '（未填写）')}</div></div>
                 </div>
-                <div class="muted mono" style="font-size:11px;">手续费: ${jFmtMoney(t.fee, cur, false)} · 乘数: ${t.multiplier} · 纪律评分: ${t.score || '--'}/5</div>
+                <div class="muted mono" style="font-size:11px;">币种: ${cur} · 手续费: ${jFmtMoney(t.fee, cur, false)} · 乘数: ${t.multiplier} · 纪律评分: ${t.score || '--'}/5</div>
               </div>
             </td></tr>` : '';
           return `
@@ -4859,7 +4999,7 @@
               <td class="mono" style="white-space:nowrap;">${jEsc(t.date || '--')}</td>
               <td>
                 <div class="mono" style="font-weight:700;">${jEsc(t.ticker)}</div>
-                <div class="muted" style="font-size:11px;">${jEsc(acc.name)} · ${jEsc(t.market || '')}</div>
+                <div class="muted" style="font-size:11px;">${jEsc(acc.name)} · ${jEsc(t.market || '')} · ${jEsc(cur)}</div>
               </td>
               <td>${actBadge}</td>
               <td class="text-right mono">${jCurrSym(cur)}${t.price.toFixed(2)}</td>
@@ -4885,12 +5025,12 @@
         const typeLbl = { calibrate: '现金校准', deposit: '入金', withdraw: '出金' };
         cBody.innerHTML = cList.map(c => {
           const acc = jGetAcc(c.account_id);
-          const cur = acc.currency || 'USD';
+          const cur = c.currency || 'USD';
           const col = c.amount >= 0 ? 'var(--success)' : 'var(--error)';
           return `
             <tr>
               <td class="mono">${jEsc(c.date)}</td>
-              <td>${jEsc(acc.name)}</td>
+              <td>${jEsc(acc.name)} <span class="j-tag mono">${jEsc(cur)}</span></td>
               <td><span class="j-badge">${typeLbl[c.type] || c.type}</span></td>
               <td class="text-right mono" style="font-weight:600; color:${col};">${jFmtMoney(c.amount, cur, true)}</td>
               <td class="text-right mono">${jFmtMoney(c.cash_after, cur, false)}</td>
@@ -4904,32 +5044,34 @@
     // 生成结构化 AI Agent 复盘摘要（Markdown）
     function jBuildAiSummary() {
       const today = new Date().toISOString().slice(0, 10);
-      const { holdings, realizedEvents } = jComputePortfolio(jState.trades, jState.accountFilter);
+      const { holdings } = jComputePortfolio(jState.trades, jState.accountFilter);
       const activeAccs = jState.accountFilter === 'all' ? jState.accounts : jState.accounts.filter(a => a.id === jState.accountFilter);
+      const fxRate = Number(jState.fx?.USDHKD) || 7.78;
       const macro = jCaptureMacroSnapshot();
       const lines = [
         `# 交易复盘数据包 (${today})`,
-        `请作为我的专业美股/多资产交易复盘教练，结合当前宏观环境、账户持仓结构、近期交易原因与未来计划，给出客观的复盘诊断、仓位风险提示和下阶段行动建议。`,
+        `请作为我的专业美股/港股多资产交易复盘教练，结合当前宏观环境、账户持仓结构、近期交易原因与未来计划，给出客观的复盘诊断、仓位风险提示和下阶段行动建议。`,
         '',
         `## 1. 当前宏观背景`,
         macro ? `- 象限: ${macro.regime} | 净流动性: $${macro.net_liq_t}T | HY OAS: ${macro.hy_oas_bp}bp | VIX/3M: ${macro.vix_ratio} | 10Y TIPS: ${macro.tips10_pct}% | DXY: ${macro.dxy}${macro.gamma ? ' | Gamma: ' + macro.gamma : ''}` : '- 暂无宏观数据',
         '',
-        `## 2. 账户概览 (${jState.accountFilter === 'all' ? '全部账户合并' : activeAccs[0]?.name})`,
-        ...activeAccs.map(a => `- **${a.name}** (${a.currency}): 可用现金 ${jFmtMoney(Number(a.cash) || 0, a.currency, false)}`),
+        `## 2. 账户现金概览 (${jState.accountFilter === 'all' ? '全部账户合并' : activeAccs[0]?.name} · 汇率 USD/HKD=${fxRate.toFixed(2)})`,
+        ...activeAccs.map(a => `- **${a.name}**: 美元现金 ${jFmtMoney(jGetCash(a, 'USD'), 'USD', false)} | 港币现金 ${jFmtMoney(jGetCash(a, 'HKD'), 'HKD', false)}`),
         '',
         `## 3. 当前持仓 (${holdings.length} 只)`
       ];
       if (!holdings.length) lines.push('- 当前空仓');
       holdings.forEach(h => {
         const acc = jGetAcc(h.account_id);
-        lines.push(`- [${acc.name}] **${h.ticker}** (${h.market}): ${h.qty} 股/张 | 均价 ${h.avgCost.toFixed(2)} → 现价 ${h.lastPrice.toFixed(2)} | 市值 ${jFmtMoney(h.marketValue, acc.currency, false)} | 浮盈 ${jFmtMoney(h.unrealPnl, acc.currency, true)} (${h.unrealPct >= 0 ? '+' : ''}${h.unrealPct.toFixed(1)}%) | 买入逻辑: ${h.lastThesis || '未填'}`);
+        const cur = h.currency || 'USD';
+        lines.push(`- [${acc.name}] **${h.ticker}** (${h.market}/${cur}): ${h.qty} 股/张 | 均价 ${h.avgCost.toFixed(2)} → 现价 ${h.lastPrice.toFixed(2)} | 市值 ${jFmtMoney(h.marketValue, cur, false)} | 浮盈 ${jFmtMoney(h.unrealPnl, cur, true)} (${h.unrealPct >= 0 ? '+' : ''}${h.unrealPct.toFixed(1)}%) | 买入逻辑: ${h.lastThesis || '未填'}`);
       });
       lines.push('', `## 4. 最近交易记录（最多显示 20 笔）`);
       const recent = jState.trades.map(jNormTrade).filter(t => jState.accountFilter === 'all' || t.account_id === jState.accountFilter).slice(0, 20);
       if (!recent.length) lines.push('- 暂无交易流水');
       recent.forEach(t => {
         const acc = jGetAcc(t.account_id);
-        lines.push(`- ${t.date} [${acc.name}] ${t.action.toUpperCase()} **${t.ticker}** ${t.qty} @ ${t.price} (费 ${t.fee}) | 标签: ${(t.tags || []).join('/') || '-'} | 情绪: ${t.emotion || '-'} (${t.score || '-'}分) | 原因: ${t.thesis || '-'}${t.review ? ' | 复盘: ' + t.review : ''}`);
+        lines.push(`- ${t.date} [${acc.name}] ${t.action.toUpperCase()} **${t.ticker}** (${t.currency}) ${t.qty} @ ${t.price} (费 ${t.fee}) | 标签: ${(t.tags || []).join('/') || '-'} | 情绪: ${t.emotion || '-'} (${t.score || '-'}分) | 原因: ${t.thesis || '-'}${t.review ? ' | 复盘: ' + t.review : ''}`);
       });
       const plans = jState.plans.filter(p => (jState.accountFilter === 'all' || p.account_id === jState.accountFilter) && p.status === 'watching');
       lines.push('', `## 5. 未来交易计划 (${plans.length} 条等待触发)`);
@@ -4943,7 +5085,7 @@
 
     function jUpdateTradePreview() {
       const acc = jGetAcc(document.getElementById('jf-account').value);
-      const cur = acc.currency || 'USD';
+      const cur = document.getElementById('jf-currency').value || 'USD';
       const action = document.getElementById('jf-action').value;
       const price = Number(document.getElementById('jf-price').value) || 0;
       const qty = Number(document.getElementById('jf-qty').value) || 0;
@@ -4957,7 +5099,7 @@
       if (action === 'buy') {
         const total = gross + fee;
         costEl.textContent = `总成本 ${jFmtMoney(total, cur, false)}`;
-        cashEl.textContent = `现金 -${jFmtMoney(total, cur, false)}`;
+        cashEl.textContent = `${cur}现金 -${jFmtMoney(total, cur, false)}`;
         pnlEl.textContent = `均价 ${jCurrSym(cur)}${qty > 0 ? (total / (qty * mult)).toFixed(2) : '0.00'}`;
         pnlEl.style.color = 'var(--muted)';
       } else if (action === 'init_position') {
@@ -4969,7 +5111,7 @@
       } else {
         const net = gross - fee;
         costEl.textContent = `卖出净得 ${jFmtMoney(net, cur, false)}`;
-        cashEl.textContent = `现金 +${jFmtMoney(net, cur, false)}`;
+        cashEl.textContent = `${cur}现金 +${jFmtMoney(net, cur, false)}`;
         const ticker = document.getElementById('jf-ticker').value.trim().toUpperCase();
         const { holdings } = jComputePortfolio(jState.trades, acc.id);
         const h = holdings.find(x => x.ticker === ticker);
@@ -4989,6 +5131,8 @@
       const today = new Date().toISOString().slice(0, 10);
       const t = opts.trade || null;
       const defaultAcc = (jState.accountFilter !== 'all' ? jState.accountFilter : jState.accounts[0]?.id) || 'acc_default';
+      const market = t ? (t.market || '美股正股') : (opts.market || '美股正股');
+      const currency = t ? (t.currency || (market === '港股' ? 'HKD' : 'USD')) : (opts.currency || (market === '港股' ? 'HKD' : 'USD'));
       document.getElementById('j-modal-title').textContent = t
         ? `编辑交易 · ${t.ticker}`
         : (opts.action === 'init_position' ? '录入已有持仓（不扣减现金）' : opts.action === 'sell' ? `卖出 · ${opts.ticker || ''}` : '记录一笔交易');
@@ -4998,10 +5142,11 @@
       document.getElementById('jf-action').value = t ? (t.action || 'buy') : (opts.action || 'buy');
       document.getElementById('jf-date').value = t ? (t.date || today) : today;
       document.getElementById('jf-ticker').value = t ? t.ticker : (opts.ticker || '');
-      document.getElementById('jf-market').value = t ? (t.market || '美股正股') : (opts.market || '美股正股');
+      document.getElementById('jf-market').value = market;
+      document.getElementById('jf-currency').value = currency;
       document.getElementById('jf-price').value = t ? (t.price ?? '') : (opts.price ?? '');
       document.getElementById('jf-qty').value = t ? (t.qty ?? '') : (opts.qty ?? '');
-      document.getElementById('jf-mult').value = t ? (t.multiplier || 1) : (opts.market === '美股期权' ? 100 : 1);
+      document.getElementById('jf-mult').value = t ? (t.multiplier || 1) : (market === '美股期权' ? 100 : 1);
       document.getElementById('jf-fee').value = t ? (t.fee ?? 0) : 0;
       document.getElementById('jf-emotion').value = t ? (t.emotion || '冷静') : '冷静';
       document.getElementById('jf-score').value = t ? String(t.score || 4) : '4';
@@ -5020,17 +5165,20 @@
 
     function jOpenAccountsModal() {
       const renderList = () => {
-        document.getElementById('j-acc-list').innerHTML = jState.accounts.map(a => `
+        document.getElementById('j-acc-list').innerHTML = jState.accounts.map(a => {
+          jNormAcc(a);
+          return `
           <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:9px 11px; border:1px solid var(--border); border-radius:8px; background:var(--bg);">
             <div>
-              <div style="font-weight:600; font-size:13px;">${jEsc(a.name)} <span class="j-tag">${jEsc(a.currency || 'USD')}</span></div>
-              <div class="mono muted" style="font-size:11px;">当前现金：${jFmtMoney(Number(a.cash) || 0, a.currency || 'USD', false)}</div>
+              <div style="font-weight:600; font-size:13px;">${jEsc(a.name)}</div>
+              <div class="mono muted" style="font-size:11px;">美元 ${jFmtMoney(a.cash_usd, 'USD', false)} · 港币 ${jFmtMoney(a.cash_hkd, 'HKD', false)}</div>
             </div>
             <div style="display:flex; gap:6px;">
               <button class="btn btn-sm" data-jrenacc="${jEsc(a.id)}">重命名</button>
               ${jState.accounts.length > 1 ? `<button class="btn btn-sm btn-danger" data-jdelacc="${jEsc(a.id)}">删除</button>` : ''}
             </div>
-          </div>`).join('');
+          </div>`;
+        }).join('');
       };
       renderList();
       document.getElementById('j-acc-modal').classList.remove('hidden');
@@ -5041,6 +5189,7 @@
       const accSel = document.getElementById('jc-account');
       if (jState.accountFilter !== 'all') accSel.value = jState.accountFilter;
       document.getElementById('jc-date').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('jc-currency').value = 'USD';
       document.getElementById('jc-type').value = 'calibrate';
       document.getElementById('jc-amount').value = '';
       document.getElementById('jc-note').value = '';
@@ -5050,13 +5199,13 @@
 
     function jUpdateCashPreview() {
       const acc = jGetAcc(document.getElementById('jc-account').value);
-      const cur = acc.currency || 'USD';
-      const curCash = Number(acc.cash) || 0;
+      const cur = document.getElementById('jc-currency').value || 'USD';
+      const curCash = jGetCash(acc, cur);
       const type = document.getElementById('jc-type').value;
       const raw = document.getElementById('jc-amount').value;
       const val = Number(raw);
-      document.getElementById('jc-cur-cash').textContent = jFmtMoney(curCash, cur, false);
-      document.getElementById('jc-amount-lbl').textContent = type === 'calibrate' ? '券商实际现金余额 *' : (type === 'deposit' ? '入金金额 *' : '出金金额 *');
+      document.getElementById('jc-cur-cash').textContent = `${jFmtMoney(curCash, cur, false)} (${cur})`;
+      document.getElementById('jc-amount-lbl').textContent = type === 'calibrate' ? `券商实际 ${cur} 现金余额 *` : (type === 'deposit' ? `${cur} 入金金额 *` : `${cur} 出金金额 *`);
       const dEl = document.getElementById('jc-delta-preview');
       if (raw === '' || Number.isNaN(val)) { dEl.textContent = '变动 --'; dEl.style.color = 'var(--muted)'; return; }
       const delta = type === 'calibrate' ? (val - curCash) : (type === 'deposit' ? Math.abs(val) : -Math.abs(val));
@@ -5116,6 +5265,7 @@
       document.getElementById('j-btn-init-pos').addEventListener('click', () => jOpenTradeModal({ action: 'init_position' }));
       document.getElementById('j-btn-cash').addEventListener('click', jOpenCashModal);
       document.getElementById('j-btn-cash-2').addEventListener('click', jOpenCashModal);
+      document.getElementById('j-btn-refresh-prices').addEventListener('click', jTriggerPriceRefresh);
       document.getElementById('j-btn-accounts').addEventListener('click', jOpenAccountsModal);
       document.getElementById('j-btn-new-plan').addEventListener('click', () => jOpenPlanModal(null));
       document.getElementById('j-btn-batch-init').addEventListener('click', () => {
@@ -5163,12 +5313,15 @@
       bindClose('j-ai-modal', ['j-ai-close', 'j-ai-close-2']);
       bindClose('j-sync-modal', ['j-sync-close', 'js-cancel']);
 
-      // 交易表单联动
+      // 交易表单联动（港股自动切 HKD，美股/ETF 自动切 USD）
       document.getElementById('jf-market').addEventListener('change', (e) => {
-        document.getElementById('jf-mult').value = e.target.value === '美股期权' ? 100 : 1;
+        const m = e.target.value;
+        document.getElementById('jf-mult').value = m === '美股期权' ? 100 : 1;
+        if (m === '港股') document.getElementById('jf-currency').value = 'HKD';
+        else if (m.startsWith('美股') || m === 'ETF') document.getElementById('jf-currency').value = 'USD';
         jUpdateTradePreview();
       });
-      ['jf-account', 'jf-action', 'jf-ticker', 'jf-price', 'jf-qty', 'jf-mult', 'jf-fee'].forEach(id => {
+      ['jf-account', 'jf-action', 'jf-currency', 'jf-ticker', 'jf-price', 'jf-qty', 'jf-mult', 'jf-fee'].forEach(id => {
         document.getElementById(id).addEventListener('input', jUpdateTradePreview);
         document.getElementById(id).addEventListener('change', jUpdateTradePreview);
       });
@@ -5187,7 +5340,7 @@
         });
       });
 
-      // 提交单笔交易（同时自动增减账户现金；init_position 不扣减现金）
+      // 提交单笔交易（按交易币种自动增减该账户的 USD 或 HKD 现金；init_position 不扣减现金）
       document.getElementById('j-trade-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const now = new Date().toISOString();
@@ -5196,23 +5349,25 @@
         const existing = existId ? jState.trades.find(x => x.id === existId) : null;
         const accId = document.getElementById('jf-account').value;
         const action = document.getElementById('jf-action').value;
+        const market = document.getElementById('jf-market').value;
+        const currency = document.getElementById('jf-currency').value || 'USD';
         const price = Number(document.getElementById('jf-price').value);
         const qty = Number(document.getElementById('jf-qty').value);
         const mult = Number(document.getElementById('jf-mult').value) || 1;
         const fee = Number(document.getElementById('jf-fee').value) || 0;
 
-        // 撤销旧记录对现金的影响，再应用新记录对现金的影响
         const cashDelta = (tr) => {
           if (!tr) return 0;
           const g = Number(tr.price || 0) * Number(tr.qty || 0) * (Number(tr.multiplier) || 1);
           const f = Number(tr.fee) || 0;
           if (tr.action === 'buy') return -(g + f);
           if (tr.action === 'sell') return (g - f);
-          return 0; // init_position 不影响现金
+          return 0;
         };
         if (existing) {
-          const oldAcc = jGetAcc(existing.account_id);
-          oldAcc.cash = Number(((Number(oldAcc.cash) || 0) - cashDelta(existing)).toFixed(2));
+          const oldNorm = jNormTrade(existing);
+          const oldAcc = jGetAcc(oldNorm.account_id);
+          jAddCash(oldAcc, oldNorm.currency, -cashDelta(oldNorm));
           oldAcc.updated_at = now;
         }
         const trade = {
@@ -5223,7 +5378,8 @@
           action,
           date: document.getElementById('jf-date').value,
           ticker: document.getElementById('jf-ticker').value.trim().toUpperCase(),
-          market: document.getElementById('jf-market').value,
+          market,
+          currency,
           price, qty, multiplier: mult, fee,
           tags: document.getElementById('jf-tags').value.split(/[,，]/).map(s => s.trim()).filter(Boolean),
           emotion: document.getElementById('jf-emotion').value,
@@ -5233,7 +5389,7 @@
           macro: document.getElementById('jf-attach-macro').checked ? (jState.editingMacro || jCaptureMacroSnapshot()) : null
         };
         const newAcc = jGetAcc(accId);
-        newAcc.cash = Number(((Number(newAcc.cash) || 0) + cashDelta(trade)).toFixed(2));
+        jAddCash(newAcc, currency, cashDelta(trade));
         newAcc.updated_at = now;
 
         if (existing) jState.trades = jState.trades.map(x => x.id === trade.id ? trade : x);
@@ -5252,6 +5408,7 @@
       document.getElementById('j-batch-submit').addEventListener('click', async () => {
         const accId = document.getElementById('jb-account').value;
         const market = document.getElementById('jb-market').value;
+        const currency = market === '港股' ? 'HKD' : 'USD';
         const lines = document.getElementById('jb-text').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
         const today = new Date().toISOString().slice(0, 10);
         const now = new Date().toISOString();
@@ -5269,7 +5426,7 @@
             id: `tr_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 5)}`,
             created_at: now, updated_at: now,
             account_id: accId, action: 'init_position', date: today,
-            ticker, market, price, qty, multiplier: market === '美股期权' ? 100 : 1, fee: 0,
+            ticker, market, currency, price, qty, multiplier: market === '美股期权' ? 100 : 1, fee: 0,
             tags: ['核心底仓'], emotion: '冷静', score: 4, thesis, review: '', macro
           });
           added++;
@@ -5283,20 +5440,20 @@
       document.getElementById('j-holdings-body').addEventListener('click', async (e) => {
         const qb = e.target.closest('[data-jquickbuy]');
         if (qb) {
-          const [account_id, ticker, market] = qb.dataset.jquickbuy.split('|');
-          jOpenTradeModal({ action: 'buy', account_id, ticker, market });
+          const [account_id, ticker, market, currency] = qb.dataset.jquickbuy.split('|');
+          jOpenTradeModal({ action: 'buy', account_id, ticker, market, currency });
           return;
         }
         const qs = e.target.closest('[data-jquicksell]');
         if (qs) {
-          const [account_id, ticker, market, qty, price] = qs.dataset.jquicksell.split('|');
-          jOpenTradeModal({ action: 'sell', account_id, ticker, market, qty: Number(qty), price: Number(price) });
+          const [account_id, ticker, market, currency, qty, price] = qs.dataset.jquicksell.split('|');
+          jOpenTradeModal({ action: 'sell', account_id, ticker, market, currency, qty: Number(qty), price: Number(price) });
           return;
         }
         const sp = e.target.closest('[data-jsetprice]');
         if (sp) {
           const [ticker, curP] = sp.dataset.jsetprice.split('|');
-          const inp = prompt(`手动更新 ${ticker} 最新市价（留空恢复每日自动行情）：`, curP);
+          const inp = prompt(`手动更新 ${ticker} 最新市价（留空恢复自动行情）：`, curP);
           if (inp === null) return;
           if (inp.trim() === '') delete jState.manual_prices[ticker];
           else if (!Number.isNaN(Number(inp))) jState.manual_prices[ticker] = Number(inp);
@@ -5304,7 +5461,7 @@
         }
       });
 
-      // 账户管理（新增 / 重命名 / 删除）
+      // 账户管理（新增含美元+港币双现金 / 重命名 / 删除）
       document.getElementById('j-acc-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const now = new Date().toISOString();
@@ -5313,14 +5470,15 @@
         const acc = {
           id: `acc_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
           name,
-          currency: document.getElementById('ja-cur').value,
-          cash: Number(document.getElementById('ja-cash').value) || 0,
+          cash_usd: Number(document.getElementById('ja-cash-usd').value) || 0,
+          cash_hkd: Number(document.getElementById('ja-cash-hkd').value) || 0,
           notes: '',
           updated_at: now
         };
         jState.accounts.push(acc);
         document.getElementById('ja-name').value = '';
-        document.getElementById('ja-cash').value = '0';
+        document.getElementById('ja-cash-usd').value = '0';
+        document.getElementById('ja-cash-hkd').value = '0';
         jOpenAccountsModal();
         await jSaveAndMaybeSync(`Add account: ${name}`);
       });
@@ -5355,8 +5513,8 @@
         }
       });
 
-      // 现金校准 / 出入金
-      ['jc-account', 'jc-type', 'jc-amount'].forEach(id => {
+      // 现金校准 / 出入金（按 USD / HKD 分别校准）
+      ['jc-account', 'jc-currency', 'jc-type', 'jc-amount'].forEach(id => {
         document.getElementById(id).addEventListener('input', jUpdateCashPreview);
         document.getElementById(id).addEventListener('change', jUpdateCashPreview);
       });
@@ -5364,26 +5522,27 @@
         e.preventDefault();
         const now = new Date().toISOString();
         const acc = jGetAcc(document.getElementById('jc-account').value);
+        const cur = document.getElementById('jc-currency').value || 'USD';
         const type = document.getElementById('jc-type').value;
         const val = Number(document.getElementById('jc-amount').value);
         if (Number.isNaN(val)) return;
-        const curCash = Number(acc.cash) || 0;
+        const curCash = jGetCash(acc, cur);
         const delta = type === 'calibrate' ? (val - curCash) : (type === 'deposit' ? Math.abs(val) : -Math.abs(val));
-        const after = Number((curCash + delta).toFixed(2));
-        acc.cash = after;
+        const after = jAddCash(acc, cur, delta);
         acc.updated_at = now;
         jState.cash_logs.unshift({
           id: `cash_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
           account_id: acc.id,
+          currency: cur,
           date: document.getElementById('jc-date').value,
           type,
           amount: Number(delta.toFixed(2)),
           cash_after: after,
-          note: document.getElementById('jc-note').value.trim() || (type === 'calibrate' ? '手动校准现金（费率/利息差额）' : ''),
+          note: document.getElementById('jc-note').value.trim() || (type === 'calibrate' ? `手动校准 ${cur} 现金（费率/利息差额）` : ''),
           updated_at: now
         });
         document.getElementById('j-cash-modal').classList.add('hidden');
-        await jSaveAndMaybeSync(`Cash ${type}: ${acc.name} (${delta >= 0 ? '+' : ''}${delta.toFixed(2)})`);
+        await jSaveAndMaybeSync(`Cash ${type} ${cur}: ${acc.name} (${delta >= 0 ? '+' : ''}${delta.toFixed(2)})`);
       });
 
       // 未来交易计划 CRUD 与一键执行
@@ -5419,6 +5578,7 @@
           if (p) jOpenTradeModal({
             action: p.direction === 'sell' ? 'sell' : 'buy',
             account_id: p.account_id, ticker: p.ticker, market: p.market,
+            currency: p.market === '港股' ? 'HKD' : 'USD',
             price: p.trigger_price ?? '', thesis: p.thesis, planId: p.id
           });
           return;
@@ -5458,8 +5618,8 @@
           const nt = jNormTrade(t);
           const acc = jGetAcc(nt.account_id);
           const g = nt.price * nt.qty * nt.multiplier;
-          if (nt.action === 'buy') acc.cash = Number(((Number(acc.cash) || 0) + g + nt.fee).toFixed(2));
-          else if (nt.action === 'sell') acc.cash = Number(((Number(acc.cash) || 0) - (g - nt.fee)).toFixed(2));
+          if (nt.action === 'buy') jAddCash(acc, nt.currency, g + nt.fee);
+          else if (nt.action === 'sell') jAddCash(acc, nt.currency, -(g - nt.fee));
           acc.updated_at = new Date().toISOString();
           jState.trades = jState.trades.filter(x => x.id !== id);
           jState.deleted[id] = new Date().toISOString();
