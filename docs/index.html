@@ -361,6 +361,39 @@
       border-radius: 9px; padding: 9px 14px; font-size: 12px; font-weight: 500;
       box-shadow: 0 10px 28px rgba(0,0,0,0.35);
     }
+    .j-th-sort {
+      cursor: pointer; user-select: none; white-space: nowrap;
+      transition: color 0.12s;
+    }
+    .j-th-sort:hover { color: var(--fg); }
+    .j-th-sort.active { color: var(--primary); font-weight: 600; }
+    .j-sort-ico { display: inline-block; margin-left: 3px; font-size: 10px; opacity: 0.45; }
+    .j-th-sort.active .j-sort-ico { opacity: 1; }
+    .j-donut-wrap {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 18px;
+      min-height: 196px; padding: 4px 0;
+    }
+    .j-donut-svg-box { position: relative; width: 176px; height: 176px; flex-shrink: 0; margin: 0 auto; }
+    .j-donut-center {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; pointer-events: none; text-align: center;
+      padding: 0 18px;
+    }
+    .j-donut-center-val { font-size: 15px; font-weight: 700; line-height: 1.25; }
+    .j-donut-center-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+    .j-donut-legend {
+      flex: 1; min-width: 190px; display: flex; flex-direction: column; gap: 7px;
+      max-height: 196px; overflow-y: auto; padding-right: 4px;
+    }
+    .j-donut-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12px; padding: 3px 6px; border-radius: 6px; transition: background 0.12s;
+    }
+    .j-donut-row:hover, .j-donut-row.hi { background: var(--card-hover); }
+    .j-donut-lbl { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
+    .j-donut-swatch { width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; }
+    .j-donut-slice { transition: opacity 0.15s; cursor: pointer; }
+    .j-donut-slice:hover { opacity: 0.85; }
   </style>
 </head>
 <body>
@@ -1395,7 +1428,7 @@
           </div>
           <div class="kpi-val-row">
             <span id="j-kpi-net-exp" class="kpi-val mono">$0.00</span>
-            <span id="j-kpi-gross-exp" class="kpi-chg mono muted">总头寸 $0.00</span>
+            <span id="j-kpi-gross-exp" class="kpi-chg mono muted" style="white-space: nowrap;">总头寸 $0.00</span>
           </div>
           <div class="kpi-sub">
             <span id="j-kpi-long-short">多头 $0.00 · 空头 $0.00</span>
@@ -1437,41 +1470,90 @@
         <div class="card">
           <div class="chart-head" style="margin-bottom: 10px;">
             <div>
-              <h3 class="chart-title">当前持仓明细（按账户 + 标的自动加权计算成本）</h3>
+              <h3 class="chart-title">当前持仓明细（点击表头可升降序排序）</h3>
               <p class="chart-sub">每日收盘自动刷新 · 也可点上方「🔄 刷新行情」手动拉取最新价，期权/特殊标的可点「改价」</p>
             </div>
-            <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
-              <select id="j-hold-sort" class="j-select" style="width: auto; padding: 4px 8px; font-size: 12px;" title="持仓排序方式">
-                <option value="size_desc">按头寸大小 (大 → 小)</option>
-                <option value="size_asc">按头寸大小 (小 → 大)</option>
-                <option value="pnl_desc">按浮盈金额 (高 → 低)</option>
-                <option value="pnl_asc">按浮盈金额 (低 → 高)</option>
-                <option value="pct_desc">按收益率 % (高 → 低)</option>
-                <option value="pct_asc">按收益率 % (低 → 高)</option>
-                <option value="chg_desc">按当日涨跌 (高 → 低)</option>
-                <option value="ticker_asc">按标的 (A → Z)</option>
-              </select>
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+              <span id="j-hold-count" class="muted mono" style="font-size: 12px;">共 0 只</span>
               <button id="j-btn-batch-init" class="btn btn-sm">批量粘贴已有持仓</button>
             </div>
           </div>
+
+          <div class="j-filter-bar">
+            <input id="j-hf-search" class="j-input" type="text" placeholder="筛选标的 / 账户 / 逻辑..." />
+            <select id="j-hf-side" class="j-select">
+              <option value="all">全部方向</option>
+              <option value="long">仅多头</option>
+              <option value="short">仅空头</option>
+            </select>
+            <select id="j-hf-market" class="j-select">
+              <option value="all">全部市场</option>
+              <option value="美股正股">美股正股</option>
+              <option value="美股期权">美股期权</option>
+              <option value="ETF">ETF</option>
+              <option value="港股">港股</option>
+              <option value="A股">A股</option>
+              <option value="其他">其他</option>
+            </select>
+            <select id="j-hf-pnl" class="j-select">
+              <option value="all">全部盈亏</option>
+              <option value="win">仅浮盈</option>
+              <option value="loss">仅浮亏</option>
+            </select>
+          </div>
+
           <div class="table-wrap">
             <table>
               <thead>
-                <tr>
-                  <th>账户</th>
-                  <th>标的 / 品种</th>
-                  <th class="text-right">持仓数量</th>
-                  <th class="text-right">持仓均价</th>
-                  <th class="text-right">最新价 / 日涨跌</th>
-                  <th class="text-right">总成本</th>
-                  <th class="text-right">当前市值 / 敞口</th>
-                  <th class="text-right">浮动盈亏 / 收益率</th>
+                <tr id="j-holdings-head">
+                  <th class="j-th-sort" data-hsort="account">账户<span class="j-sort-ico">⇅</span></th>
+                  <th class="j-th-sort" data-hsort="ticker">标的 / 品种<span class="j-sort-ico">⇅</span></th>
+                  <th class="text-right j-th-sort" data-hsort="qty">持仓数量<span class="j-sort-ico">⇅</span></th>
+                  <th class="text-right j-th-sort" data-hsort="avgCost">持仓均价<span class="j-sort-ico">⇅</span></th>
+                  <th class="text-right j-th-sort" data-hsort="chgPct">最新价 / 日涨跌<span class="j-sort-ico">⇅</span></th>
+                  <th class="text-right j-th-sort" data-hsort="absCost">总成本<span class="j-sort-ico">⇅</span></th>
+                  <th class="text-right j-th-sort active" data-hsort="size">当前市值 / 敞口<span class="j-sort-ico">↓</span></th>
+                  <th class="text-right j-th-sort" data-hsort="pnl">浮动盈亏<span class="j-sort-ico">⇅</span></th>
+                  <th class="text-right j-th-sort" data-hsort="pct">收益率%<span class="j-sort-ico">⇅</span></th>
                   <th>买入核心逻辑</th>
                   <th class="text-right">操作</th>
                 </tr>
               </thead>
               <tbody id="j-holdings-body"></tbody>
             </table>
+          </div>
+        </div>
+
+        <!-- 资产配置与仓位结构饼图 -->
+        <div class="grid-2">
+          <div class="card">
+            <div class="chart-head">
+              <div>
+                <h3 class="chart-title" id="j-pie1-title">资产与头寸占比分布</h3>
+                <p class="chart-sub" id="j-pie1-sub">按折合 USD 敞口/资产计算 · 悬停扇区或图例高亮</p>
+              </div>
+              <div class="seg-group" aria-label="饼图1维度">
+                <button data-jpie1="ticker" class="seg-btn active">按标的</button>
+                <button data-jpie1="structure" class="seg-btn">多空与现金</button>
+                <button data-jpie1="account" class="seg-btn">按账户</button>
+              </div>
+            </div>
+            <div id="j-pie1-box" class="j-donut-wrap"></div>
+          </div>
+
+          <div class="card">
+            <div class="chart-head">
+              <div>
+                <h3 class="chart-title" id="j-pie2-title">市场与币种结构</h3>
+                <p class="chart-sub" id="j-pie2-sub">按总敞口 / 资产币种统计（折合 USD）</p>
+              </div>
+              <div class="seg-group" aria-label="饼图2维度">
+                <button data-jpie2="market" class="seg-btn active">按市场</button>
+                <button data-jpie2="currency" class="seg-btn">按币种</button>
+                <button data-jpie2="side" class="seg-btn">多空敞口</button>
+              </div>
+            </div>
+            <div id="j-pie2-box" class="j-donut-wrap"></div>
           </div>
         </div>
 
@@ -4158,7 +4240,10 @@
       accountFilter: 'all',
       subTab: 'portfolio',
       chartMode: 'nav',
-      holdSort: 'size_desc',
+      holdSortCol: 'size',
+      holdSortDir: 'desc',
+      pie1Mode: 'ticker',
+      pie2Mode: 'market',
       dim: 'tag',
       expandedId: null,
       editingMacro: null
@@ -4892,25 +4977,112 @@
       const planBadge = document.getElementById('j-plan-badge');
       if (planBadge) planBadge.textContent = watchingPlans.length ? `(${watchingPlans.length})` : '';
 
-      // 持仓排序
-      const sortedHoldings = [...holdings].sort((a, b) => {
-        switch (jState.holdSort) {
-          case 'size_asc': return a.absMarketValueUsd - b.absMarketValueUsd;
-          case 'pnl_desc': return b.unrealPnlUsd - a.unrealPnlUsd;
-          case 'pnl_asc': return a.unrealPnlUsd - b.unrealPnlUsd;
-          case 'pct_desc': return b.unrealPct - a.unrealPct;
-          case 'pct_asc': return a.unrealPct - b.unrealPct;
-          case 'chg_desc': return (b.chgPct ?? -999) - (a.chgPct ?? -999);
-          case 'ticker_asc': return a.ticker.localeCompare(b.ticker);
-          case 'size_desc':
-          default: return b.absMarketValueUsd - a.absMarketValueUsd;
+      // 渲染 SVG 环形图（饼图）通用工具
+      const J_PIE_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#a855f7', '#06b6d4', '#ec4899', '#84cc16', '#f97316', '#6366f1', '#64748b'];
+      const renderDonut = (boxId, rawItems, centerVal, centerSub) => {
+        const box = document.getElementById(boxId);
+        if (!box) return;
+        const items = rawItems.filter(x => x.val > 0.005).sort((a, b) => b.val - a.val);
+        const total = items.reduce((s, x) => s + x.val, 0);
+        if (!items.length || total <= 0) {
+          box.innerHTML = `<div class="muted" style="width:100%; text-align:center; padding: 54px 12px; font-size:12px;">暂无数据可绘制饼图</div>`;
+          return;
+        }
+        const r = 64, cx = 90, cy = 90, circ = 2 * Math.PI * r;
+        let acc = 0;
+        const slicesHtml = items.map((it, idx) => {
+          const frac = it.val / total;
+          const dash = Math.max(0.5, frac * circ - (items.length > 1 ? 1.5 : 0));
+          const offset = -acc * circ;
+          acc += frac;
+          const col = it.color || J_PIE_COLORS[idx % J_PIE_COLORS.length];
+          return `<circle class="j-donut-slice" data-pidx="${idx}" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${col}" stroke-width="24" stroke-dasharray="${dash.toFixed(2)} ${(circ - dash).toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}" transform="rotate(-90 ${cx} ${cy})"><title>${jEsc(it.label)}: ${jFmtMoney(it.val, 'USD', false)} (${(frac * 100).toFixed(1)}%)</title></circle>`;
+        }).join('');
+        const legendHtml = items.map((it, idx) => {
+          const pct = (it.val / total) * 100;
+          const col = it.color || J_PIE_COLORS[idx % J_PIE_COLORS.length];
+          return `
+            <div class="j-donut-row" data-pidx="${idx}">
+              <span class="j-donut-lbl">
+                <span class="j-donut-swatch" style="background:${col};"></span>
+                <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${jEsc(it.label)}</span>
+              </span>
+              <span class="mono" style="white-space:nowrap;">
+                <b>${pct.toFixed(1)}%</b> <span class="muted" style="font-size:11px;">${jFmtMoney(it.val, 'USD', false)}</span>
+              </span>
+            </div>`;
+        }).join('');
+        box.innerHTML = `
+          <div class="j-donut-svg-box">
+            <svg viewBox="0 0 180 180" width="176" height="176">${slicesHtml}</svg>
+            <div class="j-donut-center">
+              <div class="j-donut-center-val mono">${jEsc(centerVal)}</div>
+              <div class="j-donut-center-sub">${jEsc(centerSub)}</div>
+            </div>
+          </div>
+          <div class="j-donut-legend">${legendHtml}</div>`;
+        // 悬停联动高亮
+        const hi = (idx, on) => {
+          box.querySelectorAll(`[data-pidx="${idx}"]`).forEach(el => {
+            if (el.classList.contains('j-donut-row')) el.classList.toggle('hi', on);
+            else el.style.opacity = on ? '0.82' : '1';
+          });
+        };
+        box.querySelectorAll('[data-pidx]').forEach(el => {
+          el.addEventListener('mouseenter', () => hi(el.dataset.pidx, true));
+          el.addEventListener('mouseleave', () => hi(el.dataset.pidx, false));
+        });
+      };
+
+      // 持仓筛选
+      const hfQ = (document.getElementById('j-hf-search')?.value || '').trim().toLowerCase();
+      const hfSide = document.getElementById('j-hf-side')?.value || 'all';
+      const hfMkt = document.getElementById('j-hf-market')?.value || 'all';
+      const hfPnl = document.getElementById('j-hf-pnl')?.value || 'all';
+      const filteredHoldings = holdings.filter(h => {
+        if (hfSide === 'long' && h.isShort) return false;
+        if (hfSide === 'short' && !h.isShort) return false;
+        if (hfMkt !== 'all' && h.market !== hfMkt) return false;
+        if (hfPnl === 'win' && h.unrealPnl <= 0) return false;
+        if (hfPnl === 'loss' && h.unrealPnl >= 0) return false;
+        if (hfQ) {
+          const hay = [h.ticker, h.market, h.currency, jGetAcc(h.account_id).name, h.lastThesis].join(' ').toLowerCase();
+          if (!hay.includes(hfQ)) return false;
+        }
+        return true;
+      });
+
+      // 表头点击排序
+      const dirSign = jState.holdSortDir === 'asc' ? 1 : -1;
+      const sortedHoldings = [...filteredHoldings].sort((a, b) => {
+        switch (jState.holdSortCol) {
+          case 'account': return dirSign * jGetAcc(a.account_id).name.localeCompare(jGetAcc(b.account_id).name);
+          case 'ticker': return dirSign * a.ticker.localeCompare(b.ticker);
+          case 'qty': return dirSign * (a.qty - b.qty);
+          case 'avgCost': return dirSign * (jToUsd(a.avgCost, a.currency) - jToUsd(b.avgCost, b.currency));
+          case 'chgPct': return dirSign * ((a.chgPct ?? -999) - (b.chgPct ?? -999));
+          case 'absCost': return dirSign * (a.absCostUsd - b.absCostUsd);
+          case 'pnl': return dirSign * (a.unrealPnlUsd - b.unrealPnlUsd);
+          case 'pct': return dirSign * (a.unrealPct - b.unrealPct);
+          case 'size':
+          default: return dirSign * (a.absMarketValueUsd - b.absMarketValueUsd);
         }
       });
 
-      // 渲染当前持仓表（支持多头 & 空头 & 排序）
+      // 更新表头排序指示箭头
+      document.querySelectorAll('#j-holdings-head [data-hsort]').forEach(th => {
+        const isAct = th.dataset.hsort === jState.holdSortCol;
+        th.classList.toggle('active', isAct);
+        const ico = th.querySelector('.j-sort-ico');
+        if (ico) ico.textContent = isAct ? (jState.holdSortDir === 'asc' ? '↑' : '↓') : '⇅';
+      });
+      const hcEl = document.getElementById('j-hold-count');
+      if (hcEl) hcEl.textContent = filteredHoldings.length === holdings.length ? `共 ${holdings.length} 只` : `显示 ${filteredHoldings.length} / 共 ${holdings.length} 只`;
+
+      // 渲染当前持仓表（11 列：多空 + 独立浮盈与收益率列）
       const hBody = document.getElementById('j-holdings-body');
       if (!sortedHoldings.length) {
-        hBody.innerHTML = `<tr><td colspan="10" class="muted" style="text-align:center; padding: 28px 12px;">当前账户暂无持仓。点击上方「+ 录入已有持仓」或「批量粘贴已有持仓」即可导入你现有的仓位（空头数量填负数）。</td></tr>`;
+        hBody.innerHTML = `<tr><td colspan="11" class="muted" style="text-align:center; padding: 28px 12px;">${holdings.length ? '没有符合筛选条件的持仓。' : '当前账户暂无持仓。点击上方「+ 录入已有持仓」或「批量粘贴已有持仓」即可导入（空头数量填负数）。'}</td></tr>`;
       } else {
         hBody.innerHTML = sortedHoldings.map(h => {
           const acc = jGetAcc(h.account_id);
@@ -4946,11 +5118,9 @@
                 <div>${jFmtMoney(h.marketValue, cur, false)}</div>
                 <div class="muted" style="font-size:10px;">敞口 ${weightPct.toFixed(1)}%</div>
               </td>
-              <td class="text-right mono">
-                <div style="font-weight:700; color:${col};">${jFmtMoney(h.unrealPnl, cur, true)}</div>
-                <div style="font-size:11px; color:${col};">${h.unrealPct >= 0 ? '+' : ''}${h.unrealPct.toFixed(2)}%</div>
-              </td>
-              <td style="max-width: 210px; font-size:11px; color:var(--muted);">${jEsc((h.lastThesis || '').slice(0, 60))}${(h.lastThesis || '').length > 60 ? '…' : ''}</td>
+              <td class="text-right mono" style="font-weight:700; color:${col};">${jFmtMoney(h.unrealPnl, cur, true)}</td>
+              <td class="text-right mono" style="font-weight:600; color:${col};">${h.unrealPct >= 0 ? '+' : ''}${h.unrealPct.toFixed(2)}%</td>
+              <td style="max-width: 190px; font-size:11px; color:var(--muted);">${jEsc((h.lastThesis || '').slice(0, 50))}${(h.lastThesis || '').length > 50 ? '…' : ''}</td>
               <td class="text-right" style="white-space:nowrap;">
                 ${actionsHtml}
                 <button class="btn btn-sm" data-jeditholding="${jEsc(h.account_id)}|${jEsc(h.ticker)}" title="修改该持仓的成本、数量、账户或逻辑">编辑</button>
@@ -4958,6 +5128,59 @@
               </td>
             </tr>`;
         }).join('');
+      }
+
+      // 渲染饼图 1：资产与头寸占比分布
+      if (jState.pie1Mode === 'ticker') {
+        const byTkr = new Map();
+        holdings.forEach(h => {
+          const lbl = h.isShort ? `${h.ticker} (空)` : h.ticker;
+          byTkr.set(lbl, (byTkr.get(lbl) || 0) + h.absMarketValueUsd);
+        });
+        const sortedTkr = Array.from(byTkr.entries()).map(([label, val]) => ({ label, val })).sort((a, b) => b.val - a.val);
+        const top = sortedTkr.slice(0, 8);
+        const rest = sortedTkr.slice(8).reduce((s, x) => s + x.val, 0);
+        if (rest > 0.01) top.push({ label: '其他持仓', val: rest, color: '#64748b' });
+        if (totalCashEqUsd > 0.01) top.push({ label: '可用现金 (USD+HKD)', val: totalCashEqUsd, color: '#475569' });
+        renderDonut('j-pie1-box', top, jFmtMoney(grossExposureUsd + totalCashEqUsd, 'USD', false), '总敞口 + 现金');
+      } else if (jState.pie1Mode === 'structure') {
+        const items = [
+          { label: '多头持仓 (Long)', val: longMVUsd, color: '#10b981' },
+          { label: '空头敞口 (|Short|)', val: shortMVUsd, color: '#ef4444' },
+          { label: '美元现金 (USD)', val: Math.max(0, totalCashUsd), color: '#3b82f6' },
+          { label: '港币现金 (折USD)', val: Math.max(0, jToUsd(totalCashHkd, 'HKD')), color: '#f59e0b' }
+        ];
+        renderDonut('j-pie1-box', items, jFmtMoney(totalNAV, 'USD', false), '总资产 NAV');
+      } else {
+        const accItems = jState.accounts.map((a, idx) => {
+          const p = jComputePortfolio(jState.trades, a.id);
+          const cashEq = jGetCash(a, 'USD') + jToUsd(jGetCash(a, 'HKD'), 'HKD');
+          const netMv = p.holdings.reduce((s, h) => s + h.marketValueUsd, 0);
+          return { label: a.name, val: Math.max(0, cashEq + netMv), color: J_PIE_COLORS[idx % J_PIE_COLORS.length] };
+        });
+        renderDonut('j-pie1-box', accItems, `${jState.accounts.length} 个账户`, '各账户净资产');
+      }
+
+      // 渲染饼图 2：市场与币种结构
+      if (jState.pie2Mode === 'market') {
+        const byMkt = new Map();
+        holdings.forEach(h => byMkt.set(h.market || '其他', (byMkt.get(h.market || '其他') || 0) + h.absMarketValueUsd));
+        const items = Array.from(byMkt.entries()).map(([label, val]) => ({ label, val }));
+        renderDonut('j-pie2-box', items, jFmtMoney(grossExposureUsd, 'USD', false), '总头寸 (Gross)');
+      } else if (jState.pie2Mode === 'currency') {
+        const usdHold = holdings.filter(h => (h.currency || 'USD') === 'USD').reduce((s, h) => s + h.absMarketValueUsd, 0);
+        const hkdHold = holdings.filter(h => h.currency === 'HKD').reduce((s, h) => s + h.absMarketValueUsd, 0);
+        const items = [
+          { label: '美元资产 (持仓+现金)', val: usdHold + Math.max(0, totalCashUsd), color: '#3b82f6' },
+          { label: '港币资产 (折USD)', val: hkdHold + Math.max(0, jToUsd(totalCashHkd, 'HKD')), color: '#f59e0b' }
+        ];
+        renderDonut('j-pie2-box', items, `1:${fxRate.toFixed(2)}`, 'USD / HKD 分布');
+      } else {
+        const items = [
+          { label: '多头敞口 (Long)', val: longMVUsd, color: '#10b981' },
+          { label: '空头敞口 (|Short|)', val: shortMVUsd, color: '#ef4444' }
+        ];
+        renderDonut('j-pie2-box', items, grossExposureUsd > 0 ? `${((longMVUsd / grossExposureUsd) * 100).toFixed(0)}% 多` : '--', '多空敞口比');
       }
 
       // 渲染每日净值曲线 或 累计已实现盈亏曲线
@@ -5862,9 +6085,38 @@
       });
 
       // 持仓排序、曲线模式切换、归因维度与筛选
-      document.getElementById('j-hold-sort').addEventListener('change', (e) => {
-        jState.holdSort = e.target.value;
+      // 持仓表头点击排序
+      document.getElementById('j-holdings-head').addEventListener('click', (e) => {
+        const th = e.target.closest('[data-hsort]');
+        if (!th) return;
+        const col = th.dataset.hsort;
+        if (jState.holdSortCol === col) {
+          jState.holdSortDir = jState.holdSortDir === 'desc' ? 'asc' : 'desc';
+        } else {
+          jState.holdSortCol = col;
+          jState.holdSortDir = (col === 'account' || col === 'ticker') ? 'asc' : 'desc';
+        }
         renderJournal();
+      });
+      // 持仓筛选条
+      ['j-hf-search', 'j-hf-side', 'j-hf-market', 'j-hf-pnl'].forEach(id => {
+        document.getElementById(id).addEventListener('input', renderJournal);
+        document.getElementById(id).addEventListener('change', renderJournal);
+      });
+      // 饼图 1 & 2 维度切换
+      document.querySelectorAll('[data-jpie1]').forEach(b => {
+        b.addEventListener('click', () => {
+          jState.pie1Mode = b.dataset.jpie1;
+          document.querySelectorAll('[data-jpie1]').forEach(x => x.classList.toggle('active', x === b));
+          renderJournal();
+        });
+      });
+      document.querySelectorAll('[data-jpie2]').forEach(b => {
+        b.addEventListener('click', () => {
+          jState.pie2Mode = b.dataset.jpie2;
+          document.querySelectorAll('[data-jpie2]').forEach(x => x.classList.toggle('active', x === b));
+          renderJournal();
+        });
       });
       document.querySelectorAll('[data-jchart]').forEach(b => {
         b.addEventListener('click', () => {
