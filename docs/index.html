@@ -266,6 +266,101 @@
       height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center;
       text-align: center; color: var(--muted); font-size: 12px; gap: 4px; padding: 12px;
     }
+
+    /* Trading Journal Module */
+    .btn-primary {
+      background: var(--primary); color: var(--primary-fg); border-color: var(--primary); font-weight: 600;
+    }
+    .btn-primary:hover { filter: brightness(1.08); background: var(--primary); }
+    .btn-danger { color: var(--error); border-color: rgba(239, 68, 68, 0.35); }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.12); }
+    .btn-sm { padding: 3px 8px; font-size: 11px; border-radius: 6px; }
+    .j-input, .j-select, .j-textarea {
+      width: 100%; background: var(--bg); color: var(--fg);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 7px 10px; font-size: 13px; font-family: inherit;
+      outline: none; transition: border-color 0.15s;
+    }
+    .j-input:focus, .j-select:focus, .j-textarea:focus { border-color: var(--primary); }
+    .j-textarea { min-height: 72px; resize: vertical; line-height: 1.5; }
+    .j-label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; font-weight: 500; }
+    .j-form-grid { display: grid; grid-template-columns: 1fr; gap: 11px; }
+    @media (min-width: 640px) { .j-form-grid { grid-template-columns: repeat(2, 1fr); } }
+    .j-form-grid-3 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 640px) { .j-form-grid-3 { grid-template-columns: repeat(3, 1fr); } }
+    .j-span-2 { grid-column: 1 / -1; }
+    .j-filter-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+    .j-filter-bar .j-input { max-width: 220px; padding: 5px 10px; font-size: 12px; }
+    .j-filter-bar .j-select { width: auto; padding: 5px 8px; font-size: 12px; }
+    .j-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      border: 1px solid var(--border); white-space: nowrap;
+    }
+    .j-badge-long { color: var(--success); border-color: rgba(16, 185, 129, 0.35); background: rgba(16, 185, 129, 0.1); }
+    .j-badge-short { color: var(--error); border-color: rgba(239, 68, 68, 0.35); background: rgba(239, 68, 68, 0.1); }
+    .j-badge-open { color: var(--warning); border-color: rgba(245, 158, 11, 0.4); background: rgba(245, 158, 11, 0.1); }
+    .j-tag {
+      display: inline-block; padding: 2px 7px; border-radius: 5px; font-size: 11px;
+      background: var(--bg); border: 1px solid var(--border); color: var(--muted);
+      margin: 1px 3px 1px 0; white-space: nowrap;
+    }
+    .j-chip-btn {
+      cursor: pointer; padding: 3px 8px; border-radius: 6px; font-size: 11px;
+      background: var(--bg); border: 1px solid var(--border); color: var(--muted);
+      transition: all 0.12s;
+    }
+    .j-chip-btn:hover { color: var(--fg); border-color: var(--primary); }
+    .j-chip-btn.active { background: rgba(59, 130, 246, 0.15); color: var(--primary); border-color: var(--primary); }
+    .j-macro-snap {
+      background: var(--bg); border: 1px dashed var(--border); border-radius: 8px;
+      padding: 9px 11px; font-size: 11px; color: var(--muted); line-height: 1.6;
+    }
+    .j-macro-snap b { color: var(--fg); }
+    .j-pnl-preview {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 9px 12px; font-size: 12px;
+    }
+    .j-bar-list { display: flex; flex-direction: column; gap: 9px; max-height: 220px; overflow-y: auto; padding-right: 4px; }
+    .j-bar-item { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+    .j-bar-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .j-bar-track { height: 6px; border-radius: 999px; background: var(--bg); overflow: hidden; }
+    .j-bar-fill { height: 100%; border-radius: 999px; }
+    .j-row-clickable { cursor: pointer; transition: background 0.12s; }
+    .j-row-clickable:hover { background: var(--card-hover); }
+    .j-detail-row td { background: var(--bg); padding: 12px 14px; font-size: 12px; }
+    .j-modal-backdrop {
+      position: fixed; inset: 0; z-index: 1000;
+      background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(2px);
+      display: flex; align-items: center; justify-content: center; padding: 14px;
+    }
+    .j-modal {
+      width: 100%; max-width: 660px; max-height: 90vh; overflow-y: auto;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px 20px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .j-modal-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    .j-modal-head h3 { margin: 0; font-size: 15px; font-weight: 700; }
+    .j-modal-foot {
+      display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap;
+      padding-top: 14px; margin-top: 14px; border-top: 1px solid var(--border);
+    }
+    .j-steps {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+      padding: 10px 12px; font-size: 12px; color: var(--muted); line-height: 1.7;
+    }
+    .j-steps ol { margin: 4px 0 0; padding-left: 18px; }
+    .j-steps code { background: var(--card); padding: 1px 5px; border-radius: 4px; border: 1px solid var(--border); color: var(--fg); }
+    .j-toast {
+      position: fixed; bottom: 20px; right: 20px; z-index: 1200;
+      background: var(--card); color: var(--fg); border: 1px solid var(--border);
+      border-radius: 9px; padding: 9px 14px; font-size: 12px; font-weight: 500;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.35);
+    }
   </style>
 </head>
 <body>
@@ -295,6 +390,7 @@
         <button data-tab="ai_risk" class="tab-btn">AI 风险 AI Risk</button>
         <button data-tab="ai_capex" class="tab-btn">AI Capex 资本开支</button>
         <button data-tab="ashare" class="tab-btn">A股 A-Share</button>
+        <button data-tab="journal" class="tab-btn">交易复盘 Journal</button>
         <button data-tab="breadth" class="tab-btn">市场宽度 Breadth<span class="tab-tag">规划中</span></button>
       </nav>
     </header>
@@ -1239,6 +1335,180 @@
       </div>
     </section>
 
+    <!-- ==================== 模块 6：交易复盘 Journal ==================== -->
+    <section id="view-journal" class="hidden stack">
+      <!-- 顶部云同步与操作条 -->
+      <div class="card ctrl-bar">
+        <div class="regime-wrap">
+          <span class="regime-badge" id="j-sync-pill">
+            <span id="j-sync-dot" class="dot" style="background: var(--muted);"></span>
+            <span id="j-sync-text">本地模式（未配置云同步）</span>
+          </span>
+          <span id="j-sync-repo-hint" class="muted mono" style="font-size: 11px;">kaiqijin2001/us-macro-journal-data</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 7px; flex-wrap: wrap;">
+          <button id="j-btn-new" class="btn btn-primary">+ 记录交易</button>
+          <button id="j-btn-sync" class="btn" title="从 GitHub 私有仓库拉取并合并最新数据">立即同步</button>
+          <button id="j-btn-settings" class="btn" title="配置 GitHub 私有仓库 Token">云同步设置</button>
+          <button id="j-btn-export-csv" class="btn" title="导出为 CSV 表格">导出 CSV</button>
+          <button id="j-btn-export-json" class="btn" title="导出 JSON 备份">导出 JSON</button>
+          <button id="j-btn-import-json" class="btn" title="从 JSON 文件导入并合并">导入 JSON</button>
+          <input id="j-file-import" type="file" accept=".json,application/json" class="hidden" />
+        </div>
+      </div>
+
+      <!-- 核心统计 KPI -->
+      <div class="grid-kpi">
+        <div class="card">
+          <div class="kpi-head">
+            <span>累计已实现盈亏</span>
+            <span id="j-kpi-currency" class="mono">USD</span>
+          </div>
+          <div class="kpi-val-row">
+            <span id="j-kpi-pnl" class="kpi-val mono">$0.00</span>
+            <span id="j-kpi-month" class="kpi-chg mono muted">本月 --</span>
+          </div>
+          <div class="kpi-sub">
+            <span id="j-kpi-count">已平仓 0 笔 · 持仓中 0 笔</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-head">
+            <span>胜率 Win Rate</span>
+            <span id="j-kpi-wl" class="mono">0W / 0L</span>
+          </div>
+          <div class="kpi-val-row">
+            <span id="j-kpi-winrate" class="kpi-val mono">--</span>
+            <span id="j-kpi-avg-hold" class="kpi-chg mono muted">均持 -- 天</span>
+          </div>
+          <div class="bar-bg"><div id="j-kpi-winbar" class="bar-fill" style="width: 0%; background: var(--success);"></div></div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-head">
+            <span>盈亏比 &amp; 利润因子</span>
+            <span class="mono">Payoff / PF</span>
+          </div>
+          <div class="kpi-val-row">
+            <span id="j-kpi-payoff" class="kpi-val mono">--</span>
+            <span id="j-kpi-pf" class="kpi-chg mono muted">PF --</span>
+          </div>
+          <div class="kpi-sub">
+            <span id="j-kpi-avg-wl">均盈 -- / 均亏 --</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-head">
+            <span>最大回撤 &amp; 均笔盈亏</span>
+            <span class="mono">Risk</span>
+          </div>
+          <div class="kpi-val-row">
+            <span id="j-kpi-dd" class="kpi-val mono" style="color: var(--error);">$0.00</span>
+            <span id="j-kpi-avg-pnl" class="kpi-chg mono muted">均笔 --</span>
+          </div>
+          <div class="kpi-sub">
+            <span id="j-kpi-disc">平均纪律评分 -- / 5</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 收益曲线 + 维度拆解 -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="chart-head">
+            <div>
+              <h3 class="chart-title">累计已实现盈亏曲线 (Equity Curve)</h3>
+              <p class="chart-sub">按平仓日期累计 · 悬停查看每笔变动（按当前筛选币种/条件统计）</p>
+            </div>
+            <span id="j-eq-latest" class="mono" style="font-size: 12px; font-weight: 600;">--</span>
+          </div>
+          <div class="canvas-box">
+            <canvas id="chart-j-equity"></canvas>
+            <div id="tip-j-equity" class="tooltip hidden"></div>
+            <div id="j-eq-empty" class="gex-empty-chart hidden">
+              <div>至少需要 2 笔已平仓交易才会绘制收益曲线</div>
+              <div style="opacity: 0.75;">点击右上角「+ 记录交易」开始建立你的交易复盘记录</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="chart-head">
+            <div>
+              <h3 class="chart-title">盈亏与胜率归因拆解</h3>
+              <p class="chart-sub">识别最赚钱的策略、标的或情绪状态</p>
+            </div>
+            <div class="seg-group" aria-label="归因维度">
+              <button data-jdim="tag" class="seg-btn active">策略标签</button>
+              <button data-jdim="ticker" class="seg-btn">标的</button>
+              <button data-jdim="market" class="seg-btn">市场</button>
+              <button data-jdim="emotion" class="seg-btn">情绪</button>
+            </div>
+          </div>
+          <div id="j-breakdown" class="j-bar-list"></div>
+        </div>
+      </div>
+
+      <!-- 交易记录明细表 -->
+      <div class="card">
+        <div class="chart-head" style="margin-bottom: 10px;">
+          <div>
+            <h3 class="chart-title">交易记录明细</h3>
+            <p class="chart-sub">点击任意一行可展开查看完整入场逻辑、复盘心得与当时宏观快照</p>
+          </div>
+          <span id="j-table-count" class="muted mono" style="font-size: 12px;">共 0 笔</span>
+        </div>
+
+        <div class="j-filter-bar">
+          <input id="j-f-search" class="j-input" type="text" placeholder="搜索标的 / 标签 / 笔记..." />
+          <select id="j-f-market" class="j-select">
+            <option value="all">全部市场</option>
+            <option value="美股正股">美股正股</option>
+            <option value="美股期权">美股期权</option>
+            <option value="ETF">ETF</option>
+            <option value="A股">A股</option>
+            <option value="其他">其他</option>
+          </select>
+          <select id="j-f-status" class="j-select">
+            <option value="all">全部状态</option>
+            <option value="closed">已平仓</option>
+            <option value="open">持仓中</option>
+          </select>
+          <select id="j-f-result" class="j-select">
+            <option value="all">全部盈亏</option>
+            <option value="win">仅盈利</option>
+            <option value="loss">仅亏损</option>
+          </select>
+          <select id="j-f-dir" class="j-select">
+            <option value="all">全部方向</option>
+            <option value="long">做多 Long</option>
+            <option value="short">做空 Short</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>日期</th>
+                <th>标的 / 市场</th>
+                <th>方向 / 状态</th>
+                <th class="text-right">开仓 → 平仓</th>
+                <th class="text-right">数量</th>
+                <th class="text-right">净盈亏 / 收益率</th>
+                <th>策略 &amp; 情绪</th>
+                <th>宏观背景</th>
+                <th class="text-right">操作</th>
+              </tr>
+            </thead>
+            <tbody id="j-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <!-- ==================== 规划中模块占位 ==================== -->
     <section id="view-placeholder" class="hidden">
       <div class="card center-box">
@@ -1255,6 +1525,218 @@
       <span>Powered by FRED, Yahoo Finance, Eastmoney, DTCC, Bloomberg Uploads &amp; GitHub Actions</span>
     </footer>
   </div>
+
+  <!-- 交易录入/编辑弹窗 -->
+  <div id="j-trade-modal" class="j-modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="j-modal">
+      <div class="j-modal-head">
+        <h3 id="j-modal-title">记录一笔交易</h3>
+        <button id="j-modal-close" class="btn btn-sm">关闭</button>
+      </div>
+      <form id="j-trade-form" class="stack" style="gap: 12px;">
+        <input type="hidden" id="jf-id" />
+        <div class="j-form-grid-3">
+          <div>
+            <label class="j-label" for="jf-ticker">标的 Ticker *</label>
+            <input id="jf-ticker" class="j-input mono" type="text" required placeholder="如 NVDA / SPY / QQQ 2606C550" />
+          </div>
+          <div>
+            <label class="j-label" for="jf-market">市场 / 品种</label>
+            <select id="jf-market" class="j-select">
+              <option value="美股正股">美股正股</option>
+              <option value="美股期权">美股期权</option>
+              <option value="ETF">ETF</option>
+              <option value="A股">A股</option>
+              <option value="其他">其他</option>
+            </select>
+          </div>
+          <div>
+            <label class="j-label" for="jf-currency">币种</label>
+            <select id="jf-currency" class="j-select">
+              <option value="USD">USD ($)</option>
+              <option value="CNY">CNY (¥)</option>
+              <option value="HKD">HKD (HK$)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="j-form-grid-3">
+          <div>
+            <label class="j-label" for="jf-dir">方向</label>
+            <select id="jf-dir" class="j-select">
+              <option value="long">做多 Long</option>
+              <option value="short">做空 Short</option>
+            </select>
+          </div>
+          <div>
+            <label class="j-label" for="jf-status">状态</label>
+            <select id="jf-status" class="j-select">
+              <option value="closed">已平仓 Closed</option>
+              <option value="open">持仓中 Open</option>
+            </select>
+          </div>
+          <div>
+            <label class="j-label" for="jf-emotion">交易情绪 / 纪律评分</label>
+            <div style="display: flex; gap: 6px;">
+              <select id="jf-emotion" class="j-select" style="flex: 1;">
+                <option value="冷静">冷静</option>
+                <option value="自信">自信</option>
+                <option value="犹豫">犹豫</option>
+                <option value="FOMO">FOMO</option>
+                <option value="贪婪">贪婪</option>
+                <option value="恐慌">恐慌</option>
+              </select>
+              <select id="jf-score" class="j-select mono" style="width: 68px;" title="执行纪律评分 (1-5)">
+                <option value="5">5分</option>
+                <option value="4" selected>4分</option>
+                <option value="3">3分</option>
+                <option value="2">2分</option>
+                <option value="1">1分</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="j-form-grid">
+          <div>
+            <label class="j-label" for="jf-entry-date">开仓日期 *</label>
+            <input id="jf-entry-date" class="j-input mono" type="date" required />
+          </div>
+          <div>
+            <label class="j-label" for="jf-exit-date">平仓日期（持仓中可留空）</label>
+            <input id="jf-exit-date" class="j-input mono" type="date" />
+          </div>
+          <div>
+            <label class="j-label" for="jf-entry-price">开仓均价 *</label>
+            <input id="jf-entry-price" class="j-input mono" type="number" step="any" min="0" required placeholder="0.00" />
+          </div>
+          <div>
+            <label class="j-label" for="jf-exit-price">平仓均价（持仓中可留空）</label>
+            <input id="jf-exit-price" class="j-input mono" type="number" step="any" min="0" placeholder="0.00" />
+          </div>
+        </div>
+
+        <div class="j-form-grid-3">
+          <div>
+            <label class="j-label" for="jf-qty">数量（股 / 张）*</label>
+            <input id="jf-qty" class="j-input mono" type="number" step="any" min="0" required placeholder="100" />
+          </div>
+          <div>
+            <label class="j-label" for="jf-mult">合约乘数（期权通常 100）</label>
+            <input id="jf-mult" class="j-input mono" type="number" step="1" min="1" value="1" />
+          </div>
+          <div>
+            <label class="j-label" for="jf-fee">手续费 / 佣金</label>
+            <input id="jf-fee" class="j-input mono" type="number" step="any" min="0" value="0" />
+          </div>
+        </div>
+
+        <!-- 实时盈亏预览 -->
+        <div class="j-pnl-preview">
+          <span class="muted">实时测算：</span>
+          <span id="jf-preview-cost" class="mono muted">成本 --</span>
+          <span id="jf-preview-pnl" class="mono" style="font-weight: 700;">净盈亏 --</span>
+          <span id="jf-preview-ret" class="mono" style="font-weight: 600;">收益率 --</span>
+        </div>
+
+        <!-- 策略标签 -->
+        <div>
+          <label class="j-label" for="jf-tags">策略标签（逗号分隔，或点击快捷标签）</label>
+          <input id="jf-tags" class="j-input" type="text" placeholder="例如：流动性顺风, 财报博弈" />
+          <div id="jf-tag-chips" style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px;">
+            <button type="button" class="j-chip-btn" data-addtag="流动性顺风">流动性顺风</button>
+            <button type="button" class="j-chip-btn" data-addtag="趋势突破">趋势突破</button>
+            <button type="button" class="j-chip-btn" data-addtag="财报博弈">财报博弈</button>
+            <button type="button" class="j-chip-btn" data-addtag="均值回归">均值回归</button>
+            <button type="button" class="j-chip-btn" data-addtag="事件驱动">事件驱动</button>
+            <button type="button" class="j-chip-btn" data-addtag="对冲保护">对冲保护</button>
+            <button type="button" class="j-chip-btn" data-addtag="Gamma挤压">Gamma挤压</button>
+          </div>
+        </div>
+
+        <!-- 自动附带宏观快照 -->
+        <div>
+          <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; cursor: pointer; margin-bottom: 6px;">
+            <input id="jf-attach-macro" type="checkbox" checked />
+            <span>附带当前看板宏观快照（方便事后复盘不同宏观环境下的胜率）</span>
+          </label>
+          <div id="jf-macro-preview" class="j-macro-snap">正在读取当前宏观指标...</div>
+        </div>
+
+        <div class="j-form-grid">
+          <div>
+            <label class="j-label" for="jf-thesis">入场逻辑 &amp; 计划（止盈 / 止损位）</label>
+            <textarea id="jf-thesis" class="j-textarea" placeholder="为什么开仓？核心催化剂、宏观配合与风控计划..."></textarea>
+          </div>
+          <div>
+            <label class="j-label" for="jf-review">出场复盘 &amp; 经验教训</label>
+            <textarea id="jf-review" class="j-textarea" placeholder="是否按计划执行？哪里做得好，下次如何改进..."></textarea>
+          </div>
+        </div>
+
+        <div class="j-modal-foot">
+          <button type="button" id="j-modal-cancel" class="btn">取消</button>
+          <button type="submit" class="btn btn-primary">保存并同步到云端</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- GitHub 私有仓库云同步设置弹窗 -->
+  <div id="j-sync-modal" class="j-modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="j-modal" style="max-width: 560px;">
+      <div class="j-modal-head">
+        <h3>GitHub 私有仓库云同步设置</h3>
+        <button id="j-sync-close" class="btn btn-sm">关闭</button>
+      </div>
+      <div class="stack" style="gap: 12px;">
+        <div class="j-steps">
+          <b>首次配置步骤（每台设备仅需粘贴一次 Token）：</b>
+          <ol>
+            <li>打开 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" class="gex-link">GitHub Fine-grained PAT 创建页 ↗</a></li>
+            <li><b>Repository access</b> 选择 <code>Only select repositories</code> → 勾选 <code>us-macro-journal-data</code></li>
+            <li><b>Repository permissions</b> 中将 <code>Contents</code> 设为 <code>Read and write</code>，点击 Generate token</li>
+            <li>将生成的 Token 粘贴到下方，点击「测试连接并同步」即可</li>
+          </ol>
+          <div style="margin-top: 6px; font-size: 11px;">🔒 Token 仅保存在当前浏览器的 <code>localStorage</code> 中，绝不会上传到公开代码库或任何第三方服务器。</div>
+        </div>
+
+        <div class="j-form-grid">
+          <div class="j-span-2">
+            <label class="j-label" for="js-repo">私有仓库（owner/repo）</label>
+            <input id="js-repo" class="j-input mono" type="text" value="kaiqijin2001/us-macro-journal-data" />
+          </div>
+          <div>
+            <label class="j-label" for="js-branch">分支</label>
+            <input id="js-branch" class="j-input mono" type="text" value="main" />
+          </div>
+          <div>
+            <label class="j-label" for="js-path">数据文件路径</label>
+            <input id="js-path" class="j-input mono" type="text" value="trades.json" />
+          </div>
+          <div class="j-span-2">
+            <label class="j-label" for="js-token">GitHub Personal Access Token (PAT)</label>
+            <div style="display: flex; gap: 6px;">
+              <input id="js-token" class="j-input mono" type="password" placeholder="github_pat_..." autocomplete="off" />
+              <button type="button" id="js-toggle-token" class="btn" style="white-space: nowrap;">显示</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="js-msg" class="muted" style="font-size: 12px; min-height: 18px;"></div>
+
+        <div class="j-modal-foot" style="justify-content: space-between;">
+          <button type="button" id="js-clear-token" class="btn btn-danger">清除本机 Token</button>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" id="js-cancel" class="btn">取消</button>
+            <button type="button" id="js-save-test" class="btn btn-primary">测试连接并同步</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="j-toast" class="j-toast hidden"></div>
 
   <script>
     const state = {
@@ -1297,6 +1779,7 @@
       if (state.aiCapex) renderAiCapex();
       if (state.ashare) renderAshare();
       if (state.overview) renderOverview();
+      if (state.tab === 'journal' && typeof renderJournal === 'function') renderJournal();
     }
     const savedTheme = localStorage.getItem('macro-theme') || 'dark';
     document.documentElement.setAttribute('data-theme', savedTheme);
@@ -3163,6 +3646,7 @@
       document.getElementById('view-ai_risk').classList.toggle('hidden', tab !== 'ai_risk');
       document.getElementById('view-ai_capex').classList.toggle('hidden', tab !== 'ai_capex');
       document.getElementById('view-ashare').classList.toggle('hidden', tab !== 'ashare');
+      document.getElementById('view-journal').classList.toggle('hidden', tab !== 'journal');
       const isPh = tab === 'breadth';
       document.getElementById('view-placeholder').classList.toggle('hidden', !isPh);
 
@@ -3175,6 +3659,10 @@
       if (tab === 'ai_risk' && state.aiRisk) requestAnimationFrame(renderAiRisk);
       if (tab === 'ai_capex' && state.aiCapex) requestAnimationFrame(renderAiCapex);
       if (tab === 'ashare' && state.ashare) requestAnimationFrame(renderAshare);
+      if (tab === 'journal') {
+        requestAnimationFrame(renderJournal);
+        journalAutoPull();
+      }
       if (tab === 'overview' && state.overview) renderOverview();
     }
 
@@ -3289,7 +3777,869 @@
       if (state.tab === 'ai_risk' && state.aiRisk) renderAiRisk();
       if (state.tab === 'ai_capex' && state.aiCapex) renderAiCapex();
       if (state.tab === 'ashare' && state.ashare) renderAshare();
+      if (state.tab === 'journal') renderJournal();
     });
+
+    // ==================== 模块 6：交易复盘 Journal & GitHub 私有仓库同步 ====================
+    const J_STORE_KEY = 'macro_journal_data_v1';
+    const J_CFG_KEY = 'macro_journal_gh_cfg_v1';
+    const J_DEFAULT_CFG = {
+      repo: 'kaiqijin2001/us-macro-journal-data',
+      branch: 'main',
+      path: 'trades.json',
+      token: ''
+    };
+
+    const jState = {
+      trades: [],
+      deleted: {}, // { id: isoTimestamp } 防止多端合并时已删除记录复活
+      remoteSha: null,
+      lastSyncTs: 0,
+      syncing: false,
+      dim: 'tag',
+      expandedId: null,
+      editingMacro: null
+    };
+
+    function jEsc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+    function jCurrSym(cur) {
+      return cur === 'CNY' ? '¥' : cur === 'HKD' ? 'HK$' : '$';
+    }
+    function jFmtMoney(v, cur = 'USD', signed = true) {
+      if (v === null || v === undefined || Number.isNaN(v)) return '--';
+      const sym = jCurrSym(cur);
+      const sign = signed ? (v > 0 ? '+' : v < 0 ? '-' : '') : (v < 0 ? '-' : '');
+      return `${sign}${sym}${Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+    function jToast(msg, isErr = false) {
+      const el = document.getElementById('j-toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.borderColor = isErr ? 'var(--error)' : 'var(--primary)';
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function jLoadCfg() {
+      try {
+        const raw = localStorage.getItem(J_CFG_KEY);
+        return { ...J_DEFAULT_CFG, ...(raw ? JSON.parse(raw) : {}) };
+      } catch {
+        return { ...J_DEFAULT_CFG };
+      }
+    }
+    function jSaveCfg(cfg) {
+      localStorage.setItem(J_CFG_KEY, JSON.stringify(cfg));
+    }
+    function jLoadLocal() {
+      try {
+        const raw = localStorage.getItem(J_STORE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        jState.trades = Array.isArray(parsed.trades) ? parsed.trades : [];
+        jState.deleted = (parsed.deleted && typeof parsed.deleted === 'object') ? parsed.deleted : {};
+      } catch {
+        jState.trades = [];
+        jState.deleted = {};
+      }
+    }
+    function jSaveLocal() {
+      localStorage.setItem(J_STORE_KEY, JSON.stringify({
+        version: 1,
+        updated_at: new Date().toISOString(),
+        trades: jState.trades,
+        deleted: jState.deleted
+      }));
+    }
+
+    function jSetSyncBadge(mode, text) {
+      const dot = document.getElementById('j-sync-dot');
+      const lbl = document.getElementById('j-sync-text');
+      const repoHint = document.getElementById('j-sync-repo-hint');
+      const cfg = jLoadCfg();
+      if (repoHint) repoHint.textContent = cfg.repo || J_DEFAULT_CFG.repo;
+      if (!dot || !lbl) return;
+      const colorMap = {
+        idle: 'var(--muted)',
+        syncing: 'var(--primary)',
+        ok: 'var(--success)',
+        warn: 'var(--warning)',
+        err: 'var(--error)'
+      };
+      dot.style.background = colorMap[mode] || 'var(--muted)';
+      lbl.textContent = text;
+    }
+
+    // UTF-8 安全的 Base64 编解码（支持中文复盘笔记）
+    function jUtf8ToB64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+    function jB64ToUtf8(b64) {
+      const bin = atob(b64.replace(/\s/g, ''));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    function jCalcMetrics(t) {
+      const entry = Number(t.entry_price);
+      const qty = Number(t.qty);
+      const mult = Number(t.multiplier) || 1;
+      const fee = Number(t.fee) || 0;
+      const cost = (!Number.isNaN(entry) && !Number.isNaN(qty)) ? entry * qty * mult : 0;
+      const isClosed = t.status === 'closed' && t.exit_price !== null && t.exit_price !== '' && !Number.isNaN(Number(t.exit_price));
+      let pnl = null, retPct = null, holdDays = null;
+      if (isClosed) {
+        const exit = Number(t.exit_price);
+        const dirSign = t.direction === 'short' ? -1 : 1;
+        pnl = (exit - entry) * qty * mult * dirSign - fee;
+        retPct = cost > 0 ? (pnl / cost) * 100 : 0;
+      }
+      if (t.entry_date && t.exit_date) {
+        const d1 = new Date(t.entry_date), d2 = new Date(t.exit_date);
+        if (!Number.isNaN(d1) && !Number.isNaN(d2)) {
+          holdDays = Math.max(0, Math.round((d2 - d1) / 86400000));
+        }
+      }
+      return { cost, pnl, retPct, holdDays, isClosed };
+    }
+
+    function jCaptureMacroSnapshot() {
+      if (!state.liq) return null;
+      const k = state.liq.kpis || {};
+      const r = state.liq.regime || {};
+      const g = state.liq.gamma_weather || {};
+      return {
+        date: state.liq.latest_date || new Date().toISOString().slice(0, 10),
+        regime: r.short || r.label || '--',
+        net_liq_t: k.net_liq_t ?? null,
+        hy_oas_bp: k.hy_oas_bp ?? null,
+        tips10_pct: k.tips10_pct ?? null,
+        dxy: k.dxy ?? null,
+        vix_ratio: k.vix_ratio ?? null,
+        nfci: k.nfci ?? null,
+        gamma: g.regime_zh || g.regime || null
+      };
+    }
+
+    function jFormatMacroLine(m) {
+      if (!m) return '<span class="muted">未附带宏观快照</span>';
+      const parts = [];
+      if (m.regime) parts.push(`<b>${jEsc(m.regime)}</b>`);
+      if (m.net_liq_t != null) parts.push(`净流动性 <b>$${Number(m.net_liq_t).toFixed(2)}T</b>`);
+      if (m.hy_oas_bp != null) parts.push(`HY OAS <b>${Math.round(m.hy_oas_bp)}bp</b>`);
+      if (m.vix_ratio != null) parts.push(`VIX/3M <b>${Number(m.vix_ratio).toFixed(2)}</b>`);
+      if (m.tips10_pct != null) parts.push(`10Y TIPS <b>${Number(m.tips10_pct).toFixed(2)}%</b>`);
+      if (m.dxy != null) parts.push(`DXY <b>${Number(m.dxy).toFixed(1)}</b>`);
+      if (m.gamma) parts.push(`Gamma <b>${jEsc(m.gamma)}</b>`);
+      return parts.join(' · ') + (m.date ? ` <span class="muted">(${jEsc(m.date)})</span>` : '');
+    }
+
+    // 合并本地与云端记录（按 updated_at 最新优先，并尊重删除记录）
+    function jMergeData(localTrades, localDeleted, remoteTrades, remoteDeleted) {
+      const mergedDel = { ...(remoteDeleted || {}), ...(localDeleted || {}) };
+      for (const id of Object.keys(remoteDeleted || {})) {
+        if (!mergedDel[id] || remoteDeleted[id] > mergedDel[id]) mergedDel[id] = remoteDeleted[id];
+      }
+      const byId = new Map();
+      const ingest = (list) => {
+        (list || []).forEach(item => {
+          if (!item || !item.id) return;
+          const delTs = mergedDel[item.id];
+          const itemTs = item.updated_at || item.created_at || '';
+          if (delTs && delTs >= itemTs) return;
+          const prev = byId.get(item.id);
+          if (!prev || (itemTs >= (prev.updated_at || prev.created_at || ''))) {
+            byId.set(item.id, item);
+          }
+        });
+      };
+      ingest(remoteTrades);
+      ingest(localTrades);
+      const trades = Array.from(byId.values()).sort((a, b) => {
+        const da = a.exit_date || a.entry_date || '';
+        const db = b.exit_date || b.entry_date || '';
+        if (db !== da) return db.localeCompare(da);
+        return (b.created_at || '').localeCompare(a.created_at || '');
+      });
+      return { trades, deleted: mergedDel };
+    }
+
+    async function jGhFetchFile(cfg) {
+      const url = `https://api.github.com/repos/${cfg.repo}/contents/${encodeURIComponent(cfg.path)}?ref=${encodeURIComponent(cfg.branch)}&_t=${Date.now()}`;
+      const res = await fetch(url, {
+        headers: {
+          'Authorization': `Bearer ${cfg.token}`,
+          'Accept': 'application/vnd.github+json',
+          'X-GitHub-Api-Version': '2022-11-28'
+        },
+        cache: 'no-store'
+      });
+      if (res.status === 404) return { exists: false, sha: null, data: { version: 1, trades: [], deleted: {} } };
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody.message || `HTTP ${res.status}`);
+      }
+      const json = await res.json();
+      const text = jB64ToUtf8(json.content || '');
+      const data = text.trim() ? JSON.parse(text) : { version: 1, trades: [], deleted: {} };
+      return { exists: true, sha: json.sha, data };
+    }
+
+    async function jGhPutFile(cfg, payloadObj, sha, message) {
+      const url = `https://api.github.com/repos/${cfg.repo}/contents/${encodeURIComponent(cfg.path)}`;
+      const body = {
+        message: message || `Update trading journal (${payloadObj.trades.length} trades)`,
+        content: jUtf8ToB64(JSON.stringify(payloadObj, null, 2) + '\n'),
+        branch: cfg.branch
+      };
+      if (sha) body.sha = sha;
+      const res = await fetch(url, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${cfg.token}`,
+          'Accept': 'application/vnd.github+json',
+          'Content-Type': 'application/json',
+          'X-GitHub-Api-Version': '2022-11-28'
+        },
+        body: JSON.stringify(body)
+      });
+      if (res.status === 409) {
+        const err = new Error('CONFLICT');
+        err.code = 409;
+        throw err;
+      }
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody.message || `HTTP ${res.status}`);
+      }
+      const json = await res.json();
+      return json.content && json.content.sha ? json.content.sha : null;
+    }
+
+    async function jSyncNow({ pushIfChanged = true, silent = false, commitMsg = null } = {}) {
+      const cfg = jLoadCfg();
+      if (!cfg.token) {
+        jSetSyncBadge('idle', '本地模式（未配置云同步）');
+        return { ok: false, reason: 'no_token' };
+      }
+      if (jState.syncing) return { ok: false, reason: 'busy' };
+      jState.syncing = true;
+      jSetSyncBadge('syncing', '正在同步云端...');
+      try {
+        const remote = await jGhFetchFile(cfg);
+        jState.remoteSha = remote.sha;
+        const merged = jMergeData(jState.trades, jState.deleted, remote.data.trades || [], remote.data.deleted || {});
+        const remoteJson = JSON.stringify({ trades: remote.data.trades || [], deleted: remote.data.deleted || {} });
+        const mergedJson = JSON.stringify({ trades: merged.trades, deleted: merged.deleted });
+
+        jState.trades = merged.trades;
+        jState.deleted = merged.deleted;
+        jSaveLocal();
+
+        if (pushIfChanged && (!remote.exists || remoteJson !== mergedJson)) {
+          const payload = { version: 1, updated_at: new Date().toISOString(), trades: merged.trades, deleted: merged.deleted };
+          try {
+            jState.remoteSha = await jGhPutFile(cfg, payload, remote.sha, commitMsg);
+          } catch (e) {
+            if (e.code === 409) {
+              // 冲突自动重试：重新拉取云端最新并二次合并
+              const latest = await jGhFetchFile(cfg);
+              const reMerged = jMergeData(jState.trades, jState.deleted, latest.data.trades || [], latest.data.deleted || {});
+              jState.trades = reMerged.trades;
+              jState.deleted = reMerged.deleted;
+              jSaveLocal();
+              const retryPayload = { version: 1, updated_at: new Date().toISOString(), trades: reMerged.trades, deleted: reMerged.deleted };
+              jState.remoteSha = await jGhPutFile(cfg, retryPayload, latest.sha, commitMsg || 'Merge trading journal');
+            } else {
+              throw e;
+            }
+          }
+        }
+
+        jState.lastSyncTs = Date.now();
+        const hhmm = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+        jSetSyncBadge('ok', `已同步云端 · ${hhmm}`);
+        renderJournal();
+        if (!silent) jToast('已与 GitHub 私有仓库完成同步');
+        return { ok: true };
+      } catch (err) {
+        jSetSyncBadge('err', `云同步失败（已存本地）`);
+        if (!silent) jToast(`云同步失败：${err.message}`, true);
+        return { ok: false, error: err.message };
+      } finally {
+        jState.syncing = false;
+      }
+    }
+
+    function journalAutoPull() {
+      const cfg = jLoadCfg();
+      if (!cfg.token) {
+        jSetSyncBadge('idle', '本地模式（未配置云同步）');
+        return;
+      }
+      if (Date.now() - jState.lastSyncTs > 30000) {
+        jSyncNow({ pushIfChanged: false, silent: true });
+      }
+    }
+
+    function jGetFilteredTrades() {
+      const q = (document.getElementById('j-f-search')?.value || '').trim().toLowerCase();
+      const fMkt = document.getElementById('j-f-market')?.value || 'all';
+      const fStatus = document.getElementById('j-f-status')?.value || 'all';
+      const fRes = document.getElementById('j-f-result')?.value || 'all';
+      const fDir = document.getElementById('j-f-dir')?.value || 'all';
+
+      return jState.trades.filter(t => {
+        const m = jCalcMetrics(t);
+        if (fMkt !== 'all' && t.market !== fMkt) return false;
+        if (fStatus !== 'all' && t.status !== fStatus) return false;
+        if (fDir !== 'all' && t.direction !== fDir) return false;
+        if (fRes === 'win' && (!m.isClosed || m.pnl <= 0)) return false;
+        if (fRes === 'loss' && (!m.isClosed || m.pnl >= 0)) return false;
+        if (q) {
+          const hay = [t.ticker, t.market, (t.tags || []).join(' '), t.emotion, t.thesis, t.review].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderJournal() {
+      const list = jGetFilteredTrades();
+      const closed = list.map(t => ({ t, m: jCalcMetrics(t) })).filter(x => x.m.isClosed);
+      const openCount = list.length - closed.length;
+
+      // 主币种（取多数）
+      const curCounts = {};
+      list.forEach(t => { const c = t.currency || 'USD'; curCounts[c] = (curCounts[c] || 0) + 1; });
+      const mainCur = Object.entries(curCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'USD';
+
+      // KPI 计算
+      let totalPnl = 0, monthPnl = 0, wins = 0, losses = 0, winSum = 0, lossSum = 0, holdSum = 0, holdCnt = 0, discSum = 0, discCnt = 0;
+      const ym = new Date().toISOString().slice(0, 7);
+      closed.forEach(({ t, m }) => {
+        totalPnl += m.pnl;
+        if ((t.exit_date || t.entry_date || '').startsWith(ym)) monthPnl += m.pnl;
+        if (m.pnl > 0) { wins++; winSum += m.pnl; }
+        else if (m.pnl < 0) { losses++; lossSum += Math.abs(m.pnl); }
+        if (m.holdDays !== null) { holdSum += m.holdDays; holdCnt++; }
+      });
+      list.forEach(t => {
+        if (t.score) { discSum += Number(t.score); discCnt++; }
+      });
+
+      const winRate = closed.length ? (wins / closed.length) * 100 : null;
+      const avgWin = wins ? winSum / wins : null;
+      const avgLoss = losses ? lossSum / losses : null;
+      const payoff = (avgWin !== null && avgLoss) ? (avgWin / avgLoss) : null;
+      const pf = lossSum > 0 ? (winSum / lossSum) : (winSum > 0 ? Infinity : null);
+      const avgPnl = closed.length ? totalPnl / closed.length : null;
+
+      // 累计盈亏曲线与最大回撤（按平仓日期升序）
+      const chrono = [...closed].sort((a, b) => {
+        const da = a.t.exit_date || a.t.entry_date || '';
+        const db = b.t.exit_date || b.t.entry_date || '';
+        if (da !== db) return da.localeCompare(db);
+        return (a.t.created_at || '').localeCompare(b.t.created_at || '');
+      });
+      let cum = 0, peak = 0, maxDd = 0;
+      const eqDates = [], eqVals = [];
+      chrono.forEach(({ t, m }) => {
+        cum += m.pnl;
+        if (cum > peak) peak = cum;
+        const dd = peak - cum;
+        if (dd > maxDd) maxDd = dd;
+        eqDates.push(t.exit_date || t.entry_date || '--');
+        eqVals.push(Number(cum.toFixed(2)));
+      });
+
+      const pnlEl = document.getElementById('j-kpi-pnl');
+      pnlEl.textContent = jFmtMoney(totalPnl, mainCur, true);
+      pnlEl.style.color = totalPnl > 0 ? 'var(--success)' : totalPnl < 0 ? 'var(--error)' : 'var(--fg)';
+      document.getElementById('j-kpi-currency').textContent = mainCur;
+      const mEl = document.getElementById('j-kpi-month');
+      mEl.textContent = closed.length ? `本月 ${jFmtMoney(monthPnl, mainCur, true)}` : '本月 --';
+      mEl.style.color = monthPnl > 0 ? 'var(--success)' : monthPnl < 0 ? 'var(--error)' : 'var(--muted)';
+      document.getElementById('j-kpi-count').textContent = `已平仓 ${closed.length} 笔 · 持仓中 ${openCount} 笔`;
+
+      document.getElementById('j-kpi-wl').textContent = `${wins}W / ${losses}L`;
+      document.getElementById('j-kpi-winrate').textContent = winRate !== null ? `${winRate.toFixed(1)}%` : '--';
+      document.getElementById('j-kpi-avg-hold').textContent = holdCnt ? `均持 ${(holdSum / holdCnt).toFixed(1)} 天` : '均持 -- 天';
+      document.getElementById('j-kpi-winbar').style.width = `${winRate !== null ? Math.min(100, Math.max(0, winRate)) : 0}%`;
+
+      document.getElementById('j-kpi-payoff').textContent = payoff !== null ? `${payoff.toFixed(2)} : 1` : '--';
+      document.getElementById('j-kpi-pf').textContent = pf === Infinity ? 'PF ∞' : (pf !== null ? `PF ${pf.toFixed(2)}` : 'PF --');
+      document.getElementById('j-kpi-avg-wl').textContent = `均盈 ${avgWin !== null ? jFmtMoney(avgWin, mainCur, false) : '--'} / 均亏 ${avgLoss !== null ? jFmtMoney(avgLoss, mainCur, false) : '--'}`;
+
+      document.getElementById('j-kpi-dd').textContent = maxDd > 0 ? `-${jFmtMoney(maxDd, mainCur, false)}` : jFmtMoney(0, mainCur, false);
+      document.getElementById('j-kpi-avg-pnl').textContent = avgPnl !== null ? `均笔 ${jFmtMoney(avgPnl, mainCur, true)}` : '均笔 --';
+      document.getElementById('j-kpi-disc').textContent = discCnt ? `平均纪律评分 ${(discSum / discCnt).toFixed(1)} / 5` : '平均纪律评分 -- / 5';
+
+      // 绘制累计收益曲线
+      const eqEmpty = document.getElementById('j-eq-empty');
+      const eqCanvas = document.getElementById('chart-j-equity');
+      const eqLatest = document.getElementById('j-eq-latest');
+      if (eqDates.length < 2) {
+        eqEmpty.classList.remove('hidden');
+        eqCanvas.classList.add('hidden');
+        eqLatest.textContent = eqDates.length === 1 ? jFmtMoney(eqVals[0], mainCur, true) : '--';
+      } else {
+        eqEmpty.classList.add('hidden');
+        eqCanvas.classList.remove('hidden');
+        const C = colors();
+        const lineColor = eqVals[eqVals.length - 1] >= 0 ? C.success : C.error;
+        eqLatest.textContent = jFmtMoney(eqVals[eqVals.length - 1], mainCur, true);
+        eqLatest.style.color = lineColor;
+        const sym = jCurrSym(mainCur);
+        const fmtCompact = v => {
+          const sign = v < 0 ? '-' : '';
+          const a = Math.abs(v);
+          if (a >= 1e6) return `${sign}${sym}${(a / 1e6).toFixed(1)}M`;
+          if (a >= 1e4) return `${sign}${sym}${(a / 1e3).toFixed(0)}k`;
+          if (a >= 1e3) return `${sign}${sym}${(a / 1e3).toFixed(1)}k`;
+          return `${sign}${sym}${Math.round(a)}`;
+        };
+        drawChart('chart-j-equity', 'tip-j-equity', {
+          dates: eqDates,
+          refLine: 0,
+          series: [
+            { label: '累计净盈亏', values: eqVals, color: lineColor, fill: true, axis: 'left', fmt: fmtCompact }
+          ]
+        });
+      }
+
+      // 维度拆解
+      const bEl = document.getElementById('j-breakdown');
+      const groups = new Map();
+      const addGroup = (key, pnl) => {
+        const k = key || '未分类';
+        if (!groups.has(k)) groups.set(k, { pnl: 0, cnt: 0, wins: 0 });
+        const g = groups.get(k);
+        g.pnl += pnl;
+        g.cnt++;
+        if (pnl > 0) g.wins++;
+      };
+      closed.forEach(({ t, m }) => {
+        if (jState.dim === 'tag') {
+          const tags = (t.tags && t.tags.length) ? t.tags : ['无标签'];
+          tags.forEach(tg => addGroup(tg, m.pnl));
+        } else if (jState.dim === 'ticker') {
+          addGroup((t.ticker || '').toUpperCase(), m.pnl);
+        } else if (jState.dim === 'market') {
+          addGroup(t.market, m.pnl);
+        } else {
+          addGroup(t.emotion || '未填', m.pnl);
+        }
+      });
+
+      const gRows = Array.from(groups.entries()).sort((a, b) => b[1].pnl - a[1].pnl);
+      if (!gRows.length) {
+        bEl.innerHTML = `<div class="muted" style="text-align: center; padding: 48px 12px; font-size: 12px;">暂无已平仓交易，录入交易后将自动按维度统计盈亏与胜率</div>`;
+      } else {
+        const maxAbs = Math.max(...gRows.map(r => Math.abs(r[1].pnl)), 1);
+        bEl.innerHTML = gRows.map(([k, g]) => {
+          const wr = ((g.wins / g.cnt) * 100).toFixed(0);
+          const pct = Math.min(100, (Math.abs(g.pnl) / maxAbs) * 100);
+          const col = g.pnl >= 0 ? 'var(--success)' : 'var(--error)';
+          return `
+            <div class="j-bar-item">
+              <div class="j-bar-head">
+                <span><b>${jEsc(k)}</b> <span class="muted" style="font-size:11px;">(${g.cnt}笔 · 胜率 ${wr}%)</span></span>
+                <span class="mono" style="font-weight:600; color:${col};">${jFmtMoney(g.pnl, mainCur, true)}</span>
+              </div>
+              <div class="j-bar-track"><div class="j-bar-fill" style="width:${pct.toFixed(1)}%; background:${col};"></div></div>
+            </div>`;
+        }).join('');
+      }
+
+      // 交易明细表
+      document.getElementById('j-table-count').textContent = `显示 ${list.length} / 共 ${jState.trades.length} 笔`;
+      const tbody = document.getElementById('j-table-body');
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="muted" style="text-align:center; padding: 32px 12px;">暂无符合条件的交易记录。点击右上角「+ 记录交易」添加第一笔复盘。</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(t => {
+        const m = jCalcMetrics(t);
+        const cur = t.currency || 'USD';
+        const dirBadge = t.direction === 'short'
+          ? '<span class="j-badge j-badge-short">做空</span>'
+          : '<span class="j-badge j-badge-long">做多</span>';
+        const statusBadge = t.status === 'open'
+          ? '<span class="j-badge j-badge-open">持仓中</span>'
+          : '<span class="j-badge muted">已平仓</span>';
+        const pnlColor = !m.isClosed ? 'var(--muted)' : (m.pnl > 0 ? 'var(--success)' : m.pnl < 0 ? 'var(--error)' : 'var(--fg)');
+        const pnlHtml = m.isClosed
+          ? `<div class="mono" style="font-weight:700; color:${pnlColor};">${jFmtMoney(m.pnl, cur, true)}</div>
+             <div class="mono" style="font-size:11px; color:${pnlColor};">${m.retPct >= 0 ? '+' : ''}${m.retPct.toFixed(2)}%</div>`
+          : `<div class="mono muted">未平仓</div><div class="mono muted" style="font-size:11px;">成本 ${jFmtMoney(m.cost, cur, false)}</div>`;
+        const tagsHtml = (t.tags || []).slice(0, 3).map(tg => `<span class="j-tag">${jEsc(tg)}</span>`).join('')
+          + (t.emotion ? `<span class="j-tag" style="color:var(--fg);">${jEsc(t.emotion)}${t.score ? ' · ' + t.score + '分' : ''}</span>` : '');
+        const macroShort = t.macro
+          ? `<div style="font-size:11px;">${jEsc(t.macro.regime || '--')}</div><div class="mono muted" style="font-size:10px;">${t.macro.net_liq_t != null ? '$' + Number(t.macro.net_liq_t).toFixed(2) + 'T' : ''}${t.macro.vix_ratio != null ? ' · VIX ' + Number(t.macro.vix_ratio).toFixed(2) : ''}</div>`
+          : '<span class="muted" style="font-size:11px;">--</span>';
+        const isExp = jState.expandedId === t.id;
+        const detailHtml = isExp ? `
+          <tr class="j-detail-row">
+            <td colspan="9">
+              <div class="stack" style="gap: 8px;">
+                <div><span class="muted">宏观快照：</span>${jFormatMacroLine(t.macro)}</div>
+                <div class="j-form-grid">
+                  <div><div class="muted" style="font-size:11px; margin-bottom:2px;">入场逻辑 &amp; 计划</div><div style="white-space:pre-wrap;">${jEsc(t.thesis || '（未填写）')}</div></div>
+                  <div><div class="muted" style="font-size:11px; margin-bottom:2px;">出场复盘 &amp; 经验教训</div><div style="white-space:pre-wrap;">${jEsc(t.review || '（未填写）')}</div></div>
+                </div>
+                <div class="muted mono" style="font-size:11px;">手续费: ${jFmtMoney(Number(t.fee) || 0, cur, false)} · 乘数: ${t.multiplier || 1}${m.holdDays !== null ? ' · 持仓 ' + m.holdDays + ' 天' : ''} · 更新于 ${(t.updated_at || '').slice(0, 16).replace('T', ' ')}</div>
+              </div>
+            </td>
+          </tr>` : '';
+
+        return `
+          <tr class="j-row-clickable" data-jid="${jEsc(t.id)}">
+            <td class="mono" style="white-space:nowrap;">
+              <div>${jEsc(t.entry_date || '--')}</div>
+              ${t.exit_date ? `<div class="muted" style="font-size:10px;">→ ${jEsc(t.exit_date)}</div>` : ''}
+            </td>
+            <td>
+              <div class="mono" style="font-weight:700;">${jEsc(t.ticker)}</div>
+              <div class="muted" style="font-size:11px;">${jEsc(t.market || '')}</div>
+            </td>
+            <td style="white-space:nowrap;">${dirBadge} ${statusBadge}</td>
+            <td class="text-right mono" style="white-space:nowrap;">
+              ${Number(t.entry_price).toFixed(2)} → ${t.exit_price !== null && t.exit_price !== '' && t.exit_price !== undefined ? Number(t.exit_price).toFixed(2) : '<span class="muted">--</span>'}
+            </td>
+            <td class="text-right mono">${jEsc(t.qty)}${(Number(t.multiplier) || 1) > 1 ? `<span class="muted" style="font-size:10px;">×${t.multiplier}</span>` : ''}</td>
+            <td class="text-right">${pnlHtml}</td>
+            <td>${tagsHtml}</td>
+            <td>${macroShort}</td>
+            <td class="text-right" style="white-space:nowrap;">
+              <button class="btn btn-sm" data-jedit="${jEsc(t.id)}">编辑</button>
+              <button class="btn btn-sm btn-danger" data-jdel="${jEsc(t.id)}">删除</button>
+            </td>
+          </tr>${detailHtml}`;
+      }).join('');
+    }
+
+    // 实时预览弹窗盈亏
+    function jUpdateFormPreview() {
+      const t = {
+        direction: document.getElementById('jf-dir').value,
+        status: document.getElementById('jf-status').value,
+        entry_price: document.getElementById('jf-entry-price').value,
+        exit_price: document.getElementById('jf-exit-price').value,
+        qty: document.getElementById('jf-qty').value,
+        multiplier: document.getElementById('jf-mult').value,
+        fee: document.getElementById('jf-fee').value
+      };
+      const cur = document.getElementById('jf-currency').value;
+      const m = jCalcMetrics(t);
+      document.getElementById('jf-preview-cost').textContent = `成本 ${jFmtMoney(m.cost, cur, false)}`;
+      const pEl = document.getElementById('jf-preview-pnl');
+      const rEl = document.getElementById('jf-preview-ret');
+      if (m.isClosed) {
+        const col = m.pnl > 0 ? 'var(--success)' : m.pnl < 0 ? 'var(--error)' : 'var(--fg)';
+        pEl.textContent = `净盈亏 ${jFmtMoney(m.pnl, cur, true)}`;
+        pEl.style.color = col;
+        rEl.textContent = `收益率 ${m.retPct >= 0 ? '+' : ''}${m.retPct.toFixed(2)}%`;
+        rEl.style.color = col;
+      } else {
+        pEl.textContent = '净盈亏 --（持仓中）';
+        pEl.style.color = 'var(--muted)';
+        rEl.textContent = '收益率 --';
+        rEl.style.color = 'var(--muted)';
+      }
+    }
+
+    function jOpenTradeModal(trade = null) {
+      const today = new Date().toISOString().slice(0, 10);
+      document.getElementById('j-modal-title').textContent = trade ? `编辑交易 · ${trade.ticker}` : '记录一笔交易';
+      document.getElementById('jf-id').value = trade ? trade.id : '';
+      document.getElementById('jf-ticker').value = trade ? trade.ticker : '';
+      document.getElementById('jf-market').value = trade ? (trade.market || '美股正股') : '美股正股';
+      document.getElementById('jf-currency').value = trade ? (trade.currency || 'USD') : 'USD';
+      document.getElementById('jf-dir').value = trade ? (trade.direction || 'long') : 'long';
+      document.getElementById('jf-status').value = trade ? (trade.status || 'closed') : 'closed';
+      document.getElementById('jf-emotion').value = trade ? (trade.emotion || '冷静') : '冷静';
+      document.getElementById('jf-score').value = trade ? String(trade.score || 4) : '4';
+      document.getElementById('jf-entry-date').value = trade ? (trade.entry_date || today) : today;
+      document.getElementById('jf-exit-date').value = trade ? (trade.exit_date || '') : today;
+      document.getElementById('jf-entry-price').value = trade ? (trade.entry_price ?? '') : '';
+      document.getElementById('jf-exit-price').value = trade ? (trade.exit_price ?? '') : '';
+      document.getElementById('jf-qty').value = trade ? (trade.qty ?? '') : '';
+      document.getElementById('jf-mult').value = trade ? (trade.multiplier || 1) : 1;
+      document.getElementById('jf-fee').value = trade ? (trade.fee ?? 0) : 0;
+      document.getElementById('jf-tags').value = trade ? (trade.tags || []).join(', ') : '';
+      document.getElementById('jf-thesis').value = trade ? (trade.thesis || '') : '';
+      document.getElementById('jf-review').value = trade ? (trade.review || '') : '';
+
+      const macroSnap = trade ? trade.macro : jCaptureMacroSnapshot();
+      jState.editingMacro = macroSnap;
+      document.getElementById('jf-attach-macro').checked = Boolean(macroSnap);
+      document.getElementById('jf-macro-preview').innerHTML = jFormatMacroLine(macroSnap);
+      jUpdateFormPreview();
+      document.getElementById('j-trade-modal').classList.remove('hidden');
+      document.getElementById('jf-ticker').focus();
+    }
+
+    function jOpenSyncModal() {
+      const cfg = jLoadCfg();
+      document.getElementById('js-repo').value = cfg.repo;
+      document.getElementById('js-branch').value = cfg.branch;
+      document.getElementById('js-path').value = cfg.path;
+      document.getElementById('js-token').value = cfg.token;
+      document.getElementById('js-token').type = 'password';
+      document.getElementById('js-toggle-token').textContent = '显示';
+      document.getElementById('js-msg').textContent = cfg.token ? '当前设备已保存 Token，可直接点击「测试连接并同步」。' : '';
+      document.getElementById('j-sync-modal').classList.remove('hidden');
+    }
+
+    // 绑定 Journal 交互事件
+    (function initJournal() {
+      jLoadLocal();
+      const cfg = jLoadCfg();
+      jSetSyncBadge(cfg.token ? 'warn' : 'idle', cfg.token ? '已配置云同步（待拉取）' : '本地模式（未配置云同步）');
+
+      document.getElementById('j-btn-new').addEventListener('click', () => jOpenTradeModal(null));
+      document.getElementById('j-btn-sync').addEventListener('click', () => {
+        if (!jLoadCfg().token) { jOpenSyncModal(); return; }
+        jSyncNow({ pushIfChanged: true, silent: false });
+      });
+      document.getElementById('j-btn-settings').addEventListener('click', jOpenSyncModal);
+
+      // 关闭弹窗
+      const closeTrade = () => document.getElementById('j-trade-modal').classList.add('hidden');
+      const closeSync = () => document.getElementById('j-sync-modal').classList.add('hidden');
+      document.getElementById('j-modal-close').addEventListener('click', closeTrade);
+      document.getElementById('j-modal-cancel').addEventListener('click', closeTrade);
+      document.getElementById('j-sync-close').addEventListener('click', closeSync);
+      document.getElementById('js-cancel').addEventListener('click', closeSync);
+      document.getElementById('j-trade-modal').addEventListener('click', e => { if (e.target.id === 'j-trade-modal') closeTrade(); });
+      document.getElementById('j-sync-modal').addEventListener('click', e => { if (e.target.id === 'j-sync-modal') closeSync(); });
+
+      // 品种联动默认乘数与币种
+      document.getElementById('jf-market').addEventListener('change', (e) => {
+        const v = e.target.value;
+        document.getElementById('jf-mult').value = v === '美股期权' ? 100 : 1;
+        if (v === 'A股') document.getElementById('jf-currency').value = 'CNY';
+        else if (v.startsWith('美股') || v === 'ETF') document.getElementById('jf-currency').value = 'USD';
+        jUpdateFormPreview();
+      });
+      ['jf-dir', 'jf-status', 'jf-entry-price', 'jf-exit-price', 'jf-qty', 'jf-mult', 'jf-fee', 'jf-currency'].forEach(id => {
+        document.getElementById(id).addEventListener('input', jUpdateFormPreview);
+        document.getElementById(id).addEventListener('change', jUpdateFormPreview);
+      });
+      document.getElementById('jf-attach-macro').addEventListener('change', (e) => {
+        if (e.target.checked && !jState.editingMacro) jState.editingMacro = jCaptureMacroSnapshot();
+        document.getElementById('jf-macro-preview').innerHTML = e.target.checked ? jFormatMacroLine(jState.editingMacro) : '<span class="muted">不附带宏观快照</span>';
+      });
+      document.querySelectorAll('[data-addtag]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const inp = document.getElementById('jf-tags');
+          const cur = inp.value.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+          const tag = btn.dataset.addtag;
+          const idx = cur.indexOf(tag);
+          if (idx >= 0) cur.splice(idx, 1); else cur.push(tag);
+          inp.value = cur.join(', ');
+        });
+      });
+
+      // 提交表单保存交易
+      document.getElementById('j-trade-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const now = new Date().toISOString();
+        const existId = document.getElementById('jf-id').value;
+        const existing = existId ? jState.trades.find(x => x.id === existId) : null;
+        const status = document.getElementById('jf-status').value;
+        const exitPriceRaw = document.getElementById('jf-exit-price').value;
+        const trade = {
+          id: existId || `tr_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          created_at: existing ? existing.created_at : now,
+          updated_at: now,
+          ticker: document.getElementById('jf-ticker').value.trim().toUpperCase(),
+          market: document.getElementById('jf-market').value,
+          currency: document.getElementById('jf-currency').value,
+          direction: document.getElementById('jf-dir').value,
+          status,
+          entry_date: document.getElementById('jf-entry-date').value,
+          exit_date: status === 'closed' ? (document.getElementById('jf-exit-date').value || document.getElementById('jf-entry-date').value) : '',
+          entry_price: Number(document.getElementById('jf-entry-price').value),
+          exit_price: (status === 'closed' && exitPriceRaw !== '') ? Number(exitPriceRaw) : null,
+          qty: Number(document.getElementById('jf-qty').value),
+          multiplier: Number(document.getElementById('jf-mult').value) || 1,
+          fee: Number(document.getElementById('jf-fee').value) || 0,
+          tags: document.getElementById('jf-tags').value.split(/[,，]/).map(s => s.trim()).filter(Boolean),
+          emotion: document.getElementById('jf-emotion').value,
+          score: Number(document.getElementById('jf-score').value) || 4,
+          thesis: document.getElementById('jf-thesis').value.trim(),
+          review: document.getElementById('jf-review').value.trim(),
+          macro: document.getElementById('jf-attach-macro').checked ? (jState.editingMacro || jCaptureMacroSnapshot()) : null
+        };
+        if (existing) {
+          jState.trades = jState.trades.map(x => x.id === trade.id ? trade : x);
+        } else {
+          jState.trades.unshift(trade);
+        }
+        delete jState.deleted[trade.id];
+        jSaveLocal();
+        closeTrade();
+        renderJournal();
+        if (jLoadCfg().token) {
+          await jSyncNow({ pushIfChanged: true, silent: false, commitMsg: `${existing ? 'Update' : 'Add'} trade: ${trade.ticker}` });
+        } else {
+          jToast('已保存到本地（配置云同步后将自动同步到 GitHub 私有仓库）');
+        }
+      });
+
+      // 表格点击展开 / 编辑 / 删除
+      document.getElementById('j-table-body').addEventListener('click', async (e) => {
+        const editBtn = e.target.closest('[data-jedit]');
+        if (editBtn) {
+          e.stopPropagation();
+          const t = jState.trades.find(x => x.id === editBtn.dataset.jedit);
+          if (t) jOpenTradeModal(t);
+          return;
+        }
+        const delBtn = e.target.closest('[data-jdel]');
+        if (delBtn) {
+          e.stopPropagation();
+          const id = delBtn.dataset.jdel;
+          const t = jState.trades.find(x => x.id === id);
+          if (!t || !confirm(`确定删除 ${t.ticker} (${t.entry_date}) 这笔交易记录吗？`)) return;
+          jState.trades = jState.trades.filter(x => x.id !== id);
+          jState.deleted[id] = new Date().toISOString();
+          if (jState.expandedId === id) jState.expandedId = null;
+          jSaveLocal();
+          renderJournal();
+          if (jLoadCfg().token) {
+            await jSyncNow({ pushIfChanged: true, silent: false, commitMsg: `Delete trade: ${t.ticker}` });
+          } else {
+            jToast('已从本地删除');
+          }
+          return;
+        }
+        const row = e.target.closest('tr[data-jid]');
+        if (row) {
+          const id = row.dataset.jid;
+          jState.expandedId = jState.expandedId === id ? null : id;
+          renderJournal();
+        }
+      });
+
+      // 维度切换与筛选
+      document.querySelectorAll('[data-jdim]').forEach(b => {
+        b.addEventListener('click', () => {
+          jState.dim = b.dataset.jdim;
+          document.querySelectorAll('[data-jdim]').forEach(x => x.classList.toggle('active', x === b));
+          renderJournal();
+        });
+      });
+      ['j-f-search', 'j-f-market', 'j-f-status', 'j-f-result', 'j-f-dir'].forEach(id => {
+        document.getElementById(id).addEventListener('input', renderJournal);
+        document.getElementById(id).addEventListener('change', renderJournal);
+      });
+
+      // 同步设置弹窗
+      document.getElementById('js-toggle-token').addEventListener('click', () => {
+        const inp = document.getElementById('js-token');
+        const btn = document.getElementById('js-toggle-token');
+        inp.type = inp.type === 'password' ? 'text' : 'password';
+        btn.textContent = inp.type === 'password' ? '显示' : '隐藏';
+      });
+      document.getElementById('js-clear-token').addEventListener('click', () => {
+        const c = jLoadCfg();
+        c.token = '';
+        jSaveCfg(c);
+        document.getElementById('js-token').value = '';
+        jSetSyncBadge('idle', '本地模式（未配置云同步）');
+        document.getElementById('js-msg').textContent = '已清除本机保存的 Token。';
+      });
+      document.getElementById('js-save-test').addEventListener('click', async () => {
+        const msgEl = document.getElementById('js-msg');
+        const newCfg = {
+          repo: document.getElementById('js-repo').value.trim() || J_DEFAULT_CFG.repo,
+          branch: document.getElementById('js-branch').value.trim() || 'main',
+          path: document.getElementById('js-path').value.trim() || 'trades.json',
+          token: document.getElementById('js-token').value.trim()
+        };
+        if (!newCfg.token) {
+          msgEl.style.color = 'var(--error)';
+          msgEl.textContent = '请先粘贴 GitHub Personal Access Token。';
+          return;
+        }
+        jSaveCfg(newCfg);
+        msgEl.style.color = 'var(--muted)';
+        msgEl.textContent = '正在连接 GitHub 私有仓库并合并同步...';
+        const res = await jSyncNow({ pushIfChanged: true, silent: true });
+        if (res.ok) {
+          msgEl.style.color = 'var(--success)';
+          msgEl.textContent = `连接成功！已同步 ${jState.trades.length} 笔交易记录。`;
+          setTimeout(closeSync, 900);
+        } else {
+          msgEl.style.color = 'var(--error)';
+          msgEl.textContent = `连接失败：${res.error || '请检查仓库名与 Token 权限（需 Contents: Read and write）'}`;
+        }
+      });
+
+      // 导出 CSV / JSON 与导入 JSON
+      document.getElementById('j-btn-export-csv').addEventListener('click', () => {
+        const headers = ['id', 'entry_date', 'exit_date', 'ticker', 'market', 'currency', 'direction', 'status', 'entry_price', 'exit_price', 'qty', 'multiplier', 'fee', 'pnl', 'ret_pct', 'tags', 'emotion', 'score', 'macro_regime', 'thesis', 'review'];
+        const csvEsc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const rows = jState.trades.map(t => {
+          const m = jCalcMetrics(t);
+          return [
+            t.id, t.entry_date, t.exit_date, t.ticker, t.market, t.currency, t.direction, t.status,
+            t.entry_price, t.exit_price ?? '', t.qty, t.multiplier || 1, t.fee || 0,
+            m.pnl !== null ? m.pnl.toFixed(2) : '', m.retPct !== null ? m.retPct.toFixed(2) : '',
+            (t.tags || []).join(';'), t.emotion || '', t.score || '', t.macro?.regime || '', t.thesis || '', t.review || ''
+          ].map(csvEsc).join(',');
+        });
+        const blob = new Blob(['\uFEFF' + [headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `trading-journal-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+      });
+      document.getElementById('j-btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify({ version: 1, exported_at: new Date().toISOString(), trades: jState.trades }, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `trading-journal-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+      });
+      document.getElementById('j-btn-import-json').addEventListener('click', () => document.getElementById('j-file-import').click());
+      document.getElementById('j-file-import').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const parsed = JSON.parse(await file.text());
+          const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.trades) ? parsed.trades : []);
+          const merged = jMergeData(jState.trades, jState.deleted, incoming, {});
+          jState.trades = merged.trades;
+          jSaveLocal();
+          renderJournal();
+          if (jLoadCfg().token) await jSyncNow({ pushIfChanged: true, silent: false, commitMsg: `Import ${incoming.length} trades` });
+          else jToast(`已导入并合并，当前共 ${jState.trades.length} 笔记录`);
+        } catch (err) {
+          jToast(`导入失败：${err.message}`, true);
+        } finally {
+          e.target.value = '';
+        }
+      });
+
+      // 切回网页时自动拉取最新云端数据
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && state.tab === 'journal') {
+          journalAutoPull();
+        }
+      });
+    })();
 
     // ==================== 启动拉取 JSON ====================
     async function boot() {
