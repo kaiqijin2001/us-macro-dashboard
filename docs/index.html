@@ -1376,7 +1376,7 @@
       <div class="grid-kpi">
         <div class="card">
           <div class="kpi-head">
-            <span>总资产 (折合 USD)</span>
+            <span>总资产 (NAV · 折合 USD)</span>
             <span id="j-kpi-currency" class="mono">USD/HKD 7.78</span>
           </div>
           <div class="kpi-val-row">
@@ -1390,7 +1390,21 @@
 
         <div class="card">
           <div class="kpi-head">
-            <span>持仓浮动盈亏 (折合 USD)</span>
+            <span>净头寸 / 总头寸 (Exposure)</span>
+            <span id="j-kpi-exp-pct" class="mono">净 -- · 总 --</span>
+          </div>
+          <div class="kpi-val-row">
+            <span id="j-kpi-net-exp" class="kpi-val mono">$0.00</span>
+            <span id="j-kpi-gross-exp" class="kpi-chg mono muted">总头寸 $0.00</span>
+          </div>
+          <div class="kpi-sub">
+            <span id="j-kpi-long-short">多头 $0.00 · 空头 $0.00</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-head">
+            <span>持仓浮动盈亏 (Unrealized)</span>
             <span id="j-kpi-pos-count" class="mono">0 只持仓</span>
           </div>
           <div class="kpi-val-row">
@@ -1398,33 +1412,21 @@
             <span id="j-kpi-unreal-pct" class="kpi-chg mono muted">--</span>
           </div>
           <div class="kpi-sub">
-            <span id="j-kpi-cost-basis">持仓市值 $0.00 · 成本 $0.00</span>
+            <span id="j-kpi-cost-basis">总敞口成本 $0.00</span>
           </div>
         </div>
 
         <div class="card">
           <div class="kpi-head">
-            <span>累计已实现盈亏 (折合 USD)</span>
+            <span>已实现盈亏 &amp; 胜率 (Realized)</span>
             <span id="j-kpi-wl" class="mono">0W / 0L</span>
           </div>
           <div class="kpi-val-row">
             <span id="j-kpi-pnl" class="kpi-val mono">$0.00</span>
             <span id="j-kpi-winrate" class="kpi-chg mono muted">胜率 --</span>
           </div>
-          <div class="bar-bg"><div id="j-kpi-winbar" class="bar-fill" style="width: 0%; background: var(--success);"></div></div>
-        </div>
-
-        <div class="card">
-          <div class="kpi-head">
-            <span>盈亏比 / 最大回撤</span>
-            <span id="j-kpi-pf" class="mono">PF --</span>
-          </div>
-          <div class="kpi-val-row">
-            <span id="j-kpi-payoff" class="kpi-val mono">--</span>
-            <span id="j-kpi-dd" class="kpi-chg mono" style="color: var(--error);">回撤 $0.00</span>
-          </div>
           <div class="kpi-sub">
-            <span id="j-kpi-month">本月已实现 -- · 纪律 -- / 5</span>
+            <span id="j-kpi-month">盈亏比 -- · 回撤 $0.00</span>
           </div>
         </div>
       </div>
@@ -1438,7 +1440,17 @@
               <h3 class="chart-title">当前持仓明细（按账户 + 标的自动加权计算成本）</h3>
               <p class="chart-sub">每日收盘自动刷新 · 也可点上方「🔄 刷新行情」手动拉取最新价，期权/特殊标的可点「改价」</p>
             </div>
-            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <div style="display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
+              <select id="j-hold-sort" class="j-select" style="width: auto; padding: 4px 8px; font-size: 12px;" title="持仓排序方式">
+                <option value="size_desc">按头寸大小 (大 → 小)</option>
+                <option value="size_asc">按头寸大小 (小 → 大)</option>
+                <option value="pnl_desc">按浮盈金额 (高 → 低)</option>
+                <option value="pnl_asc">按浮盈金额 (低 → 高)</option>
+                <option value="pct_desc">按收益率 % (高 → 低)</option>
+                <option value="pct_asc">按收益率 % (低 → 高)</option>
+                <option value="chg_desc">按当日涨跌 (高 → 低)</option>
+                <option value="ticker_asc">按标的 (A → Z)</option>
+              </select>
               <button id="j-btn-batch-init" class="btn btn-sm">批量粘贴已有持仓</button>
             </div>
           </div>
@@ -1452,7 +1464,7 @@
                   <th class="text-right">持仓均价</th>
                   <th class="text-right">最新价 / 日涨跌</th>
                   <th class="text-right">总成本</th>
-                  <th class="text-right">当前市值 / 仓位</th>
+                  <th class="text-right">当前市值 / 敞口</th>
                   <th class="text-right">浮动盈亏 / 收益率</th>
                   <th>买入核心逻辑</th>
                   <th class="text-right">操作</th>
@@ -1463,22 +1475,28 @@
           </div>
         </div>
 
-        <!-- 收益曲线 + 归因拆解 -->
+        <!-- 每日净值曲线 / 已实现盈亏曲线 + 归因拆解 -->
         <div class="grid-2">
           <div class="card">
             <div class="chart-head">
               <div>
-                <h3 class="chart-title">累计已实现盈亏曲线 (Equity Curve)</h3>
-                <p class="chart-sub">按卖出/平仓日期累计 · 悬停查看每笔变动</p>
+                <h3 class="chart-title" id="j-eq-title">每日总资产净值曲线 (Daily NAV)</h3>
+                <p class="chart-sub" id="j-eq-sub">每日收盘自动记录并累加 · 支持全部账户合并与单账户分开查看</p>
               </div>
-              <span id="j-eq-latest" class="mono" style="font-size: 12px; font-weight: 600;">--</span>
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <span id="j-eq-latest" class="mono" style="font-size: 12px; font-weight: 600;">--</span>
+                <div class="seg-group" aria-label="曲线模式">
+                  <button data-jchart="nav" class="seg-btn active">每日净值</button>
+                  <button data-jchart="realized" class="seg-btn">已实现盈亏</button>
+                </div>
+              </div>
             </div>
             <div class="canvas-box">
               <canvas id="chart-j-equity"></canvas>
               <div id="tip-j-equity" class="tooltip hidden"></div>
               <div id="j-eq-empty" class="gex-empty-chart hidden">
-                <div>至少需要 2 笔已卖出/平仓交易才会绘制收益曲线</div>
-                <div style="opacity: 0.75;">已有持仓请点「+ 录入已有持仓」，后续卖出后将自动累计收益曲线</div>
+                <div id="j-eq-empty-main">至少需要 2 天净值快照才会绘制曲线</div>
+                <div id="j-eq-empty-sub" style="opacity: 0.75;">系统每个交易日收盘自动记录净值，明天刷新后将自动连线</div>
               </div>
             </div>
           </div>
@@ -4130,6 +4148,7 @@
       manual_prices: {}, // { TICKER: number }
       deleted: {},       // { id: isoTimestamp }
       prices: {},        // from private prices.json: { TICKER: { price, chg_pct, date } }
+      navHistory: [],    // from private nav_history.json: [{ date, total, accounts }]
       fx: { USDHKD: 7.78 },
       pricesUpdatedAt: null,
       remoteSha: null,
@@ -4138,6 +4157,8 @@
       refreshingPrices: false,
       accountFilter: 'all',
       subTab: 'portfolio',
+      chartMode: 'nav',
+      holdSort: 'size_desc',
       dim: 'tag',
       expandedId: null,
       editingMacro: null
@@ -4593,15 +4614,19 @@
       jState.syncing = true;
       jSetSyncBadge('syncing', '正在同步交易与行情...');
       try {
-        // 并行拉取 trades.json 与每日刷新的 prices.json
-        const [remote, priceRes] = await Promise.all([
+        // 并行拉取 trades.json、每日行情 prices.json 与每日净值 nav_history.json
+        const [remote, priceRes, navRes] = await Promise.all([
           jGhFetchFile(cfg),
-          jGhFetchFile(cfg, 'prices.json').catch(() => ({ exists: false, data: {} }))
+          jGhFetchFile(cfg, 'prices.json').catch(() => ({ exists: false, data: {} })),
+          jGhFetchFile(cfg, 'nav_history.json').catch(() => ({ exists: false, data: {} }))
         ]);
         if (priceRes.exists && priceRes.data) {
           if (priceRes.data.prices) jState.prices = priceRes.data.prices;
           if (priceRes.data.fx && typeof priceRes.data.fx === 'object') jState.fx = { ...jState.fx, ...priceRes.data.fx };
           jState.pricesUpdatedAt = priceRes.data.updated_at || null;
+        }
+        if (navRes.exists && navRes.data && Array.isArray(navRes.data.snapshots)) {
+          jState.navHistory = navRes.data.snapshots;
         }
 
         jState.remoteSha = remote.sha;
@@ -4793,12 +4818,17 @@
       const mainCur = 'USD';
 
       const { holdings, realizedEvents, tradePnlMap } = jComputePortfolio(jState.trades, jState.accountFilter);
-      const totalMV = holdings.reduce((s, h) => s + h.marketValueUsd, 0);
+      const longMVUsd = holdings.filter(h => !h.isShort).reduce((s, h) => s + h.absMarketValueUsd, 0);
+      const shortMVUsd = holdings.filter(h => h.isShort).reduce((s, h) => s + h.absMarketValueUsd, 0);
+      const netExposureUsd = longMVUsd - shortMVUsd; // 净头寸 = 多头 - 空头
+      const grossExposureUsd = longMVUsd + shortMVUsd; // 总头寸 = 多头 + |空头|
       const totalAbsCost = holdings.reduce((s, h) => s + h.absCostUsd, 0);
       const totalUnreal = holdings.reduce((s, h) => s + h.unrealPnlUsd, 0);
       const totalUnrealPct = totalAbsCost > 0 ? (totalUnreal / totalAbsCost) * 100 : null;
-      const totalNAV = totalCashEqUsd + totalMV;
+      const totalNAV = totalCashEqUsd + netExposureUsd;
       const cashPct = totalNAV > 0 ? (totalCashEqUsd / totalNAV) * 100 : null;
+      const netExpPct = totalNAV > 0 ? (netExposureUsd / totalNAV) * 100 : null;
+      const grossExpPct = totalNAV > 0 ? (grossExposureUsd / totalNAV) * 100 : null;
 
       // 已实现绩效 KPI（统一折合 USD）
       let totalRealized = 0, monthRealized = 0, wins = 0, losses = 0, winSum = 0, lossSum = 0;
@@ -4818,15 +4848,10 @@
         eqVals.push(Number(cum.toFixed(2)));
       });
 
-      const scopedTrades = jState.trades.map(jNormTrade).filter(t => jState.accountFilter === 'all' || t.account_id === jState.accountFilter);
-      let discSum = 0, discCnt = 0;
-      scopedTrades.forEach(t => { if (t.score) { discSum += Number(t.score); discCnt++; } });
-
       const winRate = realizedEvents.length ? (wins / realizedEvents.length) * 100 : null;
       const avgWin = wins ? winSum / wins : null;
       const avgLoss = losses ? lossSum / losses : null;
       const payoff = (avgWin !== null && avgLoss) ? (avgWin / avgLoss) : null;
-      const pf = lossSum > 0 ? (winSum / lossSum) : (winSum > 0 ? Infinity : null);
 
       // 更新 4 张 KPI 卡片
       document.getElementById('j-kpi-currency').textContent = `USD/HKD ${fxRate.toFixed(2)}`;
@@ -4834,6 +4859,17 @@
       document.getElementById('j-kpi-cash-pct').textContent = cashPct !== null ? `现金 ${cashPct.toFixed(1)}%` : '现金占比 --';
       document.getElementById('j-kpi-cash-mv').textContent = `美元 ${jFmtMoney(totalCashUsd, 'USD', false)} · 港币 ${jFmtMoney(totalCashHkd, 'HKD', false)}`;
 
+      // Card 2: 净头寸 / 总头寸
+      const netEl = document.getElementById('j-kpi-net-exp');
+      netEl.textContent = jFmtMoney(netExposureUsd, 'USD', false);
+      netEl.style.color = netExposureUsd < 0 ? 'var(--error)' : 'var(--fg)';
+      document.getElementById('j-kpi-gross-exp').textContent = `总头寸 ${jFmtMoney(grossExposureUsd, 'USD', false)}`;
+      document.getElementById('j-kpi-exp-pct').textContent = (netExpPct !== null && grossExpPct !== null)
+        ? `净 ${netExpPct.toFixed(0)}% · 总 ${grossExpPct.toFixed(0)}%`
+        : '净 -- · 总 --';
+      document.getElementById('j-kpi-long-short').textContent = `多头 ${jFmtMoney(longMVUsd, 'USD', false)} · 空头 ${jFmtMoney(shortMVUsd, 'USD', false)}`;
+
+      // Card 3: 持仓浮盈
       const uEl = document.getElementById('j-kpi-unreal');
       uEl.textContent = jFmtMoney(totalUnreal, 'USD', true);
       uEl.style.color = totalUnreal > 0 ? 'var(--success)' : totalUnreal < 0 ? 'var(--error)' : 'var(--fg)';
@@ -4841,31 +4877,42 @@
       upEl.textContent = totalUnrealPct !== null ? `${totalUnrealPct >= 0 ? '+' : ''}${totalUnrealPct.toFixed(2)}%` : '--';
       upEl.style.color = uEl.style.color;
       document.getElementById('j-kpi-pos-count').textContent = `${holdings.length} 只持仓`;
-      document.getElementById('j-kpi-cost-basis').textContent = `净市值 ${jFmtMoney(totalMV, 'USD', false)} · 总敞口成本 ${jFmtMoney(totalAbsCost, 'USD', false)}`;
+      document.getElementById('j-kpi-cost-basis').textContent = `总敞口成本 ${jFmtMoney(totalAbsCost, 'USD', false)}`;
 
+      // Card 4: 已实现盈亏 & 胜率
       const pEl = document.getElementById('j-kpi-pnl');
       pEl.textContent = jFmtMoney(totalRealized, 'USD', true);
       pEl.style.color = totalRealized > 0 ? 'var(--success)' : totalRealized < 0 ? 'var(--error)' : 'var(--fg)';
       document.getElementById('j-kpi-wl').textContent = `${wins}W / ${losses}L`;
       document.getElementById('j-kpi-winrate').textContent = winRate !== null ? `胜率 ${winRate.toFixed(1)}%` : '胜率 --';
-      document.getElementById('j-kpi-winbar').style.width = `${winRate !== null ? Math.min(100, Math.max(0, winRate)) : 0}%`;
-
-      document.getElementById('j-kpi-payoff').textContent = payoff !== null ? `${payoff.toFixed(2)} : 1` : '--';
-      document.getElementById('j-kpi-pf').textContent = pf === Infinity ? 'PF ∞' : (pf !== null ? `PF ${pf.toFixed(2)}` : 'PF --');
-      document.getElementById('j-kpi-dd').textContent = maxDd > 0 ? `回撤 -${jFmtMoney(maxDd, 'USD', false)}` : `回撤 ${jFmtMoney(0, 'USD', false)}`;
-      document.getElementById('j-kpi-month').textContent = `本月 ${realizedEvents.length ? jFmtMoney(monthRealized, 'USD', true) : '--'} · 纪律 ${discCnt ? (discSum / discCnt).toFixed(1) : '--'} / 5`;
+      document.getElementById('j-kpi-month').textContent = `盈亏比 ${payoff !== null ? payoff.toFixed(2) + ':1' : '--'} · 回撤 ${maxDd > 0 ? '-' + jFmtMoney(maxDd, 'USD', false) : '$0.00'}`;
 
       // 计划数量徽章
       const watchingPlans = jState.plans.filter(p => (jState.accountFilter === 'all' || p.account_id === jState.accountFilter) && p.status === 'watching');
       const planBadge = document.getElementById('j-plan-badge');
       if (planBadge) planBadge.textContent = watchingPlans.length ? `(${watchingPlans.length})` : '';
 
-      // 渲染当前持仓表（支持多头 & 空头）
+      // 持仓排序
+      const sortedHoldings = [...holdings].sort((a, b) => {
+        switch (jState.holdSort) {
+          case 'size_asc': return a.absMarketValueUsd - b.absMarketValueUsd;
+          case 'pnl_desc': return b.unrealPnlUsd - a.unrealPnlUsd;
+          case 'pnl_asc': return a.unrealPnlUsd - b.unrealPnlUsd;
+          case 'pct_desc': return b.unrealPct - a.unrealPct;
+          case 'pct_asc': return a.unrealPct - b.unrealPct;
+          case 'chg_desc': return (b.chgPct ?? -999) - (a.chgPct ?? -999);
+          case 'ticker_asc': return a.ticker.localeCompare(b.ticker);
+          case 'size_desc':
+          default: return b.absMarketValueUsd - a.absMarketValueUsd;
+        }
+      });
+
+      // 渲染当前持仓表（支持多头 & 空头 & 排序）
       const hBody = document.getElementById('j-holdings-body');
-      if (!holdings.length) {
+      if (!sortedHoldings.length) {
         hBody.innerHTML = `<tr><td colspan="10" class="muted" style="text-align:center; padding: 28px 12px;">当前账户暂无持仓。点击上方「+ 录入已有持仓」或「批量粘贴已有持仓」即可导入你现有的仓位（空头数量填负数）。</td></tr>`;
       } else {
-        hBody.innerHTML = holdings.map(h => {
+        hBody.innerHTML = sortedHoldings.map(h => {
           const acc = jGetAcc(h.account_id);
           const cur = h.currency || 'USD';
           const col = h.unrealPnl > 0 ? 'var(--success)' : h.unrealPnl < 0 ? 'var(--error)' : 'var(--fg)';
@@ -4913,35 +4960,87 @@
         }).join('');
       }
 
-      // 渲染累计已实现盈亏曲线
+      // 渲染每日净值曲线 或 累计已实现盈亏曲线
       const eqEmpty = document.getElementById('j-eq-empty');
+      const eqEmptyMain = document.getElementById('j-eq-empty-main');
+      const eqEmptySub = document.getElementById('j-eq-empty-sub');
       const eqCanvas = document.getElementById('chart-j-equity');
       const eqLatest = document.getElementById('j-eq-latest');
-      if (eqDates.length < 2) {
-        eqEmpty.classList.remove('hidden');
-        eqCanvas.classList.add('hidden');
-        eqLatest.textContent = eqDates.length === 1 ? jFmtMoney(eqVals[0], mainCur, true) : '--';
-      } else {
-        eqEmpty.classList.add('hidden');
-        eqCanvas.classList.remove('hidden');
-        const C = colors();
-        const lineColor = eqVals[eqVals.length - 1] >= 0 ? C.success : C.error;
-        eqLatest.textContent = jFmtMoney(eqVals[eqVals.length - 1], mainCur, true);
-        eqLatest.style.color = lineColor;
-        const sym = jCurrSym(mainCur);
-        const fmtCompact = v => {
-          const sign = v < 0 ? '-' : '';
-          const a = Math.abs(v);
-          if (a >= 1e6) return `${sign}${sym}${(a / 1e6).toFixed(1)}M`;
-          if (a >= 1e4) return `${sign}${sym}${(a / 1e3).toFixed(0)}k`;
-          if (a >= 1e3) return `${sign}${sym}${(a / 1e3).toFixed(1)}k`;
-          return `${sign}${sym}${Math.round(a)}`;
-        };
-        drawChart('chart-j-equity', 'tip-j-equity', {
-          dates: eqDates,
-          refLine: 0,
-          series: [{ label: '累计已实现盈亏', values: eqVals, color: lineColor, fill: true, axis: 'left', fmt: fmtCompact }]
+      const eqTitle = document.getElementById('j-eq-title');
+      const eqSub = document.getElementById('j-eq-sub');
+      const fmtCompactUsd = v => {
+        const sign = v < 0 ? '-' : '';
+        const a = Math.abs(v);
+        if (a >= 1e6) return `${sign}$${(a / 1e6).toFixed(1)}M`;
+        if (a >= 1e4) return `${sign}$${(a / 1e3).toFixed(0)}k`;
+        if (a >= 1e3) return `${sign}$${(a / 1e3).toFixed(1)}k`;
+        return `${sign}$${Math.round(a)}`;
+      };
+
+      if (jState.chartMode === 'nav') {
+        eqTitle.textContent = '每日总资产净值曲线 (Daily NAV · USD)';
+        eqSub.textContent = '每日收盘自动记录并累加 · 支持全部账户合并与单账户分开查看';
+        const navMap = new Map();
+        (jState.navHistory || []).forEach(s => {
+          if (!s || !s.date) return;
+          const obj = jState.accountFilter === 'all' ? s.total : (s.accounts && s.accounts[jState.accountFilter]);
+          if (obj && obj.nav_usd != null) navMap.set(s.date, Number(obj.nav_usd));
         });
+        // 叠加今日实时净值
+        const todayStr = new Date().toISOString().slice(0, 10);
+        if (Math.abs(totalNAV) > 0.001 || navMap.size > 0) {
+          navMap.set(todayStr, Number(totalNAV.toFixed(2)));
+        }
+        const navEntries = Array.from(navMap.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+        if (navEntries.length < 2) {
+          eqEmpty.classList.remove('hidden');
+          eqCanvas.classList.add('hidden');
+          const curVal = navEntries.length === 1 ? jFmtMoney(navEntries[0][1], 'USD', false) : '--';
+          eqLatest.textContent = curVal;
+          eqLatest.style.color = 'var(--fg)';
+          eqEmptyMain.textContent = navEntries.length === 1
+            ? `已记录第 1 天净值 (${navEntries[0][0]}: ${curVal})`
+            : '暂无净值快照';
+          eqEmptySub.textContent = '系统每个交易日收盘自动记录每日净值，次日刷新后将自动绘制连续净值曲线';
+        } else {
+          eqEmpty.classList.add('hidden');
+          eqCanvas.classList.remove('hidden');
+          const navDates = navEntries.map(e => e[0]);
+          const navVals = navEntries.map(e => e[1]);
+          const first = navVals[0], last = navVals[navVals.length - 1];
+          const chgPct = first > 0 ? ((last - first) / first) * 100 : null;
+          const C = colors();
+          const lineColor = last >= first ? C.c1 : C.error;
+          eqLatest.textContent = `${jFmtMoney(last, 'USD', false)}${chgPct !== null ? ` (${chgPct >= 0 ? '+' : ''}${chgPct.toFixed(2)}%)` : ''}`;
+          eqLatest.style.color = last >= first ? 'var(--success)' : 'var(--error)';
+          drawChart('chart-j-equity', 'tip-j-equity', {
+            dates: navDates,
+            series: [{ label: '总资产净值', values: navVals, color: lineColor, fill: true, axis: 'left', fmt: fmtCompactUsd }]
+          });
+        }
+      } else {
+        eqTitle.textContent = '累计已实现盈亏曲线 (Realized PnL · USD)';
+        eqSub.textContent = '按卖出/平空日期累计 · 悬停查看每笔变动';
+        if (eqDates.length < 2) {
+          eqEmpty.classList.remove('hidden');
+          eqCanvas.classList.add('hidden');
+          eqLatest.textContent = eqDates.length === 1 ? jFmtMoney(eqVals[0], 'USD', true) : '--';
+          eqLatest.style.color = 'var(--fg)';
+          eqEmptyMain.textContent = '至少需要 2 笔已卖出/平空交易才会绘制已实现盈亏曲线';
+          eqEmptySub.textContent = '完成平仓后将按日期自动累计已实现盈亏';
+        } else {
+          eqEmpty.classList.add('hidden');
+          eqCanvas.classList.remove('hidden');
+          const C = colors();
+          const lineColor = eqVals[eqVals.length - 1] >= 0 ? C.success : C.error;
+          eqLatest.textContent = jFmtMoney(eqVals[eqVals.length - 1], 'USD', true);
+          eqLatest.style.color = lineColor;
+          drawChart('chart-j-equity', 'tip-j-equity', {
+            dates: eqDates,
+            refLine: 0,
+            series: [{ label: '累计已实现盈亏', values: eqVals, color: lineColor, fill: true, axis: 'left', fmt: fmtCompactUsd }]
+          });
+        }
       }
 
       // 渲染归因拆解
@@ -5031,6 +5130,7 @@
       }
 
       // 渲染交易流水表
+      const scopedTrades = jState.trades.map(jNormTrade).filter(t => jState.accountFilter === 'all' || t.account_id === jState.accountFilter);
       const qStr = (document.getElementById('j-f-search')?.value || '').trim().toLowerCase();
       const fAct = document.getElementById('j-f-action')?.value || 'all';
       const fMkt = document.getElementById('j-f-market')?.value || 'all';
@@ -5761,7 +5861,18 @@
         await jSaveAndMaybeSync('Delete cash log');
       });
 
-      // 归因维度与筛选
+      // 持仓排序、曲线模式切换、归因维度与筛选
+      document.getElementById('j-hold-sort').addEventListener('change', (e) => {
+        jState.holdSort = e.target.value;
+        renderJournal();
+      });
+      document.querySelectorAll('[data-jchart]').forEach(b => {
+        b.addEventListener('click', () => {
+          jState.chartMode = b.dataset.jchart;
+          document.querySelectorAll('[data-jchart]').forEach(x => x.classList.toggle('active', x === b));
+          renderJournal();
+        });
+      });
       document.querySelectorAll('[data-jdim]').forEach(b => {
         b.addEventListener('click', () => {
           jState.dim = b.dataset.jdim;
