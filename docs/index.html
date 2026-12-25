@@ -4906,6 +4906,7 @@
               <td style="max-width: 210px; font-size:11px; color:var(--muted);">${jEsc((h.lastThesis || '').slice(0, 60))}${(h.lastThesis || '').length > 60 ? '…' : ''}</td>
               <td class="text-right" style="white-space:nowrap;">
                 ${actionsHtml}
+                <button class="btn btn-sm" data-jeditholding="${jEsc(h.account_id)}|${jEsc(h.ticker)}" title="修改该持仓的成本、数量、账户或逻辑">编辑</button>
                 <button class="btn btn-sm" data-jsetprice="${jEsc(h.ticker)}|${h.lastPrice}" title="手动更新最新价">改价</button>
               </td>
             </tr>`;
@@ -5545,6 +5546,26 @@
             action: 'sell', account_id, ticker, market, currency,
             qty: qty ? Number(qty) : '', price: price ? Number(price) : ''
           });
+          return;
+        }
+        const eh = e.target.closest('[data-jeditholding]');
+        if (eh) {
+          const [account_id, ticker] = eh.dataset.jeditholding.split('|');
+          const matches = jState.trades.filter(t => {
+            const nt = jNormTrade(t);
+            return nt.account_id === account_id && nt.ticker === ticker;
+          });
+          if (matches.length === 1) {
+            jOpenTradeModal({ trade: jNormTrade(matches[0]) });
+          } else if (matches.length > 1) {
+            jState.accountFilter = account_id;
+            document.getElementById('j-f-search').value = ticker;
+            document.getElementById('j-f-action').value = 'all';
+            document.getElementById('j-f-market').value = 'all';
+            jSwitchSubTab('ledger');
+            renderJournal();
+            jToast(`该持仓由 ${matches.length} 笔交易组成，已为你筛选出流水以便逐笔修改`);
+          }
           return;
         }
         const sp = e.target.closest('[data-jsetprice]');
