@@ -1659,9 +1659,9 @@
           <div>
             <label class="j-label" for="jf-action">操作类型 *</label>
             <select id="jf-action" class="j-select">
-              <option value="buy">买入 Buy（扣减现金）</option>
-              <option value="sell">卖出 Sell（增加现金并算盈亏）</option>
-              <option value="init_position">已有期初持仓（不扣现金）</option>
+              <option value="buy">买入 / 平空 Buy（开多或买回平空，扣现金）</option>
+              <option value="sell">卖出 / 卖空 Sell（平多或卖空开仓，加现金）</option>
+              <option value="init_position">已有期初持仓（正=多头 / 负=空头，不动现金）</option>
             </select>
           </div>
           <div>
@@ -1673,7 +1673,7 @@
         <div class="j-form-grid-3">
           <div>
             <label class="j-label" for="jf-ticker">标的 Ticker *</label>
-            <input id="jf-ticker" class="j-input mono" type="text" required placeholder="如 NVDA / SPY / 600519" />
+            <input id="jf-ticker" class="j-input mono" type="text" required placeholder="如 NVDA / SPY / 9988" />
           </div>
           <div>
             <label class="j-label" for="jf-market">市场 / 结算币种</label>
@@ -1720,8 +1720,8 @@
             <input id="jf-price" class="j-input mono" type="number" step="any" min="0" required placeholder="0.00" />
           </div>
           <div>
-            <label class="j-label" for="jf-qty">数量（股 / 张）*</label>
-            <input id="jf-qty" class="j-input mono" type="number" step="any" min="0" required placeholder="100" />
+            <label class="j-label" for="jf-qty">数量（期初空头可填负数如 -18）*</label>
+            <input id="jf-qty" class="j-input mono" type="number" step="any" required placeholder="100 或 -18" />
           </div>
           <div>
             <label class="j-label" for="jf-fee">手续费 / 佣金（可后续校准现金）</label>
@@ -4370,30 +4370,95 @@
         if (t.thesis && (t.action === 'buy' || t.action === 'init_position')) pos.lastThesis = t.thesis;
         (t.tags || []).forEach(tg => pos.tags.add(tg));
 
-        if (t.action === 'buy' || t.action === 'init_position') {
-          const addedCost = gross + t.fee;
-          pos.qty += t.qty;
-          pos.totalCost += addedCost;
-          pos.avgCost = pos.qty > 0 ? (pos.totalCost / (pos.qty * mult)) : 0;
-          tradePnlMap.set(t.id, { pnl: null, retPct: null, totalAmount: addedCost });
+        if (t.action === 'init_position') {
+          const signedQty = t.qty; // 正数=期初多头，负数=期初空头
+          if (Math.abs(signedQty) < 1e-8) return;
+          const absQ = Math.abs(signedQty);
+          const addedNotional = t.price * absQ * mult + (signedQty > 0 ? t.fee : -t.fee);
+          if (pos.qty === 0 || Math.sign(pos.qty) === Math.sign(signedQty)) {
+            const prevNotional = Math.abs(pos.qty) * pos.avgCost * mult;
+            pos.qty += signedQty;
+            pos.totalCost = prevNotional + addedNotional;
+            pos.avgCost = Math.abs(pos.qty) > 1e-8 ? (pos.totalCost / (Math.abs(pos.qty) * mult)) : 0;
+          } else {
+            pos.qty += signedQty;
+            pos.totalCost = Math.abs(pos.qty) * t.price * mult;
+            pos.avgCost = Math.abs(pos.qty) > 1e-8 ? t.price : 0;
+          }
+          tradePnlMap.set(t.id, { pnl: null, retPct: null, totalAmount: addedNotional });
+        } else if (t.action === 'buy') {
+          const buyQty = Math.abs(t.qty);
+          const totalOut = t.price * buyQty * mult + t.fee;
+          if (pos.qty >= 0) {
+            // 开多或加多
+            const prevNotional = pos.qty * pos.avgCost * mult;
+            pos.qty += buyQty;
+            pos.totalCost = prevNotional + totalOut;
+            pos.avgCost = pos.qty > 1e-8 ? (pos.totalCost / (pos.qty * mult)) : 0;
+            tradePnlMap.set(t.id, { pnl: null, retPct: null, totalAmount: totalOut });
+          } else {
+            // 买回平空（若买回数量大于空头仓位，剩余部分转为多头）
+            const shortAbs = Math.abs(pos.qty);
+            const coverQty = Math.min(buyQty, shortAbs);
+            const coverFee = buyQty > 0 ? t.fee * (coverQty / buyQty) : 0;
+            const shortProceedsBasis = pos.avgCost * coverQty * mult;
+            const coverCost = t.price * coverQty * mult + coverFee;
+            const pnl = shortProceedsBasis - coverCost;
+            const retPct = shortProceedsBasis > 0 ? (pnl / shortProceedsBasis) * 100 : 0;
+            const remLong = buyQty - coverQty;
+            if (remLong > 1e-8) {
+              const remFee = t.fee - coverFee;
+              pos.qty = remLong;
+              pos.totalCost = t.price * remLong * mult + remFee;
+              pos.avgCost = pos.totalCost / (remLong * mult);
+            } else {
+              pos.qty = -(shortAbs - coverQty);
+              pos.totalCost = Math.abs(pos.qty) > 1e-8 ? Math.abs(pos.qty) * pos.avgCost * mult : 0;
+              if (Math.abs(pos.qty) <= 1e-8) { pos.qty = 0; pos.avgCost = 0; }
+            }
+            tradePnlMap.set(t.id, { pnl, retPct, totalAmount: totalOut });
+            realizedEvents.push({ trade: t, pnl, pnlUsd: jToUsd(pnl, pos.currency), retPct, costBasis: shortProceedsBasis });
+          }
         } else if (t.action === 'sell') {
-          const proceeds = gross - t.fee;
-          const avgCost = pos.avgCost || 0;
-          const sellQty = t.qty;
-          const costSold = avgCost * sellQty * mult;
-          const pnl = proceeds - costSold;
-          const retPct = costSold > 0 ? (pnl / costSold) * 100 : 0;
-          pos.qty = Math.max(0, pos.qty - sellQty);
-          pos.totalCost = pos.qty > 1e-8 ? Math.max(0, pos.totalCost - costSold) : 0;
-          if (pos.qty <= 1e-8) { pos.qty = 0; pos.avgCost = 0; }
-          tradePnlMap.set(t.id, { pnl, retPct, totalAmount: proceeds });
-          realizedEvents.push({ trade: t, pnl, pnlUsd: jToUsd(pnl, pos.currency), retPct, costBasis: costSold });
+          const sellQty = Math.abs(t.qty);
+          const proceeds = t.price * sellQty * mult - t.fee;
+          if (pos.qty > 1e-8) {
+            // 卖出平多（若卖出数量大于多头仓位，剩余部分自动转为卖空）
+            const closeQty = Math.min(sellQty, pos.qty);
+            const closeFee = sellQty > 0 ? t.fee * (closeQty / sellQty) : 0;
+            const closeProceeds = t.price * closeQty * mult - closeFee;
+            const costSold = pos.avgCost * closeQty * mult;
+            const pnl = closeProceeds - costSold;
+            const retPct = costSold > 0 ? (pnl / costSold) * 100 : 0;
+            const remShort = sellQty - closeQty;
+            if (remShort > 1e-8) {
+              const remFee = t.fee - closeFee;
+              pos.qty = -remShort;
+              pos.totalCost = t.price * remShort * mult - remFee;
+              pos.avgCost = pos.totalCost / (remShort * mult);
+            } else {
+              pos.qty = pos.qty - closeQty;
+              pos.totalCost = pos.qty > 1e-8 ? pos.qty * pos.avgCost * mult : 0;
+              if (pos.qty <= 1e-8) { pos.qty = 0; pos.avgCost = 0; }
+            }
+            tradePnlMap.set(t.id, { pnl, retPct, totalAmount: proceeds });
+            realizedEvents.push({ trade: t, pnl, pnlUsd: jToUsd(pnl, pos.currency), retPct, costBasis: costSold });
+          } else {
+            // 卖空开仓或加空（不计为已实现盈利，建立空头持仓）
+            const prevNotional = Math.abs(pos.qty) * pos.avgCost * mult;
+            pos.qty -= sellQty;
+            pos.totalCost = prevNotional + proceeds;
+            pos.avgCost = Math.abs(pos.qty) > 1e-8 ? (pos.totalCost / (Math.abs(pos.qty) * mult)) : 0;
+            if (t.thesis) pos.lastThesis = t.thesis;
+            tradePnlMap.set(t.id, { pnl: null, retPct: null, totalAmount: proceeds });
+          }
         }
       });
 
       const holdings = Array.from(posMap.values())
-        .filter(p => p.qty > 1e-8)
+        .filter(p => Math.abs(p.qty) > 1e-8)
         .map(p => {
+          const isShort = p.qty < 0;
           const quote = jState.prices[p.ticker];
           const manual = jState.manual_prices[p.ticker];
           const lastPrice = (manual !== undefined && manual !== null && !Number.isNaN(Number(manual)))
@@ -4402,19 +4467,26 @@
           const priceSource = (manual !== undefined && manual !== null) ? 'manual' : (quote ? 'daily' : 'cost');
           const chgPct = quote && quote.chg_pct != null ? Number(quote.chg_pct) : null;
           const priceDate = quote && quote.date ? quote.date : null;
+          // 有符号市值：多头为正、空头为负，保证 NAV = 现金 + sum(有符号市值) 恒等
           const mv = lastPrice * p.qty * p.multiplier;
-          const unrealPnl = mv - p.totalCost;
-          const unrealPct = p.totalCost > 0 ? (unrealPnl / p.totalCost) * 100 : 0;
+          const absCost = Math.abs(p.qty) * p.avgCost * p.multiplier;
+          // 浮动盈亏：(现价 - 均价) * 有符号数量 * 乘数，多空通用！
+          const unrealPnl = (lastPrice - p.avgCost) * p.qty * p.multiplier;
+          const unrealPct = absCost > 0 ? (unrealPnl / absCost) * 100 : 0;
           return {
             ...p,
+            isShort,
             tags: Array.from(p.tags),
             lastPrice, priceSource, chgPct, priceDate,
+            absCost,
             marketValue: mv, marketValueUsd: jToUsd(mv, p.currency),
-            totalCostUsd: jToUsd(p.totalCost, p.currency),
+            absMarketValueUsd: Math.abs(jToUsd(mv, p.currency)),
+            totalCostUsd: jToUsd(isShort ? -absCost : absCost, p.currency),
+            absCostUsd: jToUsd(absCost, p.currency),
             unrealPnl, unrealPnlUsd: jToUsd(unrealPnl, p.currency), unrealPct
           };
         })
-        .sort((a, b) => b.marketValueUsd - a.marketValueUsd);
+        .sort((a, b) => b.absMarketValueUsd - a.absMarketValueUsd);
 
       return { holdings, realizedEvents, tradePnlMap };
     }
@@ -4722,9 +4794,9 @@
 
       const { holdings, realizedEvents, tradePnlMap } = jComputePortfolio(jState.trades, jState.accountFilter);
       const totalMV = holdings.reduce((s, h) => s + h.marketValueUsd, 0);
-      const totalCostBasis = holdings.reduce((s, h) => s + h.totalCostUsd, 0);
-      const totalUnreal = totalMV - totalCostBasis;
-      const totalUnrealPct = totalCostBasis > 0 ? (totalUnreal / totalCostBasis) * 100 : null;
+      const totalAbsCost = holdings.reduce((s, h) => s + h.absCostUsd, 0);
+      const totalUnreal = holdings.reduce((s, h) => s + h.unrealPnlUsd, 0);
+      const totalUnrealPct = totalAbsCost > 0 ? (totalUnreal / totalAbsCost) * 100 : null;
       const totalNAV = totalCashEqUsd + totalMV;
       const cashPct = totalNAV > 0 ? (totalCashEqUsd / totalNAV) * 100 : null;
 
@@ -4769,7 +4841,7 @@
       upEl.textContent = totalUnrealPct !== null ? `${totalUnrealPct >= 0 ? '+' : ''}${totalUnrealPct.toFixed(2)}%` : '--';
       upEl.style.color = uEl.style.color;
       document.getElementById('j-kpi-pos-count').textContent = `${holdings.length} 只持仓`;
-      document.getElementById('j-kpi-cost-basis').textContent = `持仓市值 ${jFmtMoney(totalMV, 'USD', false)} · 成本 ${jFmtMoney(totalCostBasis, 'USD', false)}`;
+      document.getElementById('j-kpi-cost-basis').textContent = `净市值 ${jFmtMoney(totalMV, 'USD', false)} · 总敞口成本 ${jFmtMoney(totalAbsCost, 'USD', false)}`;
 
       const pEl = document.getElementById('j-kpi-pnl');
       pEl.textContent = jFmtMoney(totalRealized, 'USD', true);
@@ -4788,36 +4860,44 @@
       const planBadge = document.getElementById('j-plan-badge');
       if (planBadge) planBadge.textContent = watchingPlans.length ? `(${watchingPlans.length})` : '';
 
-      // 渲染当前持仓表
+      // 渲染当前持仓表（支持多头 & 空头）
       const hBody = document.getElementById('j-holdings-body');
       if (!holdings.length) {
-        hBody.innerHTML = `<tr><td colspan="10" class="muted" style="text-align:center; padding: 28px 12px;">当前账户暂无持仓。点击上方「+ 录入已有持仓」或「批量粘贴已有持仓」即可导入你现有的仓位。</td></tr>`;
+        hBody.innerHTML = `<tr><td colspan="10" class="muted" style="text-align:center; padding: 28px 12px;">当前账户暂无持仓。点击上方「+ 录入已有持仓」或「批量粘贴已有持仓」即可导入你现有的仓位（空头数量填负数）。</td></tr>`;
       } else {
         hBody.innerHTML = holdings.map(h => {
           const acc = jGetAcc(h.account_id);
           const cur = h.currency || 'USD';
           const col = h.unrealPnl > 0 ? 'var(--success)' : h.unrealPnl < 0 ? 'var(--error)' : 'var(--fg)';
-          const weightPct = totalNAV > 0 ? (h.marketValueUsd / totalNAV) * 100 : (totalMV > 0 ? (h.marketValueUsd / totalMV) * 100 : 0);
+          const weightPct = totalNAV > 0 ? (h.absMarketValueUsd / totalNAV) * 100 : 0;
+          const dirBadge = h.isShort
+            ? '<span class="j-badge j-badge-short" style="font-size:10px; padding:1px 5px; margin-left:4px;">空头</span>'
+            : '';
           const chgHtml = h.chgPct !== null
             ? `<div class="mono" style="font-size:10px; color:${h.chgPct >= 0 ? 'var(--success)' : 'var(--error)'};">${h.chgPct >= 0 ? '+' : ''}${h.chgPct.toFixed(2)}%${h.priceDate ? ' · ' + h.priceDate.slice(5) : ''}</div>`
             : `<div class="muted" style="font-size:10px;">${h.priceSource === 'manual' ? '手动市价' : '按成本计'}</div>`;
+          const actionsHtml = h.isShort
+            ? `<button class="btn btn-sm btn-danger" data-jquicksell="${jEsc(h.account_id)}|${jEsc(h.ticker)}|${jEsc(h.market)}|${jEsc(cur)}||${h.lastPrice}">加空</button>
+               <button class="btn btn-sm btn-primary" data-jquickbuy="${jEsc(h.account_id)}|${jEsc(h.ticker)}|${jEsc(h.market)}|${jEsc(cur)}|${Math.abs(h.qty)}|${h.lastPrice}">平空</button>`
+            : `<button class="btn btn-sm" data-jquickbuy="${jEsc(h.account_id)}|${jEsc(h.ticker)}|${jEsc(h.market)}|${jEsc(cur)}||">加仓</button>
+               <button class="btn btn-sm btn-danger" data-jquicksell="${jEsc(h.account_id)}|${jEsc(h.ticker)}|${jEsc(h.market)}|${jEsc(cur)}|${h.qty}|${h.lastPrice}">卖出</button>`;
           return `
             <tr>
               <td><span class="j-tag" style="color:var(--fg);">${jEsc(acc.name)}</span></td>
               <td>
-                <div class="mono" style="font-weight:700;">${jEsc(h.ticker)}</div>
+                <div class="mono" style="font-weight:700;">${jEsc(h.ticker)}${dirBadge}</div>
                 <div class="muted" style="font-size:11px;">${jEsc(h.market)} · ${jEsc(cur)}</div>
               </td>
-              <td class="text-right mono">${h.qty}${h.multiplier > 1 ? `<span class="muted" style="font-size:10px;">×${h.multiplier}</span>` : ''}</td>
+              <td class="text-right mono" style="${h.isShort ? 'color:var(--error); font-weight:700;' : ''}">${h.qty}${h.multiplier > 1 ? `<span class="muted" style="font-size:10px;">×${h.multiplier}</span>` : ''}</td>
               <td class="text-right mono">${jCurrSym(cur)}${h.avgCost.toFixed(2)}</td>
               <td class="text-right mono">
                 <div>${jCurrSym(cur)}${h.lastPrice.toFixed(2)}</div>
                 ${chgHtml}
               </td>
-              <td class="text-right mono">${jFmtMoney(h.totalCost, cur, false)}</td>
+              <td class="text-right mono">${jFmtMoney(h.absCost, cur, false)}</td>
               <td class="text-right mono">
                 <div>${jFmtMoney(h.marketValue, cur, false)}</div>
-                <div class="muted" style="font-size:10px;">占比 ${weightPct.toFixed(1)}%</div>
+                <div class="muted" style="font-size:10px;">敞口 ${weightPct.toFixed(1)}%</div>
               </td>
               <td class="text-right mono">
                 <div style="font-weight:700; color:${col};">${jFmtMoney(h.unrealPnl, cur, true)}</div>
@@ -4825,8 +4905,7 @@
               </td>
               <td style="max-width: 210px; font-size:11px; color:var(--muted);">${jEsc((h.lastThesis || '').slice(0, 60))}${(h.lastThesis || '').length > 60 ? '…' : ''}</td>
               <td class="text-right" style="white-space:nowrap;">
-                <button class="btn btn-sm" data-jquickbuy="${jEsc(h.account_id)}|${jEsc(h.ticker)}|${jEsc(h.market)}|${jEsc(cur)}">加仓</button>
-                <button class="btn btn-sm btn-danger" data-jquicksell="${jEsc(h.account_id)}|${jEsc(h.ticker)}|${jEsc(h.market)}|${jEsc(cur)}|${h.qty}|${h.lastPrice}">卖出</button>
+                ${actionsHtml}
                 <button class="btn btn-sm" data-jsetprice="${jEsc(h.ticker)}|${h.lastPrice}" title="手动更新最新价">改价</button>
               </td>
             </tr>`;
@@ -5064,7 +5143,8 @@
       holdings.forEach(h => {
         const acc = jGetAcc(h.account_id);
         const cur = h.currency || 'USD';
-        lines.push(`- [${acc.name}] **${h.ticker}** (${h.market}/${cur}): ${h.qty} 股/张 | 均价 ${h.avgCost.toFixed(2)} → 现价 ${h.lastPrice.toFixed(2)} | 市值 ${jFmtMoney(h.marketValue, cur, false)} | 浮盈 ${jFmtMoney(h.unrealPnl, cur, true)} (${h.unrealPct >= 0 ? '+' : ''}${h.unrealPct.toFixed(1)}%) | 买入逻辑: ${h.lastThesis || '未填'}`);
+        const side = h.isShort ? '空头 SHORT' : '多头 LONG';
+        lines.push(`- [${acc.name}] **${h.ticker}** (${side} · ${h.market}/${cur}): ${h.qty} 股/张 | 均价 ${h.avgCost.toFixed(2)} → 现价 ${h.lastPrice.toFixed(2)} | 市值 ${jFmtMoney(h.marketValue, cur, false)} | 浮盈 ${jFmtMoney(h.unrealPnl, cur, true)} (${h.unrealPct >= 0 ? '+' : ''}${h.unrealPct.toFixed(1)}%) | 逻辑: ${h.lastThesis || '未填'}`);
       });
       lines.push('', `## 4. 最近交易记录（最多显示 20 笔）`);
       const recent = jState.trades.map(jNormTrade).filter(t => jState.accountFilter === 'all' || t.account_id === jState.accountFilter).slice(0, 20);
@@ -5088,40 +5168,50 @@
       const cur = document.getElementById('jf-currency').value || 'USD';
       const action = document.getElementById('jf-action').value;
       const price = Number(document.getElementById('jf-price').value) || 0;
-      const qty = Number(document.getElementById('jf-qty').value) || 0;
+      const rawQty = Number(document.getElementById('jf-qty').value) || 0;
+      const absQty = Math.abs(rawQty);
       const mult = Number(document.getElementById('jf-mult').value) || 1;
       const fee = Number(document.getElementById('jf-fee').value) || 0;
-      const gross = price * qty * mult;
+      const gross = price * absQty * mult;
       const costEl = document.getElementById('jf-preview-cost');
       const cashEl = document.getElementById('jf-preview-cash');
       const pnlEl = document.getElementById('jf-preview-pnl');
+      const ticker = document.getElementById('jf-ticker').value.trim().toUpperCase();
+      const { holdings } = jComputePortfolio(jState.trades, acc.id);
+      const h = holdings.find(x => x.ticker === ticker);
 
       if (action === 'buy') {
         const total = gross + fee;
-        costEl.textContent = `总成本 ${jFmtMoney(total, cur, false)}`;
+        costEl.textContent = `总支出 ${jFmtMoney(total, cur, false)}`;
         cashEl.textContent = `${cur}现金 -${jFmtMoney(total, cur, false)}`;
-        pnlEl.textContent = `均价 ${jCurrSym(cur)}${qty > 0 ? (total / (qty * mult)).toFixed(2) : '0.00'}`;
-        pnlEl.style.color = 'var(--muted)';
+        if (h && h.isShort && absQty > 0) {
+          const coverQty = Math.min(absQty, Math.abs(h.qty));
+          const estPnl = (h.avgCost - price) * coverQty * mult - fee;
+          pnlEl.textContent = `预计平空 ${jFmtMoney(estPnl, cur, true)}`;
+          pnlEl.style.color = estPnl >= 0 ? 'var(--success)' : 'var(--error)';
+        } else {
+          pnlEl.textContent = `均价 ${jCurrSym(cur)}${absQty > 0 ? (total / (absQty * mult)).toFixed(2) : '0.00'}`;
+          pnlEl.style.color = 'var(--muted)';
+        }
       } else if (action === 'init_position') {
-        const total = gross + fee;
-        costEl.textContent = `期初总成本 ${jFmtMoney(total, cur, false)}`;
-        cashEl.textContent = '不扣减当前现金';
-        pnlEl.textContent = '直接计入当前持仓';
-        pnlEl.style.color = 'var(--warning)';
+        const isShort = rawQty < 0;
+        const total = gross + (isShort ? -fee : fee);
+        costEl.textContent = `${isShort ? '期初空头敞口' : '期初多头成本'} ${jFmtMoney(total, cur, false)}`;
+        cashEl.textContent = '不增减当前现金';
+        pnlEl.textContent = isShort ? '计入空头持仓 (SHORT)' : '计入多头持仓 (LONG)';
+        pnlEl.style.color = isShort ? 'var(--error)' : 'var(--warning)';
       } else {
         const net = gross - fee;
         costEl.textContent = `卖出净得 ${jFmtMoney(net, cur, false)}`;
         cashEl.textContent = `${cur}现金 +${jFmtMoney(net, cur, false)}`;
-        const ticker = document.getElementById('jf-ticker').value.trim().toUpperCase();
-        const { holdings } = jComputePortfolio(jState.trades, acc.id);
-        const h = holdings.find(x => x.ticker === ticker);
-        if (h && qty > 0) {
-          const estPnl = net - h.avgCost * qty * mult;
-          pnlEl.textContent = `预计实现 ${jFmtMoney(estPnl, cur, true)}`;
+        if (h && !h.isShort && absQty > 0) {
+          const closeQty = Math.min(absQty, h.qty);
+          const estPnl = (price - h.avgCost) * closeQty * mult - fee;
+          pnlEl.textContent = `预计平多 ${jFmtMoney(estPnl, cur, true)}`;
           pnlEl.style.color = estPnl >= 0 ? 'var(--success)' : 'var(--error)';
         } else {
-          pnlEl.textContent = '无对应持仓成本';
-          pnlEl.style.color = 'var(--muted)';
+          pnlEl.textContent = '卖空开仓 / 加空 (SHORT)';
+          pnlEl.style.color = 'var(--error)';
         }
       }
     }
@@ -5352,13 +5442,14 @@
         const market = document.getElementById('jf-market').value;
         const currency = document.getElementById('jf-currency').value || 'USD';
         const price = Number(document.getElementById('jf-price').value);
-        const qty = Number(document.getElementById('jf-qty').value);
+        const rawQty = Number(document.getElementById('jf-qty').value);
+        const qty = action === 'init_position' ? rawQty : Math.abs(rawQty);
         const mult = Number(document.getElementById('jf-mult').value) || 1;
         const fee = Number(document.getElementById('jf-fee').value) || 0;
 
         const cashDelta = (tr) => {
           if (!tr) return 0;
-          const g = Number(tr.price || 0) * Number(tr.qty || 0) * (Number(tr.multiplier) || 1);
+          const g = Number(tr.price || 0) * Math.abs(Number(tr.qty || 0)) * (Number(tr.multiplier) || 1);
           const f = Number(tr.fee) || 0;
           if (tr.action === 'buy') return -(g + f);
           if (tr.action === 'sell') return (g - f);
@@ -5404,7 +5495,7 @@
         await jSaveAndMaybeSync(`${existing ? 'Update' : 'Add'} ${action}: ${trade.ticker}`);
       });
 
-      // 批量导入已有持仓
+      // 批量导入已有持仓（正数=多头，负数=空头）
       document.getElementById('j-batch-submit').addEventListener('click', async () => {
         const accId = document.getElementById('jb-account').value;
         const market = document.getElementById('jb-market').value;
@@ -5421,33 +5512,39 @@
           const qty = Number(cols[1]);
           const price = Number(cols[2]);
           const thesis = cols.slice(3).join(' ');
-          if (!ticker || Number.isNaN(qty) || qty <= 0 || Number.isNaN(price) || price < 0) return;
+          if (!ticker || Number.isNaN(qty) || qty === 0 || Number.isNaN(price) || price < 0) return;
           jState.trades.unshift({
             id: `tr_${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 5)}`,
             created_at: now, updated_at: now,
             account_id: accId, action: 'init_position', date: today,
             ticker, market, currency, price, qty, multiplier: market === '美股期权' ? 100 : 1, fee: 0,
-            tags: ['核心底仓'], emotion: '冷静', score: 4, thesis, review: '', macro
+            tags: [qty < 0 ? '空头仓位' : '核心底仓'], emotion: '冷静', score: 4, thesis, review: '', macro
           });
           added++;
         });
-        if (!added) { jToast('未识别到有效持仓行，请检查格式：标的, 数量, 成本均价', true); return; }
+        if (!added) { jToast('未识别到有效持仓行，请检查格式：标的, 数量(空头填负), 成本均价', true); return; }
         document.getElementById('j-batch-modal').classList.add('hidden');
         await jSaveAndMaybeSync(`Batch import ${added} initial positions`);
       });
 
-      // 持仓表快捷操作（加仓 / 卖出 / 手动改价）
+      // 持仓表快捷操作（加仓/平空、卖出/加空、手动改价）
       document.getElementById('j-holdings-body').addEventListener('click', async (e) => {
         const qb = e.target.closest('[data-jquickbuy]');
         if (qb) {
-          const [account_id, ticker, market, currency] = qb.dataset.jquickbuy.split('|');
-          jOpenTradeModal({ action: 'buy', account_id, ticker, market, currency });
+          const [account_id, ticker, market, currency, qty, price] = qb.dataset.jquickbuy.split('|');
+          jOpenTradeModal({
+            action: 'buy', account_id, ticker, market, currency,
+            qty: qty ? Number(qty) : '', price: price ? Number(price) : ''
+          });
           return;
         }
         const qs = e.target.closest('[data-jquicksell]');
         if (qs) {
           const [account_id, ticker, market, currency, qty, price] = qs.dataset.jquicksell.split('|');
-          jOpenTradeModal({ action: 'sell', account_id, ticker, market, currency, qty: Number(qty), price: Number(price) });
+          jOpenTradeModal({
+            action: 'sell', account_id, ticker, market, currency,
+            qty: qty ? Number(qty) : '', price: price ? Number(price) : ''
+          });
           return;
         }
         const sp = e.target.closest('[data-jsetprice]');
