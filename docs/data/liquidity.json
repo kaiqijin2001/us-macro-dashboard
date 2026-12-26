@@ -1,7 +1,7 @@
 {
   "module": "liquidity",
   "title": "美股宏观流动性",
-  "updated_at": "2026-12-25 15:04 UTC",
+  "updated_at": "2026-12-26 03:21 UTC",
   "latest_date": "2026-12-28",
   "regime": {
     "code": "normal",
@@ -13,17 +13,17 @@
   "gamma_weather": {
     "ticker": "SPX",
     "date": "2026-12-24",
-    "updated_at": "2026-12-25 15:04 UTC",
-    "horizon_days": 28,
-    "expiries_count": 18,
+    "updated_at": "2026-12-26 03:21 UTC",
+    "horizon_days": 30,
+    "expiries_count": 19,
     "price": 7430.93,
     "call_wall": 7500.0,
     "put_wall": 7000.0,
-    "gamma_flip": 7352.56,
-    "flip_dist_pct": 1.05,
-    "net_gex_1pt_m": 395.66,
-    "net_gex_1pct_b": 29.4,
-    "net_dex_b": 202.66,
+    "gamma_flip": 7354.96,
+    "flip_dist_pct": 1.02,
+    "net_gex_1pt_m": 384.31,
+    "net_gex_1pct_b": 28.56,
+    "net_dex_b": 201.37,
     "weather_code": "fair",
     "weather_en": "Fair",
     "weather_zh": "多云 · 温和正GEX",
@@ -32,12 +32,12 @@
     "level": "green",
     "description": "正 Gamma 但距翻转点较近（1%–3%），压制效果可能随回撤减弱。",
     "prev": {
-      "updated_at": "2026-12-24 15:02 UTC",
+      "updated_at": "2026-12-25 15:04 UTC",
       "weather_code": "fair",
       "weather_en": "Fair",
-      "gamma_flip": 7312.18,
-      "net_gex_1pt_m": 387.86,
-      "net_dex_b": 185.0
+      "gamma_flip": 7352.56,
+      "net_gex_1pt_m": 395.66,
+      "net_dex_b": 202.66
     }
   },
   "gamma_history": [
@@ -100,16 +100,16 @@
     {
       "date": "2026-12-24",
       "price": 7430.93,
-      "net_gex_1pt_m": 395.66,
-      "net_gex_1pct_b": 29.4,
-      "net_dex_b": 202.66,
-      "gamma_flip": 7352.56,
+      "net_gex_1pt_m": 384.31,
+      "net_gex_1pct_b": 28.56,
+      "net_dex_b": 201.37,
+      "gamma_flip": 7354.96,
       "call_wall": 7500.0,
       "put_wall": 7000.0,
       "weather_code": "fair",
       "weather_en": "Fair",
       "level": "green",
-      "updated_at": "2026-12-25 15:04 UTC"
+      "updated_at": "2026-12-26 03:21 UTC"
     }
   ],
   "kpis": {
@@ -171,7 +171,7 @@
     {
       "name": "标普做市商 Gamma 结构 (SPX GEX)",
       "rule": "深度负GEX (Storm) / 跌破 Flip > 3%",
-      "value": "Fair · Flip 7,353 (+396M)",
+      "value": "Fair · Flip 7,355 (+384M)",
       "level": "green"
     }
   ],

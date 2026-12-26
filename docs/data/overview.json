@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25 15:04 UTC",
+  "updated_at": "2026-12-26 03:21 UTC",
   "modules": [
     {
       "id": "liquidity",
@@ -17,7 +17,7 @@
         "净流动性 $5.899T",
         "HY OAS 355.0 bp",
         "SOFR-上限 -6.0 bp",
-        "SPX GEX: Fair (Flip 7353)"
+        "SPX GEX: Fair (Flip 7355)"
       ]
     },
     {
