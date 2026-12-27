@@ -78,6 +78,7 @@
     .btn {
       cursor: pointer; border: 1px solid var(--border); background: var(--card);
       color: var(--fg); padding: 5px 10px; border-radius: 8px; font-size: 12px;
+      text-decoration: none; display: inline-flex; align-items: center; gap: 4px;
       transition: background 0.15s, border-color 0.15s;
     }
     .btn:hover { background: var(--card-hover); }
@@ -793,6 +794,20 @@
         </div>
       </div>
 
+      <!-- 数据文件下载与上传快捷条 -->
+      <div class="card ctrl-bar" style="padding: 9px 14px; border-style: dashed;">
+        <div class="muted" style="font-size: 12px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+          <span>📄 当前数据源：</span>
+          <code id="eps-dl-filename" class="mono" style="color: var(--fg); font-weight: 600;">Bloomberg_EPS_Capex_Monitor.xlsx</code>
+          <span>· 上传至 <code class="mono" style="color: var(--fg);">data/bloomberg/</code> 后自动触发更新（与 AI Capex 共用同一份 Excel）</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+          <a id="eps-btn-download" class="btn btn-sm" href="https://raw.githubusercontent.com/kaiqijin2001/us-macro-dashboard/main/data/bloomberg/Bloomberg_EPS_Capex_Monitor.xlsx" download="Bloomberg_EPS_Capex_Monitor.xlsx">⬇ 下载当前 Excel</a>
+          <a id="eps-btn-upload" class="btn btn-sm btn-primary" href="https://github.com/kaiqijin2001/us-macro-dashboard/upload/main/data/bloomberg" target="_blank" rel="noopener">⬆ 前往上传目录 ↗</a>
+          <a class="btn btn-sm" href="https://github.com/kaiqijin2001/us-macro-dashboard/tree/main/data/bloomberg" target="_blank" rel="noopener">📁 查看目录</a>
+        </div>
+      </div>
+
       <!-- 异动与减速预警横幅 -->
       <div id="eps-alert-banner" class="card hidden" style="padding: 12px 16px;">
         <div style="font-size: 12px; font-weight: 600; margin-bottom: 6px;">盈利动量异动提示（二阶导监控）</div>
@@ -1046,6 +1061,20 @@
             <button data-capexrange="26" class="seg-btn">6M</button>
             <button data-capexrange="999" class="seg-btn active">ALL</button>
           </div>
+        </div>
+      </div>
+
+      <!-- 数据文件下载与上传快捷条 -->
+      <div class="card ctrl-bar" style="padding: 9px 14px; border-style: dashed;">
+        <div class="muted" style="font-size: 12px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+          <span>📄 当前数据源：</span>
+          <code id="capex-dl-filename" class="mono" style="color: var(--fg); font-weight: 600;">Bloomberg_EPS_Capex_Monitor.xlsx</code>
+          <span>· 上传至 <code class="mono" style="color: var(--fg);">data/bloomberg/</code> 后自动触发更新（与盈利预期共用同一份 Excel）</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+          <a id="capex-btn-download" class="btn btn-sm" href="https://raw.githubusercontent.com/kaiqijin2001/us-macro-dashboard/main/data/bloomberg/Bloomberg_EPS_Capex_Monitor.xlsx" download="Bloomberg_EPS_Capex_Monitor.xlsx">⬇ 下载当前 Excel</a>
+          <a id="capex-btn-upload" class="btn btn-sm btn-primary" href="https://github.com/kaiqijin2001/us-macro-dashboard/upload/main/data/bloomberg" target="_blank" rel="noopener">⬆ 前往上传目录 ↗</a>
+          <a class="btn btn-sm" href="https://github.com/kaiqijin2001/us-macro-dashboard/tree/main/data/bloomberg" target="_blank" rel="noopener">📁 查看目录</a>
         </div>
       </div>
 
@@ -2779,7 +2808,15 @@
       document.getElementById('eps-sox-yoy').textContent = k.sox_yoy_28_27 != null ? `28/27增速: +${k.sox_yoy_28_27.toFixed(1)}%` : '28/27增速: --';
 
       document.getElementById('eps-asof-badge').textContent = `EPS 截至: ${data.latest_eps_date}`;
-      document.getElementById('eps-source-note').textContent = `数据源: ${data.source_file || 'data/eps/'} + Yahoo Finance 每日价格`;
+      document.getElementById('eps-source-note').textContent = `数据源: ${data.source_file || 'data/bloomberg/'} + Yahoo Finance 每日价格`;
+      const epsFn = data.source_file || 'Bloomberg_EPS_Capex_Monitor.xlsx';
+      const epsFnEl = document.getElementById('eps-dl-filename');
+      const epsDlEl = document.getElementById('eps-btn-download');
+      if (epsFnEl) epsFnEl.textContent = epsFn;
+      if (epsDlEl) {
+        epsDlEl.href = `https://raw.githubusercontent.com/kaiqijin2001/us-macro-dashboard/main/data/bloomberg/${encodeURIComponent(epsFn)}`;
+        epsDlEl.setAttribute('download', epsFn);
+      }
 
       // 异动与减速预警横幅
       const banner = document.getElementById('eps-alert-banner');
@@ -3102,6 +3139,14 @@
       document.getElementById('capex-regime-text').textContent = reg.label;
       document.getElementById('capex-meta-hint').textContent =
         `共识截止 ${d.latest_date || '--'} (${n}周) · ${(d.meta && d.meta.bql_field) || 'CAPITAL_EXPEND'} (${(d.meta && d.meta.period_type) || 'FPT=A'})`;
+      const capexFn = (d.meta && d.meta.source_file) || 'Bloomberg_EPS_Capex_Monitor.xlsx';
+      const capexFnEl = document.getElementById('capex-dl-filename');
+      const capexDlEl = document.getElementById('capex-btn-download');
+      if (capexFnEl) capexFnEl.textContent = capexFn;
+      if (capexDlEl) {
+        capexDlEl.href = `https://raw.githubusercontent.com/kaiqijin2001/us-macro-dashboard/main/data/bloomberg/${encodeURIComponent(capexFn)}`;
+        capexDlEl.setAttribute('download', capexFn);
+      }
 
       // Alerts banner
       const alertBox = document.getElementById('capex-alerts-box');
