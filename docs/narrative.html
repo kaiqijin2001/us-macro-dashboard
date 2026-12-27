@@ -90,29 +90,44 @@ a.source{color:var(--blue);font-size:13px}
 .mobile{display:none}
 @media(max-width:940px){.cards{gap:9px}.card{padding:14px}.topic{font-size:16px}.num,.english{display:none}}
 @media(max-width:730px){main{padding:14px}.brand{font-size:15px;gap:8px}.tools{gap:6px}.back{font-size:12px;padding:8px}.logo{width:29px;height:29px;font-size:17px}.brand small,.head,.watch{display:none}.cards{grid-template-columns:1fr}.card{gap:6px}.icon{padding:6px}.icon svg{width:19px;height:19px}.num{display:block}.desc{font-size:14px}.title{gap:4px;margin:18px 0 10px}h1{font-size:22px}h2{font-size:18px}#content{display:block}.news{padding:16px}.news+.news{border-left:none;border-top:1px solid var(--line)}.foot{gap:4px;font-size:12px}}
+
+#daily{padding:20px 22px 0;border-top:1px solid var(--line)}
+#daily[hidden],#source[hidden]{display:none}
+#cards{grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));margin:12px 0 20px}
+#cards .card{padding:16px;gap:8px}
+#cards .topic{font-size:16px}
+#cards .desc{font-size:14px}
+#cards .num{margin:0;color:var(--c)}
+#daily h2,#report h2{font-size:18px}
+#content{margin-top:10px}
+.news{padding-top:8px}
+#report{border-top:1px solid var(--line);padding:20px 22px 26px}
+#report .flex{justify-content:space-between}
+#report p{margin:14px 0 0;line-height:1.95;font-size:15px;color:var(--body);white-space:pre-wrap}
+#report .missing{color:var(--gold)}
+#copy{font-size:13px;color:var(--blue)}
+#newsbar{background:color-mix(in srgb,var(--blue) 6%,var(--panel));border-bottom:0}
+@media(max-width:730px){#daily{padding:16px 16px 0}#report{padding:16px}#report p{font-size:14px}.num{display:inline}}
 </style>
 <main>
 <header><div class="brand"><span class="logo">M</span>Macro Terminal <small> / 美股宏观投研看板</small></div>
 <div class="tools"><a class="back" href="./index.html">← 返回看板</a><button id="theme" aria-label="切换深浅主题" title="切换深浅主题"></button></div></header>
-<div class="title"><h1>核心市场叙事<span class="english">MARKET NARRATIVES</span></h1></div>
-<div class="cards" id="cards"></div>
-<div class="title"><div class="flex"><h2>每日边际变化</h2></div></div>
+<div class="title"><h1>市场叙事<span class="english">MARKET NARRATIVES</span></h1></div>
 <section class="sheet">
 <div class="bar"><h3 id="month"></h3><button id="weekly">周度</button><button id="monthly">月度</button><button id="prev" aria-label="上个月">〈</button><button id="today">今天</button><button id="next" aria-label="下个月">〉</button></div>
 <div class="week" id="week"></div><div class="dates" id="dates"></div>
 <div class="calinfo"><span><i class="key"></i> 有早餐新闻 · 从上到下为 SPX、NDX、SOX</span><span id="asof"></span></div>
 <div class="bar" id="newsbar"><b id="date"></b><a class="source" id="source" target="_blank" rel="noopener">华尔街见闻早餐 ↗</a></div>
+<div id="daily" hidden>
+<h2>当日市场叙事</h2><div class="cards" id="cards"></div>
+<h2>重要事件</h2></div>
 <div aria-live="polite" id="content"></div>
+<section id="report" hidden><div class="flex"><h2>交易室晨报</h2><button id="copy">复制晨报</button></div><div id="body"></div></section>
 </section>
 <div class="foot"><span>新闻依据《华尔街见闻早餐》公开内容整理 · AI 按市场影响范围和时效性分级</span><span><span id="latest"></span></span></div>
 </main>
 <script>
-const topics=[
-['美联储加息','通胀持续偏高时，美联储会否再加息？短端美债收益率反映市场如何调整政策预期。','核心 PCE · 2 年期美债','M2 9 12 3l10 6H2ZM5 12v6m5-6v6m4-6v6m5-6v6M3 21h18'],
-['AI 投资回报率','企业为 AI 支付的费用，能否转化为足够的收入或成本节约，覆盖算力和电力投入？','云业务收入 · 单位推理成本','M3 3v18h18M6 15l5-5 3 3 7-8m-6 0h6v6'],
-['AI 融资链','数据中心需要先投入资金，再靠运营回款。贷款期限缩短或上市推迟，会给哪些项目带来资金缺口？','贷款期限 · 股权融资 · 担保','M10 13a5 5 0 0 0 7 .5l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7-.5l-4 4a5 5 0 0 0 7 7l2-2']
-];
-// [早餐日期, 原文 ID, 主要新闻（标题、影响）, 次要新闻]
+// [日期, 来源ID, 主要新闻, 次要新闻, 可选的 {narratives, brief}]
 const issues=[];
 const $=id=>document.getElementById(id);
 const svg=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
@@ -125,11 +140,6 @@ let saved;try{saved=localStorage.getItem('macro-theme')}catch{}
 theme(saved==='light'?'light':'dark');
 $('theme').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
 const returnsByDay={};
-topics.forEach(([name,desc,watch,path],i)=>{
- let b=document.createElement('article');b.className='card';b.dataset.i=i;
- b.innerHTML='<span class="topic"><span class="icon">'+svg(path)+'</span>'+name+'<span class="num">0'+(i+1)+'</span></span><span class="desc">'+desc+'</span><span class="watch"><b>关注</b>'+watch+'</span>';
- $('cards').append(b)
-});
 const iso=d=>d.toISOString().slice(0,10);
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date());
 const archive=new Map(issues.map(issue=>[issue[0],issue]));
@@ -212,7 +222,7 @@ function calendar(){
    add(q,'span',name);q.append(pct);label+=' '+name+pct;
   });
   b.title=label;b.setAttribute('aria-label',label);
-  b.onclick=async()=>{await choose(key);$('newsbar').scrollIntoView({block:'nearest'})}
+  b.onclick=async()=>{await choose(key);$('newsbar').scrollIntoView({block:'start'})}
  }
 }
 function add(parent,tag,text){
@@ -221,17 +231,50 @@ function add(parent,tag,text){
  parent.append(el);
  return el
 }
+$('copy').onclick=async()=>{
+ const title=$('date').textContent.split(' · ')[0]+' 交易室晨报';
+ const text=[title,...Array.from($('body').children,p=>p.textContent)].join('\n\n');
+ try{await navigator.clipboard.writeText(text);$('copy').textContent='已复制'}
+ catch{window.getSelection().selectAllChildren($('body'));$('copy').textContent='已选中，请手动复制'}
+};
 function render(){
  calendar();
- $('date').textContent=selected.slice(5).replace('-',' 月 ')+' 日 · 早餐新闻';
- $('content').replaceChildren();
+ $('date').textContent=selected.replace('-','年').replace('-','月')+'日 · 每日回顾';
+ $('daily').hidden=true;$('report').hidden=true;
+ for(const id of ['content','cards','body'])$(id).replaceChildren();
  $('source').hidden=!archive.has(selected);
  if(!archive.has(selected)){
   $('source').removeAttribute('href');
   add($('content'),'p','这一天暂无早餐归档，选择带蓝点的日期查看新闻。').className='empty';
   return
  }
- const [,id,major,minor]=archive.get(selected);
+ const [,id,major,minor,detail]=archive.get(selected);
+ $('daily').hidden=false;
+ $('report').hidden=false;
+ const themes=detail?.narratives;
+ if(Array.isArray(themes)&&themes.length){
+  themes.forEach(([name,analysis],i)=>{
+   const card=add($('cards'),'article');card.className='card';card.dataset.i=i%3;
+   const title=add(card,'div');title.className='topic';
+   add(title,'span',String(i+1).padStart(2,'0')).className='num';
+   title.append(name);
+   add(card,'p',analysis).className='desc';
+  });
+ }else add($('cards'),'small','本期只归档了重要事件，尚无独立叙事。');
+ const brief=detail?.brief;
+ const ready=Array.isArray(brief)&&brief.length===5&&brief.every(t=>typeof t==='string'&&t.trim());
+ $('copy').hidden=!ready;
+ $('copy').textContent='复制晨报';
+ if(ready){
+  brief.forEach((part,i)=>{
+   const line=add($('body'),'p',(i+1)+'、');
+   for(const bit of part.split(/(xx)/g)){
+    if(bit==='xx')add(line,'span',bit).className='missing';
+    else line.append(bit);
+   }
+  });
+ }else add($('body'),'small','本期暂无五段式晨报。');
+
  $('source').href='https://wallstreetcn.com/articles/'+id;
  for(const [label,items] of [['主要新闻',major],['次要新闻',minor]]){
   const group=add($('content'),'section');group.className='news';
