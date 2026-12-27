@@ -419,6 +419,7 @@
 
       <nav aria-label="看板模块">
         <button data-tab="overview" class="tab-btn">总览 Overview</button>
+        <a href="./narrative.html" class="tab-btn" style="text-decoration:none">市场叙事</a>
         <button data-tab="liquidity" class="tab-btn active">宏观流动性 Liquidity</button>
         <button data-tab="earnings" class="tab-btn">盈利预期 Earnings</button>
         <button data-tab="ai_risk" class="tab-btn">AI 风险 AI Risk</button>
@@ -4135,7 +4136,7 @@
       if (tab === 'overview' && state.overview) renderOverview();
     }
 
-    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+    document.querySelectorAll('button.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
     document.querySelectorAll('[data-range]').forEach(b => {
       b.addEventListener('click', () => {
         state.range = Number(b.dataset.range);

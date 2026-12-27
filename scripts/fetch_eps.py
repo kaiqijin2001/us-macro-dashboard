@@ -241,6 +241,23 @@ def main() -> int:
     spx_px = _fetch_optional("^GSPC", "SPX", warnings)
     sox_px = _fetch_optional("^SOX", "SOX", warnings)
 
+    # Share the dashboard's Yahoo closes with the narrative calendar.
+    try:
+        from zoneinfo import ZoneInfo
+        ndx = fetch_yf_close("^NDX", period="1y")
+        ny = dt.datetime.now(ZoneInfo("America/New_York"))
+        prices = pd.concat([spx_px, ndx, sox_px], axis=1).sort_index()
+        returns = prices.pct_change(fill_method=None).mul(100).round(2).dropna()
+        calendar = {d.date().isoformat(): row.tolist() for d, row in returns.iterrows()
+                    if d.date() < ny.date() or (d.date() == ny.date() and ny.hour >= 16)}
+        if calendar:
+            import json
+            path = OUT_FILE.with_name("narrative_market.json")
+            past = json.loads(path.read_text()) if path.exists() else {}
+            write_json_atomic(path, dict(sorted((past | calendar).items())))
+    except Exception as exc:
+        print(f"Narrative calendar retained previous data: {exc}", file=sys.stderr)
+
     latest_eps_dt = eps_df.index.max()
     latest_px_candidates = [latest_eps_dt]
     if not spx_px.empty:

@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>市场叙事 · Macro Terminal</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0b0f17;--panel:#111827;--line:#263247;--ink:#f3f4f6;--muted:#9eacc1;--body:#c7d1e0;--blue:#76adff;--green:#43d6b1;--gold:#ffb85a;--accent:#2563eb}
+[data-theme=light]{color-scheme:light;--bg:#f5f7fb;--panel:white;--line:#dbe2ec;--ink:#101a2c;--muted:#55657b;--body:#364760;--blue:#205ac1;--green:#007b64;--gold:#a85805}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:1280px;margin:auto;padding:20px 24px 40px}
+header,.flex,.title,.tools,.brand,.topic,.dates,.foot{display:flex;align-items:center;gap:12px}
+header,.title,.foot{justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding-bottom:18px}
+.brand{font-size:18px;font-weight:650;line-height:1.3}
+.logo{display:grid;place-items:center;width:36px;height:36px;background:linear-gradient(135deg,#498ffd,#2455d6);border-radius:10px;color:white;font:bold 21px Arial}
+a,button{font:inherit;color:inherit;text-decoration:none;cursor:pointer}
+button,.back{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 12px}
+button:hover,.back:hover{border-color:var(--blue)}
+svg{width:19px;height:19px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#theme{padding:7px 9px}
+h1,h2,h3,p{margin:0}
+h1{font-size:26px;letter-spacing:.5px}h2{font-size:20px}
+small,.sub,.foot{color:var(--muted);font-size:13px;font-weight:400}
+.english{font:500 11px ui-monospace,monospace;letter-spacing:1.6px;color:var(--muted);margin-left:10px}
+.title{margin:25px 0 14px;flex-wrap:wrap}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+[data-i="0"]{--c:var(--blue)}[data-i="1"]{--c:var(--green)}[data-i="2"]{--c:var(--gold)}
+.card,.sheet{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.card{padding:21px;text-align:left;display:flex;flex-direction:column;gap:13px;position:relative}
+.topic{font-size:18px;font-weight:650;width:100%}
+.icon,.tag{color:var(--c);background:color-mix(in srgb,var(--c) 11%,transparent);border-radius:9px;padding:9px;line-height:1}
+.icon svg{width:24px;height:24px}
+.num{margin-left:auto;font:500 13px ui-monospace,monospace;color:var(--muted)}
+.desc{font-size:15px;color:var(--body);flex:1;line-height:1.8}
+.watch{border-top:1px solid var(--line);padding-top:13px;width:100%;color:var(--muted);font-size:13px}
+.watch b{color:var(--c);margin-right:10px;font-weight:500}
+a.source{color:var(--blue);font-size:13px}
+
+ .bar,.calinfo,.daytop,.quote{display:flex;align-items:center;justify-content:space-between}
+.bar{padding:15px 20px;gap:6px}
+.bar h3{margin-right:auto;font-size:26px}
+.bar button{padding:4px 13px;background:var(--line);font-weight:600}
+.dates,.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
+.week span{text-align:center;background:var(--panel);padding:6px;color:var(--body)}
+.week span:first-child,.week span:last-child{color:var(--muted)}
+.dates button{border:none;border-radius:0;padding:6px 9px;min-height:105px;display:flex;flex-direction:column;gap:3px;font-variant-numeric:tabular-nums}
+.dates button:nth-child(7n+1),.dates button:nth-child(7n){background:color-mix(in srgb,var(--panel),var(--line) 30%);color:var(--muted)}
+.dates button:hover{box-shadow:inset 0 0 0 1px var(--blue)}
+.dates button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--blue);background:color-mix(in srgb,var(--panel),var(--blue) 12%)}
+.daytop{width:100%;margin-bottom:auto}
+.daytop{justify-content:flex-end;gap:6px}
+.daytop i,.key{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--blue)}
+.daytop small{margin-right:auto;font-size:12px}
+.daytop b{font-weight:550;min-width:25px;line-height:25px;font-size:16px}
+[aria-current=date] b{border-radius:50%;color:white;background:#e04745}
+.outside>*{opacity:.45}
+.quote{align-self:flex-start;width:84px;max-width:100%;font-size:11px;line-height:1.34}
+.quote span{color:var(--muted);font-size:10px;font-weight:600}
+.bar button[aria-pressed=true]{background:var(--accent);color:#fff}
+#monthly{margin-right:12px}
+@media(max-width:550px){.bar #month{width:100%;font-size:17px}.bar{flex-wrap:wrap}.bar #monthly{margin-right:auto}}
+.up{color:var(--green)}.down{color:#ff828a}
+[data-theme=light] .down{color:#bd2e40}
+.calinfo{padding:10px 18px;color:var(--muted);font-size:12px;flex-wrap:wrap;gap:5px}
+#newsbar{border-block:1px solid var(--line);font-size:16px}
+#newsbar a{margin-left:auto}
+.empty{padding:25px;grid-column:1/-1;text-align:center;color:var(--muted)}
+@media(max-width:940px){.dates button{padding:5px}.quote{width:78px}}
+@media(max-width:730px){
+.bar{padding:12px 9px}.bar button{padding:4px 8px}.bar h3{font-size:18px}
+.dates button{padding:3px 0;min-height:89px}.daytop{justify-content:center;gap:1px}
+.daytop b{font-size:14px}.daytop small,.quote span{display:none}
+.quote{font-size:clamp(9px,2.6vw,11px);padding-left:1px;justify-content:flex-start}
+.calinfo{padding:8px}.week span{padding:4px 0;font-size:12px}#newsbar{font-size:14px}
+}
+#content{display:grid;grid-template-columns:1.25fr 1fr}
+.news{padding:18px 22px;min-width:0;--c:var(--blue)}
+.news+.news{border-left:1px solid var(--line);--c:var(--muted)}
+.news h3{display:flex;align-items:center;gap:9px;font-size:16px}
+.news h3:before{content:"";width:4px;height:17px;border-radius:3px;background:var(--c)}
+.news small{color:var(--c);font:13px monospace}
+.news article{padding:15px 0;display:flex;gap:12px;align-items:baseline}
+.news article+article{border-top:1px solid var(--line)}
+.news article:last-child{padding-bottom:0}
+.news strong{font-size:16px;line-height:1.6}
+.news p{color:var(--body);margin-top:5px}
+.news+.news strong{font-size:14px;font-weight:500}
+.news+.news article{padding:12px 0}
+.foot{margin-top:14px;flex-wrap:wrap}
+.mobile{display:none}
+@media(max-width:940px){.cards{gap:9px}.card{padding:14px}.topic{font-size:16px}.num,.english{display:none}}
+@media(max-width:730px){main{padding:14px}.brand{font-size:15px;gap:8px}.tools{gap:6px}.back{font-size:12px;padding:8px}.logo{width:29px;height:29px;font-size:17px}.brand small,.head,.watch{display:none}.cards{grid-template-columns:1fr}.card{gap:6px}.icon{padding:6px}.icon svg{width:19px;height:19px}.num{display:block}.desc{font-size:14px}.title{gap:4px;margin:18px 0 10px}h1{font-size:22px}h2{font-size:18px}#content{display:block}.news{padding:16px}.news+.news{border-left:none;border-top:1px solid var(--line)}.foot{gap:4px;font-size:12px}}
+</style>
+<main>
+<header><div class="brand"><span class="logo">M</span>Macro Terminal <small> / 美股宏观投研看板</small></div>
+<div class="tools"><a class="back" href="./index.html">← 返回看板</a><button id="theme" aria-label="切换深浅主题" title="切换深浅主题"></button></div></header>
+<div class="title"><h1>核心市场叙事<span class="english">MARKET NARRATIVES</span></h1></div>
+<div class="cards" id="cards"></div>
+<div class="title"><div class="flex"><h2>每日边际变化</h2></div></div>
+<section class="sheet">
+<div class="bar"><h3 id="month"></h3><button id="weekly">周度</button><button id="monthly">月度</button><button id="prev" aria-label="上个月">〈</button><button id="today">今天</button><button id="next" aria-label="下个月">〉</button></div>
+<div class="week" id="week"></div><div class="dates" id="dates"></div>
+<div class="calinfo"><span><i class="key"></i> 有早餐新闻 · 从上到下为 SPX、NDX、SOX</span><span id="asof"></span></div>
+<div class="bar" id="newsbar"><b id="date"></b><a class="source" id="source" target="_blank" rel="noopener">华尔街见闻早餐 ↗</a></div>
+<div aria-live="polite" id="content"></div>
+</section>
+<div class="foot"><span>新闻依据《华尔街见闻早餐》公开内容整理 · AI 按市场影响范围和时效性分级</span><span><span id="latest"></span></span></div>
+</main>
+<script>
+const topics=[
+['美联储加息','通胀持续偏高时，美联储会否再加息？短端美债收益率反映市场如何调整政策预期。','核心 PCE · 2 年期美债','M2 9 12 3l10 6H2ZM5 12v6m5-6v6m4-6v6m5-6v6M3 21h18'],
+['AI 投资回报率','企业为 AI 支付的费用，能否转化为足够的收入或成本节约，覆盖算力和电力投入？','云业务收入 · 单位推理成本','M3 3v18h18M6 15l5-5 3 3 7-8m-6 0h6v6'],
+['AI 融资链','数据中心需要先投入资金，再靠运营回款。贷款期限缩短或上市推迟，会给哪些项目带来资金缺口？','贷款期限 · 股权融资 · 担保','M10 13a5 5 0 0 0 7 .5l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7-.5l-4 4a5 5 0 0 0 7 7l2-2']
+];
+// [早餐日期, 原文 ID, 主要新闻（标题、影响）, 次要新闻]
+const issues=[];
+const $=id=>document.getElementById(id);
+const svg=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
+function theme(t){
+ document.documentElement.dataset.theme=t;
+ $('theme').innerHTML=svg(t==='dark'?'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5':'M21 14a9 9 0 0 1-11-11A9.2 9.2 0 1 0 21 14Z');
+ try{localStorage.setItem('macro-theme',t)}catch{}
+}
+let saved;try{saved=localStorage.getItem('macro-theme')}catch{}
+theme(saved==='light'?'light':'dark');
+$('theme').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+const returnsByDay={};
+topics.forEach(([name,desc,watch,path],i)=>{
+ let b=document.createElement('article');b.className='card';b.dataset.i=i;
+ b.innerHTML='<span class="topic"><span class="icon">'+svg(path)+'</span>'+name+'<span class="num">0'+(i+1)+'</span></span><span class="desc">'+desc+'</span><span class="watch"><b>关注</b>'+watch+'</span>';
+ $('cards').append(b)
+});
+const iso=d=>d.toISOString().slice(0,10);
+const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date());
+const archive=new Map(issues.map(issue=>[issue[0],issue]));
+let selected=today;
+const lunar=new Intl.DateTimeFormat('zh-CN-u-ca-chinese',{month:'long',day:'numeric',timeZone:'UTC'});
+function moon(d){
+ const parts=lunar.formatToParts(d);
+ const n=Number(parts.find(x=>x.type==='day')?.value);
+ if(!n)return '';
+ if(n===1)return parts.find(x=>x.type==='month').value+'初一';
+ if(n%10===0)return ['','初十','二十','三十'][n/10];
+ return ['初','十','廿'][Math.floor(n/10)]+'一二三四五六七八九'[n%10-1]
+}
+for(const w of '日一二三四五六')add($('week'),'span','周'+w);
+
+const loaded=new Map();
+async function loadMonth(month){
+ if(!loaded.has(month))loaded.set(month,(async()=>{
+  try{
+   const res=await fetch('./data/breakfast/'+month+'.json',{cache:'no-cache'});
+   if(res.status===404)return;
+   if(!res.ok)throw Error(res.status);
+   const rows=await res.json();
+   for(const row of rows){
+    const [day,id,major,minor]=row;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||!day.startsWith(month)||!Number.isInteger(id)||
+       !Array.isArray(major)||!major.every(x=>Array.isArray(x)&&x.length===2&&x.every(t=>typeof t==='string'))||
+       !Array.isArray(minor)||!minor.every(t=>typeof t==='string'))throw Error('Invalid breakfast');
+    archive.set(day,row);
+   }
+   issues.splice(0,issues.length,...[...archive.values()].sort((a,b)=>a[0].localeCompare(b[0])));
+  }catch(e){$('latest').textContent='部分早餐数据读取失败，请刷新重试';console.warn(e)}
+ })());
+ return loaded.get(month)
+}
+async function choose(date){
+ selected=date;
+ await loadMonth(date.slice(0,7));
+ if(selected===date)render();
+}
+let weekly=true;
+$('weekly').onclick=()=>{weekly=true;calendar()};
+$('monthly').onclick=()=>{weekly=false;calendar()};
+async function move(step){
+ if(weekly)return choose(iso(new Date(Date.parse(selected)+step*7*86400000)));
+ const d=new Date(selected);
+ const first=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+step,1));
+ const key=iso(first).slice(0,7);
+ await loadMonth(key);
+ choose(issues.filter(x=>x[0].startsWith(key)).at(-1)?.[0]||iso(first))
+}
+$('prev').onclick=()=>move(-1);
+$('next').onclick=()=>move(1);
+$('today').onclick=()=>choose(today);
+function calendar(){
+ const d=new Date(selected),y=d.getUTCFullYear(),m=d.getUTCMonth();
+ const start=weekly?d.getUTCDate()-d.getUTCDay():1-new Date(Date.UTC(y,m,1)).getUTCDay();
+ const count=weekly?7:Math.ceil((1-start+new Date(Date.UTC(y,m+1,0)).getUTCDate())/7)*7;
+ const first=iso(new Date(Date.UTC(y,m,start))),last=iso(new Date(Date.UTC(y,m,start+6)));
+ $('month').textContent=weekly?first.slice(0,4)+' 年 '+first.slice(5).replace('-','/')+' – '+last.slice(5).replace('-','/'):y+' 年 '+(m+1)+' 月';
+ $('prev').setAttribute('aria-label',weekly?'上一周':'上个月');
+ $('next').setAttribute('aria-label',weekly?'下一周':'下个月');
+ $('weekly').setAttribute('aria-pressed',weekly);
+ $('monthly').setAttribute('aria-pressed',!weekly);
+ $('dates').replaceChildren();
+ for(let i=0;i<count;i++){
+  const dt=new Date(Date.UTC(y,m,start+i)),key=iso(dt);
+  const b=add($('dates'),'button');b.dataset.date=key;
+  if(!weekly&&dt.getUTCMonth()!==m)b.className='outside';
+  if(key===today)b.setAttribute('aria-current','date');
+  b.setAttribute('aria-pressed',key===selected);
+  const top=add(b,'span');top.className='daytop';
+  add(top,'small',moon(dt));
+  if(archive.has(key))add(top,'i');
+  add(top,'b',dt.getUTCDate());
+  let label=key+(archive.has(key)?' 有早餐新闻':'');
+  returnsByDay[key]?.forEach((v,j)=>{
+   const name=['SPX','NDX','SOX'][j],pct=(v>0?'+':'')+v.toFixed(2)+'%';
+   const q=add(b,'span');q.className='quote '+(v>0?'up':v<0?'down':'');
+   add(q,'span',name);q.append(pct);label+=' '+name+pct;
+  });
+  b.title=label;b.setAttribute('aria-label',label);
+  b.onclick=async()=>{await choose(key);$('newsbar').scrollIntoView({block:'nearest'})}
+ }
+}
+function add(parent,tag,text){
+ const el=document.createElement(tag);
+ if(text)el.textContent=text;
+ parent.append(el);
+ return el
+}
+function render(){
+ calendar();
+ $('date').textContent=selected.slice(5).replace('-',' 月 ')+' 日 · 早餐新闻';
+ $('content').replaceChildren();
+ $('source').hidden=!archive.has(selected);
+ if(!archive.has(selected)){
+  $('source').removeAttribute('href');
+  add($('content'),'p','这一天暂无早餐归档，选择带蓝点的日期查看新闻。').className='empty';
+  return
+ }
+ const [,id,major,minor]=archive.get(selected);
+ $('source').href='https://wallstreetcn.com/articles/'+id;
+ for(const [label,items] of [['主要新闻',major],['次要新闻',minor]]){
+  const group=add($('content'),'section');group.className='news';
+  add(add(group,'h3',label),'small',items.length+' 条');
+  items.forEach((item,i)=>{
+   const [title,impact]=Array.isArray(item)?item:[item];
+   const row=add(group,'article');
+   add(row,'small',String(i+1).padStart(2,'0'));
+   const body=add(row,'div');
+   add(body,'strong',title);
+   if(impact)add(body,'p',impact);
+  })
+ }
+}
+async function init(){
+ $('content').textContent='正在读取早餐…';
+ const now=new Date(today);
+ const prior=iso(new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),0)));
+ await Promise.all([loadMonth(today.slice(0,7)),loadMonth(prior.slice(0,7)),loadMonth('2026-12'),
+  fetch('./data/narrative_market.json',{cache:'no-cache'}).then(r=>r.json()).then(data=>{
+   Object.assign(returnsByDay,data);
+   $('asof').textContent='Yahoo Finance · 美东收盘日 · 截至 '+Object.keys(data).sort().at(-1);
+  }).catch(()=>{$('asof').textContent='行情读取失败，请刷新重试'})]);
+ selected=issues.at(-1)?.[0]||today;
+ if(!$('latest').textContent)$('latest').textContent=issues.length?'最近一期 · '+selected:'暂无早餐归档';
+ render();
+}
+init();
+</script>
+</html>
