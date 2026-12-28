@@ -108,18 +108,36 @@ a.source{color:var(--blue);font-size:13px}
 #copy{font-size:13px;color:var(--blue)}
 #newsbar{background:color-mix(in srgb,var(--blue) 6%,var(--panel));border-bottom:0}
 @media(max-width:730px){#daily{padding:16px 16px 0}#report{padding:16px}#report p{font-size:14px}.num{display:inline}}
+#priorities{margin-bottom:20px}
+.priority{min-width:0;padding:15px 17px;background:var(--panel);border:1px solid var(--line);border-radius:13px}
+.priority .flex{gap:7px}
+.rank{color:var(--c);font:600 14px ui-monospace,monospace}
+.priority input,.priority textarea{font:inherit;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:6px;min-width:0}
+.priority input{flex:1;font-size:17px;font-weight:600;padding:3px}
+.priority input:not(:read-only){border-color:var(--line);background:var(--bg)}
+.priority textarea{display:block;width:100%;margin-top:10px;padding:9px 10px;line-height:1.6;resize:vertical;min-height:64px;background:var(--bg);border-color:var(--line)}
+.priority textarea::placeholder{color:var(--muted)}
+.priority :is(textarea,input):focus{outline:1px solid var(--c)}
+.priority button{padding:3px 8px}
+.priority button:disabled{opacity:.35;cursor:default}
+#manage{font-size:13px;color:var(--blue)}
+#noteStatus{font-size:12px}
+@media(max-width:730px){#noteStatus{width:100%;order:3}.priority{padding:10px 13px}.priority textarea{margin-top:5px;font-size:16px}}
 </style>
 <main>
 <header><div class="brand"><span class="logo">M</span>Macro Terminal <small> / 美股宏观投研看板</small></div>
 <div class="tools"><a class="back" href="./index.html">← 返回看板</a><button id="theme" aria-label="切换深浅主题" title="切换深浅主题"></button></div></header>
-<div class="title"><h1>市场叙事<span class="english">MARKET NARRATIVES</span></h1></div>
+<div class="title"><h1>宏观叙事<span class="english">MARKET NARRATIVES</span></h1>
+<small id="noteStatus" role="status">主线与备注仅保存在当前浏览器</small><button id="manage" aria-pressed="false">调整主线</button></div>
+<section class="cards" id="priorities" aria-label="我的宏观叙事"></section>
+<div class="title"><h2>每日回顾</h2></div>
 <section class="sheet">
 <div class="bar"><h3 id="month"></h3><button id="weekly">周度</button><button id="monthly">月度</button><button id="prev" aria-label="上个月">〈</button><button id="today">今天</button><button id="next" aria-label="下个月">〉</button></div>
 <div class="week" id="week"></div><div class="dates" id="dates"></div>
 <div class="calinfo"><span><i class="key"></i> 有早餐新闻 · 从上到下为 SPX、NDX、SOX</span><span id="asof"></span></div>
 <div class="bar" id="newsbar"><b id="date"></b><a class="source" id="source" target="_blank" rel="noopener">华尔街见闻早餐 ↗</a></div>
 <div id="daily" hidden>
-<h2>当日市场叙事</h2><div class="cards" id="cards"></div>
+<h2>当日市场解读 · AI</h2><div class="cards" id="cards"></div>
 <h2>重要事件</h2></div>
 <div aria-live="polite" id="content"></div>
 <section id="report" hidden><div class="flex"><h2>交易室晨报</h2><button id="copy">复制晨报</button></div><div id="body"></div></section>
@@ -140,6 +158,53 @@ let saved;try{saved=localStorage.getItem('macro-theme')}catch{}
 theme(saved==='light'?'light':'dark');
 $('theme').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
 const returnsByDay={};
+// Personal preferences stay outside the public breakfast archive.
+const prefKey='macro-terminal:priorities:v1';
+let editing=false;
+let priorities=['加息预期','AI应用','资本开支'].map(name=>({name,note:''}));
+function warning(){
+ $('noteStatus').textContent='无法保存，请先复制备注。';
+ $('noteStatus').style.color='var(--gold)';
+}
+try{
+ const savedPrefs=JSON.parse(localStorage.getItem(prefKey));
+ if(Array.isArray(savedPrefs)&&savedPrefs.length===3&&savedPrefs.every(x=>typeof x?.name==='string'&&x.name.trim()&&typeof x.note==='string'))priorities=savedPrefs;
+}catch{warning()}
+function savePriorities(){
+ try{
+  localStorage.setItem(prefKey,JSON.stringify(priorities));
+  $('noteStatus').textContent='已自动保存 · 仅限当前浏览器';
+  $('noteStatus').style.color='';
+ }catch{warning()}
+}
+function drawPriorities(){
+ $('priorities').replaceChildren();
+ priorities.forEach((item,i)=>{
+  const card=add($('priorities'),'article');card.className='priority';card.dataset.i=i;
+  const head=add(card,'div');head.className='flex';
+  add(head,'span','0'+(i+1)).className='rank';
+  const title=add(head,'input');title.value=item.name;title.readOnly=!editing;
+  title.setAttribute('aria-label','第'+(i+1)+'条主线');
+  title.oninput=()=>{if(title.value.trim()){item.name=title.value.trim();savePriorities()}};
+  title.onblur=()=>{title.value=item.name};
+  if(editing)for(const step of [-1,1]){
+   const move=add(head,'button',step<0?'↑':'↓');
+   move.setAttribute('aria-label',(step<0?'上移':'下移')+item.name);
+   const j=i+step;move.disabled=!priorities[j];
+   move.onclick=()=>{[priorities[i],priorities[j]]=[priorities[j],priorities[i]];savePriorities();drawPriorities()};
+  }
+  const note=add(card,'textarea');note.rows=2;note.value=item.note;
+  note.placeholder='添加备注…';note.setAttribute('aria-label',item.name+'备注');
+  note.oninput=()=>{item.note=note.value;savePriorities()};
+ });
+}
+$('manage').onclick=()=>{
+ editing=!editing;
+ $('manage').setAttribute('aria-pressed',editing);
+ $('manage').textContent=editing?'完成':'调整主线';
+ drawPriorities();
+};
+drawPriorities();
 const iso=d=>d.toISOString().slice(0,10);
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date());
 const archive=new Map(issues.map(issue=>[issue[0],issue]));
