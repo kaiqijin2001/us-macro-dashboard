@@ -138,6 +138,20 @@ a.source{color:var(--blue);font-size:13px}
 #delta .flex{justify-content:space-between;flex-wrap:wrap;gap:4px}
 #delta h3{font-size:15px;color:var(--blue)}
 #delta p{margin-top:6px;line-height:1.85;color:var(--body)}
+#calScroll{overflow-x:auto;scrollbar-width:thin}
+#calGrid{min-width:784px}
+#dates button{gap:2px;min-height:123px;text-align:left;padding:7px}
+#dates.weekly button{min-height:172px}
+#dates .daytop{margin-bottom:0}
+#dates .daytop b{text-align:center}
+#dates .quote{width:86px;font-size:11px;align-self:flex-start}
+#dates .quote span{display:inline}
+#dates .quote.pending{color:var(--muted)}
+#dates .tags{width:100%;display:flex;flex-direction:column;gap:3px;margin:3px 0 auto}
+.tags span{align-self:flex-start;background:color-mix(in srgb,var(--blue) 10%,transparent);color:var(--blue);padding:2px 5px;border-radius:4px;line-height:1.4;font-size:12px;overflow-wrap:anywhere;max-width:100%}
+#closeLine:not([hidden]){display:flex;align-items:center;gap:8px 18px;padding:0 20px 12px;flex-wrap:wrap;font-size:13px;font-variant-numeric:tabular-nums}
+#closeLine b{margin-left:6px}
+@media(max-width:940px){#dates .quote{justify-content:space-between;padding:0}#closeLine:not([hidden]){padding:0 10px 9px;gap:5px 12px;font-size:12px}#closeLine small{width:100%}.tags span{font-size:11px}}
 </style>
 <main>
 <header><div class="brand"><span class="logo">M</span>Macro Terminal <small> / 美股宏观投研看板</small></div>
@@ -157,8 +171,9 @@ a.source{color:var(--blue);font-size:13px}
 <div class="title"><h2>每日回顾</h2></div>
 <section class="sheet">
 <div class="bar"><h3 id="month"></h3><button id="weekly">周度</button><button id="monthly">月度</button><button id="prev" aria-label="上个月">〈</button><button id="today">今天</button><button id="next" aria-label="下个月">〉</button></div>
-<div class="week" id="week"></div><div class="dates" id="dates"></div>
-<div class="calinfo"><span><i class="key"></i> 有早餐新闻 · 从上到下为 SPX、NDX、SOX</span><span id="asof"></span></div>
+<div id="closeLine" hidden></div>
+<div id="calScroll"><div id="calGrid"><div class="week" id="week"></div><div class="dates" id="dates"></div></div></div>
+<div class="calinfo"><span><i class="key"></i> 事件按早餐发布日期 · 指数按美东交易日 · — 暂无收盘数据</span><span id="asof"></span></div>
 <div class="bar" id="newsbar"><b id="date"></b><a class="source" id="source" target="_blank" rel="noopener">华尔街见闻早餐 ↗</a></div>
 <div id="daily" hidden>
 <h2>当日市场解读 · AI</h2><div class="cards" id="cards"></div>
@@ -341,7 +356,7 @@ async function loadMonth(month){
 }
 async function choose(date){
  selected=date;
- await loadMonth(date.slice(0,7));
+ await Promise.all([0,-6,6].map(offset=>loadMonth(iso(new Date(Date.parse(date)+offset*86400000)).slice(0,7))));
  if(selected===date)render();
 }
 let weekly=true;
@@ -358,6 +373,12 @@ async function move(step){
 $('prev').onclick=()=>move(-1);
 $('next').onclick=()=>move(1);
 $('today').onclick=()=>choose(today);
+function centerSelected(){
+ const sc=$('calScroll'),b=$('dates').querySelector('[aria-pressed=true]');
+ if(!b)return;
+ const x=b.getBoundingClientRect().left-sc.getBoundingClientRect().left;
+ if(x<0||x+b.offsetWidth>sc.clientWidth)sc.scrollLeft+=x+(b.offsetWidth-sc.clientWidth)/2;
+}
 function calendar(){
  const d=new Date(selected),y=d.getUTCFullYear(),m=d.getUTCMonth();
  const start=weekly?d.getUTCDate()-d.getUTCDay():1-new Date(Date.UTC(y,m,1)).getUTCDay();
@@ -368,6 +389,19 @@ function calendar(){
  $('next').setAttribute('aria-label',weekly?'下一周':'下个月');
  $('weekly').setAttribute('aria-pressed',weekly);
  $('monthly').setAttribute('aria-pressed',!weekly);
+ const indices=['SPX','NDX','SOX'];
+ const fmt=v=>Number.isFinite(v)?(v>0?'+':'')+v.toFixed(2)+'%':'—';
+ const tone=v=>v>0?'up':v<0?'down':'pending';
+ const closeDay=Object.keys(returnsByDay).filter(day=>day<=selected).sort().at(-1);
+ const line=$('closeLine');line.replaceChildren();line.hidden=!weekly||!closeDay;
+ if(!line.hidden){
+  add(line,'small',(closeDay===selected?'当日收盘 · ':'截至所选日最近收盘 · ')+closeDay);
+  indices.forEach((name,i)=>{
+   const v=returnsByDay[closeDay][i];
+   add(add(line,'span',name),'b',fmt(v)).className=tone(v);
+  });
+ }
+ $('dates').classList.toggle('weekly',weekly);
  $('dates').replaceChildren();
  for(let i=0;i<count;i++){
   const dt=new Date(Date.UTC(y,m,start+i)),key=iso(dt);
@@ -380,14 +414,20 @@ function calendar(){
   if(archive.has(key))add(top,'i');
   add(top,'b',dt.getUTCDate());
   let label=key+(archive.has(key)?' 有早餐新闻':'');
-  returnsByDay[key]?.forEach((v,j)=>{
-   const name=['SPX','NDX','SOX'][j],pct=(v>0?'+':'')+v.toFixed(2)+'%';
-   const q=add(b,'span');q.className='quote '+(v>0?'up':v<0?'down':'');
+  const tags=add(b,'span');tags.className='tags';
+  const keywords=archive.get(key)?.[4]?.keywords;
+  if(Array.isArray(keywords))for(const word of keywords.slice(0,3)){
+   if(typeof word==='string'&&word.trim()){add(tags,'span',word);label+=' '+word}
+  }
+  if(returnsByDay[key]||(weekly&&i>0&&i<6))indices.forEach((name,j)=>{
+   const v=returnsByDay[key]?.[j],pct=fmt(v);
+   const q=add(b,'span');q.className='quote '+tone(v);
    add(q,'span',name);q.append(pct);label+=' '+name+pct;
   });
   b.title=label;b.setAttribute('aria-label',label);
   b.onclick=async()=>{await choose(key);$('newsbar').scrollIntoView({block:'start'})}
  }
+ centerSelected();
 }
 function add(parent,tag,text){
  const el=document.createElement(tag);
