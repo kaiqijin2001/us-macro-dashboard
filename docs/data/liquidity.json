@@ -1,43 +1,43 @@
 {
   "module": "liquidity",
   "title": "美股宏观流动性",
-  "updated_at": "2026-12-27 02:15 UTC",
+  "updated_at": "2026-12-28 18:05 UTC",
   "latest_date": "2026-12-28",
   "regime": {
-    "code": "normal",
-    "label": "流动性顺风 · Risk-On",
-    "short": "绿灯 · 顺风",
-    "level": "green",
-    "summary": "基础流动性与信用利差整体温和，货币市场资金充裕，适合标配或超配风险资产。"
+    "code": "tight",
+    "label": "边际收紧 / 警惕背离",
+    "short": "黄灯 · 警惕",
+    "level": "yellow",
+    "summary": "部分流动性指标边际转紧，建议控制杠杆，向盈利确定性高的优质大盘集中。"
   },
   "gamma_weather": {
     "ticker": "SPX",
-    "date": "2026-12-24",
-    "updated_at": "2026-12-27 02:15 UTC",
+    "date": "2026-12-28",
+    "updated_at": "2026-12-28 18:05 UTC",
     "horizon_days": 30,
-    "expiries_count": 20,
-    "price": 7430.93,
-    "call_wall": 8000.0,
+    "expiries_count": 21,
+    "price": 7404.54,
+    "call_wall": 7500.0,
     "put_wall": 7000.0,
-    "gamma_flip": 7355.68,
-    "flip_dist_pct": 1.01,
-    "net_gex_1pt_m": 382.73,
-    "net_gex_1pct_b": 28.44,
-    "net_dex_b": 200.81,
-    "weather_code": "fair",
-    "weather_en": "Fair",
-    "weather_zh": "多云 · 温和正GEX",
-    "regime": "damping",
-    "regime_zh": "温和压制",
-    "level": "green",
-    "description": "正 Gamma 但距翻转点较近（1%–3%），压制效果可能随回撤减弱。",
+    "gamma_flip": 7336.19,
+    "flip_dist_pct": 0.92,
+    "net_gex_1pt_m": 382.72,
+    "net_gex_1pct_b": 28.34,
+    "net_dex_b": 156.61,
+    "weather_code": "unsettled",
+    "weather_en": "Unsettled",
+    "weather_zh": "多变 · 临界翻转",
+    "regime": "neutral",
+    "regime_zh": "临界变盘",
+    "level": "yellow",
+    "description": "现价紧贴 Gamma Flip（±1% 内），正负 Gamma 随时可能切换。",
     "prev": {
-      "updated_at": "2026-12-26 07:22 UTC",
+      "updated_at": "2026-12-27 02:15 UTC",
       "weather_code": "fair",
       "weather_en": "Fair",
-      "gamma_flip": 7354.51,
-      "net_gex_1pt_m": 384.47,
-      "net_dex_b": 201.86
+      "gamma_flip": 7355.68,
+      "net_gex_1pt_m": 382.73,
+      "net_dex_b": 200.81
     }
   },
   "gamma_history": [
@@ -110,6 +110,20 @@
       "weather_en": "Fair",
       "level": "green",
       "updated_at": "2026-12-27 02:15 UTC"
+    },
+    {
+      "date": "2026-12-28",
+      "price": 7404.54,
+      "net_gex_1pt_m": 382.72,
+      "net_gex_1pct_b": 28.34,
+      "net_dex_b": 156.61,
+      "gamma_flip": 7336.19,
+      "call_wall": 7500.0,
+      "put_wall": 7000.0,
+      "weather_code": "unsettled",
+      "weather_en": "Unsettled",
+      "level": "yellow",
+      "updated_at": "2026-12-28 18:05 UTC"
     }
   ],
   "kpis": {
@@ -121,14 +135,14 @@
     "tga_t": 0.85,
     "rrp_t": 0.001,
     "reserves_t": 2.996,
-    "hy_oas_bp": 355.0,
-    "hy_oas_20d_chg": -5.0,
-    "sofr_iorb_bp": 4.0,
-    "sofr_upper_bp": -6.0,
+    "hy_oas_bp": 353.0,
+    "hy_oas_20d_chg": -7.0,
+    "sofr_iorb_bp": 7.0,
+    "sofr_upper_bp": -3.0,
     "tips10_pct": 2.86,
-    "dxy": 106.06,
-    "move": 82.7,
-    "vix_ratio": 0.79,
+    "dxy": 106.45,
+    "move": 90.3,
+    "vix_ratio": 0.85,
     "nfci": -0.44
   },
   "alerts": [
@@ -141,38 +155,38 @@
     {
       "name": "短端回购压力 (SOFR - IORB)",
       "rule": "利差 > +5 bp",
-      "value": "+4.0 bp",
-      "level": "yellow"
+      "value": "+7.0 bp",
+      "level": "red"
     },
     {
       "name": "利率走廊突破 (SOFR - 目标上限)",
       "rule": "击穿上限 > 0 bp",
-      "value": "-6.0 bp",
+      "value": "-3.0 bp",
       "level": "green"
     },
     {
       "name": "高收益债信用利差 (HY OAS)",
       "rule": "> 450 bp 或 20日飙升 > 60 bp",
-      "value": "355 bp (-5)",
+      "value": "353 bp (-7)",
       "level": "green"
     },
     {
       "name": "美债波动率 (MOVE)",
       "rule": "突破 > 120",
-      "value": "82.7",
+      "value": "90.3",
       "level": "green"
     },
     {
       "name": "VIX 期限结构 (VIX / VIX3M)",
       "rule": "倒挂 > 1.00",
-      "value": "0.79",
+      "value": "0.85",
       "level": "green"
     },
     {
       "name": "标普做市商 Gamma 结构 (SPX GEX)",
       "rule": "深度负GEX (Storm) / 跌破 Flip > 3%",
-      "value": "Fair · Flip 7,356 (+383M)",
-      "level": "green"
+      "value": "Unsettled · Flip 7,336 (+383M)",
+      "level": "yellow"
     }
   ],
   "series": {
@@ -4746,7 +4760,7 @@
       7378.4,
       7430.9,
       7430.9,
-      7430.9
+      7402.2
     ],
     "hy_oas_bp": [
       342.0,
@@ -5506,9 +5520,9 @@
       357.0,
       358.0,
       355.0,
-      355.0,
-      355.0,
-      355.0
+      353.0,
+      353.0,
+      353.0
     ],
     "sofr_iorb_bp": [
       -9.0,
@@ -6268,9 +6282,9 @@
       2.0,
       2.0,
       4.0,
-      4.0,
-      4.0,
-      4.0
+      7.0,
+      7.0,
+      7.0
     ],
     "sofr_upper_bp": [
       -19.0,
@@ -7030,9 +7044,9 @@
       -8.0,
       -8.0,
       -6.0,
-      -6.0,
-      -6.0,
-      -6.0
+      -3.0,
+      -3.0,
+      -3.0
     ],
     "tips10_pct": [
       1.8,
@@ -8556,7 +8570,7 @@
       106.37,
       106.06,
       106.06,
-      106.06
+      106.45
     ],
     "move": [
       104.3,
@@ -9318,7 +9332,7 @@
       85.1,
       82.7,
       82.7,
-      82.7
+      90.3
     ],
     "vix_ratio": [
       0.88,
@@ -10080,7 +10094,7 @@
       0.82,
       0.79,
       0.79,
-      0.79
+      0.85
     ],
     "nfci": [
       -0.4,
