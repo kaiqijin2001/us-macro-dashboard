@@ -134,6 +134,10 @@ a.source{color:var(--blue);font-size:13px}
 #syncDialog a{color:var(--blue)}
 #syncError{color:var(--gold)}
 @media(max-width:730px){#noteStatus{order:5}.title h1{width:100%}.title button{padding:6px 9px}}
+#delta{border-left:3px solid var(--blue);background:color-mix(in srgb,var(--blue) 7%,var(--panel));padding:14px 17px;margin:0 0 20px;border-radius:0 9px 9px 0}
+#delta .flex{justify-content:space-between;flex-wrap:wrap;gap:4px}
+#delta h3{font-size:15px;color:var(--blue)}
+#delta p{margin-top:6px;line-height:1.85;color:var(--body)}
 </style>
 <main>
 <header><div class="brand"><span class="logo">M</span>Macro Terminal <small> / 美股宏观投研看板</small></div>
@@ -158,6 +162,7 @@ a.source{color:var(--blue);font-size:13px}
 <div class="bar" id="newsbar"><b id="date"></b><a class="source" id="source" target="_blank" rel="noopener">华尔街见闻早餐 ↗</a></div>
 <div id="daily" hidden>
 <h2>当日市场解读 · AI</h2><div class="cards" id="cards"></div>
+<section id="delta" hidden><div class="flex"><h3>重要事件的边际变化</h3><small id="windowLabel"></small></div><p id="changeText"></p></section>
 <h2>重要事件</h2></div>
 <div aria-live="polite" id="content"></div>
 <section id="report" hidden><div class="flex"><h2>交易室晨报</h2><button id="copy">复制晨报</button></div><div id="body"></div></section>
@@ -420,6 +425,12 @@ function render(){
    add(card,'p',analysis).className='desc';
   });
  }else add($('cards'),'small','本期只归档了重要事件，尚无独立叙事。');
+ const change=typeof detail?.marginal==='string'?detail.marginal.trim():'';
+ $('delta').hidden=!change;
+ $('changeText').textContent=change;
+ const ago=n=>iso(new Date(Date.parse(selected)-n*86400000));
+ const count=detail?.comparisonDays;
+ $('windowLabel').textContent='对比 '+ago(7)+' 至 '+ago(1)+(Number.isInteger(count)?' · '+count+' 期归档':'');
  const brief=detail?.brief;
  const ready=Array.isArray(brief)&&brief.length===5&&brief.every(t=>typeof t==='string'&&t.trim());
  $('copy').hidden=!ready;
