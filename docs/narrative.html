@@ -123,12 +123,32 @@ a.source{color:var(--blue);font-size:13px}
 #manage{font-size:13px;color:var(--blue)}
 #noteStatus{font-size:12px}
 @media(max-width:730px){#noteStatus{width:100%;order:3}.priority{padding:10px 13px}.priority textarea{margin-top:5px;font-size:16px}}
+#noteStatus{margin-left:auto}
+#publish,#confirmPublish{background:var(--accent);color:white}
+#syncDialog{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:14px;padding:22px;width:min(480px,94vw)}
+#syncDialog::backdrop{background:#030712aa}
+#syncDialog p{margin:12px 0;color:var(--body)}
+#syncDialog input{width:100%;padding:10px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px}
+#syncDialog .flex{justify-content:flex-end;margin-top:16px}
+#syncDialog pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;max-height:30vh;overflow:auto;background:var(--bg);padding:10px}
+#syncDialog a{color:var(--blue)}
+#syncError{color:var(--gold)}
+@media(max-width:730px){#noteStatus{order:5}.title h1{width:100%}.title button{padding:6px 9px}}
 </style>
 <main>
 <header><div class="brand"><span class="logo">M</span>Macro Terminal <small> / 美股宏观投研看板</small></div>
 <div class="tools"><a class="back" href="./index.html">← 返回看板</a><button id="theme" aria-label="切换深浅主题" title="切换深浅主题"></button></div></header>
 <div class="title"><h1>宏观叙事<span class="english">MARKET NARRATIVES</span></h1>
-<small id="noteStatus" role="status">主线与备注仅保存在当前浏览器</small><button id="manage" aria-pressed="false">调整主线</button></div>
+<small id="noteStatus" role="status">正在读取公开主线…</small><button id="pull">同步</button><button id="manage" aria-pressed="false">调整主线</button><button id="publish">公开发布</button></div>
+<dialog id="syncDialog">
+<h2>发布到 GitHub 公开仓库</h2>
+<p>以下主线和备注将对所有人可见，并保留在 Git 历史中。</p>
+<pre id="preview"></pre>
+<p>请使用仅授权 us-macro-dashboard 的 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">GitHub 细粒度令牌</a>，授予 Contents 读写权限。令牌只在本次提交时使用。</p>
+<input type="password" id="auth" aria-label="GitHub 令牌" placeholder="GitHub token" autocomplete="off">
+<div id="syncError" role="alert"></div>
+<div class="flex"><button id="cancelPublish">取消</button><button id="confirmPublish">确认公开</button></div>
+</dialog>
 <section class="cards" id="priorities" aria-label="我的宏观叙事"></section>
 <div class="title"><h2>每日回顾</h2></div>
 <section class="sheet">
@@ -158,25 +178,98 @@ let saved;try{saved=localStorage.getItem('macro-theme')}catch{}
 theme(saved==='light'?'light':'dark');
 $('theme').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
 const returnsByDay={};
-// Personal preferences stay outside the public breakfast archive.
-const prefKey='macro-terminal:priorities:v1';
-let editing=false;
+const prefKey='macro-terminal:priorities:v1',baseKey=prefKey+':base';
+const endpoint='https://api.github.com/repos/kaiqijin2001/us-macro-dashboard/contents/docs/data/narratives.json';
+let editing=false,busy=false,dirty=false,base='',lastRead=0;
 let priorities=['加息预期','AI应用','资本开支'].map(name=>({name,note:''}));
-function warning(){
- $('noteStatus').textContent='无法保存，请先复制备注。';
- $('noteStatus').style.color='var(--gold)';
+const valid=xs=>Array.isArray(xs)&&xs.length===3&&xs.every(x=>typeof x?.name==='string'&&x.name.trim()&&typeof x.note==='string');
+const equal=(a,b)=>valid(a)&&valid(b)&&a.every((x,i)=>x.name===b[i].name&&x.note===b[i].note);
+function statusMsg(msg,warn=false){
+ $('noteStatus').textContent=msg;
+ $('noteStatus').style.color=warn?'var(--gold)':'';
 }
 try{
  const savedPrefs=JSON.parse(localStorage.getItem(prefKey));
- if(Array.isArray(savedPrefs)&&savedPrefs.length===3&&savedPrefs.every(x=>typeof x?.name==='string'&&x.name.trim()&&typeof x.note==='string'))priorities=savedPrefs;
-}catch{warning()}
-function savePriorities(){
+ base=localStorage.getItem(baseKey)||'';
+ if(valid(savedPrefs)){
+  dirty=base?base!==JSON.stringify(savedPrefs):!equal(savedPrefs,priorities);
+  priorities=savedPrefs;
+ }
+}catch{statusMsg('本地存储不可用',true)}
+function persist(){
  try{
   localStorage.setItem(prefKey,JSON.stringify(priorities));
-  $('noteStatus').textContent='已自动保存 · 仅限当前浏览器';
-  $('noteStatus').style.color='';
- }catch{warning()}
+  localStorage.setItem(baseKey,base);
+ }catch{statusMsg('本地存储不可用，请先复制备注',true)}
 }
+function savePriorities(){
+ dirty=true;
+ statusMsg('本地草稿 · 尚未公开',true);
+ persist();
+}
+function adopt(data){
+ priorities=data;base=JSON.stringify(data);dirty=false;
+ statusMsg('已同步 · 公开可见');persist();drawPriorities();
+}
+async function getPublic(token){
+ const headers={Accept:'application/vnd.github+json'};
+ if(token)headers.Authorization='Bearer '+token;
+ const res=await fetch(endpoint+'?ref=main',{headers,cache:'no-store',redirect:'error'});
+ if(!res.ok)throw Error('读取失败 ('+res.status+')，请检查权限或稍后重试');
+ const file=await res.json();
+ const data=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(file.content),c=>c.charCodeAt(0))));
+ if(!valid(data)||!file.sha)throw Error('公开主线格式异常');
+ return {data,sha:file.sha};
+}
+async function sync(manual=false){
+ if(busy||$('syncDialog').open)return;
+ busy=true;lastRead=Date.now();
+ try{
+  const {data}=await getPublic();
+  if($('syncDialog').open)return;
+  if(equal(data,priorities)){
+   base=JSON.stringify(data);dirty=false;statusMsg('已同步 · 公开可见');persist();return
+  }
+  if(dirty){
+   if(!manual){statusMsg('本地草稿 · 尚未公开',true);return}
+   if(!confirm('用 GitHub 公开版本替换本机未发布的草稿？'))return;
+  }else if(!manual&&(editing||$('priorities').contains(document.activeElement)))return;
+  adopt(data);
+ }catch{
+  statusMsg(dirty?'本地草稿 · 同步失败':'同步失败 · 显示缓存',true);
+  if(!base&&!dirty)try{
+   const data=await (await fetch('./data/narratives.json',{cache:'no-cache'})).json();
+   if(valid(data)&&!dirty){adopt(data);statusMsg('公开快照 · 实时同步暂不可用',true)}
+  }catch{}
+ }finally{busy=false}
+}
+$('pull').onclick=()=>sync(true);
+window.addEventListener('focus',()=>{if(Date.now()-lastRead>15000)sync()});
+$('publish').onclick=()=>{
+ $('preview').textContent=priorities.map((x,i)=>(i+1)+' · '+x.name+'\n'+(x.note||'（无备注）')).join('\n\n');
+ $('syncError').textContent='';$('syncDialog').showModal();
+};
+$('cancelPublish').onclick=()=>$('syncDialog').close();
+$('syncDialog').onclose=()=>{$('auth').value=''};
+$('confirmPublish').onclick=async()=>{
+ const token=$('auth').value.trim();$('auth').value='';
+ if(!token||busy){$('syncError').textContent=busy?'正在同步，请稍后重试':'请填写令牌';return}
+ busy=true;$('confirmPublish').disabled=true;$('cancelPublish').disabled=true;
+ $('syncDialog').oncancel=e=>e.preventDefault();
+ try{
+  const {data,sha}=await getPublic(token);
+  if(!equal(data,priorities)){
+   if((!base||!equal(data,JSON.parse(base)))&&!confirm('公开版本与本地基准不同，请核对后决定是否覆盖。当前公开内容：\n'+data.map(x=>x.name+'：'+x.note).join('\n')))return;
+   const bytes=new TextEncoder().encode(JSON.stringify(priorities,null,2)+'\n');
+   let raw='';for(const byte of bytes)raw+=String.fromCharCode(byte);
+   const res=await fetch(endpoint,{method:'PUT',redirect:'error',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+    body:JSON.stringify({branch:'main',sha,message:'Update public macro narratives',content:btoa(raw)})});
+   if(!res.ok)throw Error(res.status===409?'其他设备刚刚更新，请重新核对后提交':'提交失败 ('+res.status+')，请检查仓库写入权限');
+  }
+  adopt(priorities);$('syncDialog').close();
+ }catch(e){$('syncError').textContent=e.message||'发布失败，草稿已保留'}
+ finally{busy=false;$('confirmPublish').disabled=false;$('cancelPublish').disabled=false;$('syncDialog').oncancel=null}
+};
 function drawPriorities(){
  $('priorities').replaceChildren();
  priorities.forEach((item,i)=>{
@@ -205,6 +298,7 @@ $('manage').onclick=()=>{
  drawPriorities();
 };
 drawPriorities();
+sync();
 const iso=d=>d.toISOString().slice(0,10);
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date());
 const archive=new Map(issues.map(issue=>[issue[0],issue]));
