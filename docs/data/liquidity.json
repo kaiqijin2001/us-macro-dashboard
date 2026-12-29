@@ -1,7 +1,7 @@
 {
   "module": "liquidity",
   "title": "美股宏观流动性",
-  "updated_at": "2026-12-29 08:25 UTC",
+  "updated_at": "2026-12-29 15:55 UTC",
   "latest_date": "2026-12-29",
   "regime": {
     "code": "tight",
@@ -12,32 +12,32 @@
   },
   "gamma_weather": {
     "ticker": "SPX",
-    "date": "2026-12-28",
-    "updated_at": "2026-12-29 08:25 UTC",
+    "date": "2026-12-29",
+    "updated_at": "2026-12-29 15:55 UTC",
     "horizon_days": 30,
     "expiries_count": 21,
-    "price": 7418.97,
-    "call_wall": 8000.0,
+    "price": 7405.0,
+    "call_wall": 7500.0,
     "put_wall": 7000.0,
-    "gamma_flip": 7338.21,
-    "flip_dist_pct": 1.09,
-    "net_gex_1pt_m": 395.31,
-    "net_gex_1pct_b": 29.33,
-    "net_dex_b": 165.68,
-    "weather_code": "fair",
-    "weather_en": "Fair",
-    "weather_zh": "多云 · 温和正GEX",
-    "regime": "damping",
-    "regime_zh": "温和压制",
-    "level": "green",
-    "description": "正 Gamma 但距翻转点较近（1%–3%），压制效果可能随回撤减弱。",
+    "gamma_flip": 7340.92,
+    "flip_dist_pct": 0.87,
+    "net_gex_1pt_m": 408.05,
+    "net_gex_1pct_b": 30.22,
+    "net_dex_b": 148.27,
+    "weather_code": "unsettled",
+    "weather_en": "Unsettled",
+    "weather_zh": "多变 · 临界翻转",
+    "regime": "neutral",
+    "regime_zh": "临界变盘",
+    "level": "yellow",
+    "description": "现价紧贴 Gamma Flip（±1% 内），正负 Gamma 随时可能切换。",
     "prev": {
-      "updated_at": "2026-12-29 04:56 UTC",
-      "weather_code": "unsettled",
-      "weather_en": "Unsettled",
-      "gamma_flip": 7344.97,
-      "net_gex_1pt_m": 346.42,
-      "net_dex_b": 170.07
+      "updated_at": "2026-12-29 08:25 UTC",
+      "weather_code": "fair",
+      "weather_en": "Fair",
+      "gamma_flip": 7338.21,
+      "net_gex_1pt_m": 395.31,
+      "net_dex_b": 165.68
     }
   },
   "gamma_history": [
@@ -124,6 +124,20 @@
       "weather_en": "Fair",
       "level": "green",
       "updated_at": "2026-12-29 08:25 UTC"
+    },
+    {
+      "date": "2026-12-29",
+      "price": 7405.0,
+      "net_gex_1pt_m": 408.05,
+      "net_gex_1pct_b": 30.22,
+      "net_dex_b": 148.27,
+      "gamma_flip": 7340.92,
+      "call_wall": 7500.0,
+      "put_wall": 7000.0,
+      "weather_code": "unsettled",
+      "weather_en": "Unsettled",
+      "level": "yellow",
+      "updated_at": "2026-12-29 15:55 UTC"
     }
   ],
   "kpis": {
@@ -140,8 +154,8 @@
     "sofr_iorb_bp": 7.0,
     "sofr_upper_bp": -3.0,
     "tips10_pct": 2.87,
-    "dxy": 106.4,
-    "move": 88.7,
+    "dxy": 106.42,
+    "move": 89.1,
     "vix_ratio": 0.85,
     "nfci": -0.44
   },
@@ -173,7 +187,7 @@
     {
       "name": "美债波动率 (MOVE)",
       "rule": "突破 > 120",
-      "value": "88.7",
+      "value": "89.1",
       "level": "green"
     },
     {
@@ -185,8 +199,8 @@
     {
       "name": "标普做市商 Gamma 结构 (SPX GEX)",
       "rule": "深度负GEX (Storm) / 跌破 Flip > 3%",
-      "value": "Fair · Flip 7,338 (+395M)",
-      "level": "green"
+      "value": "Unsettled · Flip 7,341 (+408M)",
+      "level": "yellow"
     }
   ],
   "series": {
@@ -4760,7 +4774,7 @@
       7430.9,
       7430.9,
       7419.0,
-      7419.0
+      7397.2
     ],
     "hy_oas_bp": [
       359.0,
@@ -8570,7 +8584,7 @@
       106.06,
       106.06,
       106.4,
-      106.4
+      106.42
     ],
     "move": [
       107.3,
@@ -9332,7 +9346,7 @@
       82.7,
       82.7,
       88.7,
-      88.7
+      89.1
     ],
     "vix_ratio": [
       0.9,
