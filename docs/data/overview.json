@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29 04:56 UTC",
+  "updated_at": "2026-12-29 08:25 UTC",
   "modules": [
     {
       "id": "liquidity",
@@ -17,7 +17,7 @@
         "净流动性 $5.857T",
         "HY OAS 353.0 bp",
         "SOFR-上限 -3.0 bp",
-        "SPX GEX: Unsettled (Flip 7345)"
+        "SPX GEX: Fair (Flip 7338)"
       ]
     },
     {
@@ -77,13 +77,13 @@
       "status": "active",
       "latest_date": "2026-12-29",
       "regime": {
-        "label": "缩量地量 · 观望情绪浓",
-        "level": "warning"
+        "label": "缩量整理 · 存量博弈",
+        "level": "neutral"
       },
       "highlights": [
-        "总成交额 0.77万亿 (-32.9%)",
-        "上证 3562.1 (+0.24%)",
-        "领涨: 科创50 +1.85%"
+        "总成交额 1.17万亿 (+2.7%)",
+        "上证 3562.5 (+0.25%)",
+        "领涨: 中证1000 +0.61%"
       ]
     },
     {
