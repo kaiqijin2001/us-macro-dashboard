@@ -1,6 +1,6 @@
 {
   "ticker": "SPX",
-  "updated_at": "2026-12-31 03:52 UTC",
+  "updated_at": "2026-12-31 08:00 UTC",
   "count": 8,
   "records": [
     {
@@ -104,16 +104,16 @@
     {
       "date": "2026-12-30",
       "price": 7331.44,
-      "net_gex_1pt_m": -134.71,
-      "net_gex_1pct_b": -9.88,
-      "net_dex_b": 22.54,
-      "gamma_flip": 7353.69,
+      "net_gex_1pt_m": -112.85,
+      "net_gex_1pct_b": -8.27,
+      "net_dex_b": 53.86,
+      "gamma_flip": 7351.63,
       "call_wall": 7500.0,
       "put_wall": 7000.0,
       "weather_code": "unsettled",
       "weather_en": "Unsettled",
       "level": "yellow",
-      "updated_at": "2026-12-31 03:51 UTC"
+      "updated_at": "2026-12-31 07:59 UTC"
     }
   ]
 }
