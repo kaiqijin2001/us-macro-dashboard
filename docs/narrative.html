@@ -229,6 +229,22 @@ a.source{color:var(--blue);font-size:13px}
 .disagree-box h4:before{background:var(--gold)}
 @media(max-width:1020px){.flow-grid{grid-template-columns:1fr}.flow-bottom{grid-template-columns:1fr}}
 @media(max-width:730px){.flow-bar{padding:12px 14px}.flow-backdrop{padding:14px}.flow-card{padding:14px}.flow-panel{padding:14px}#flowBanner{padding:10px 14px}.flow-kpis{grid-template-columns:1fr 1fr}}
+#sectorView[hidden]{display:none}
+#sectorView input{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);padding:6px;border-radius:7px;min-width:0}
+#sectorView .flow-controls{flex-wrap:wrap}
+#sectorBody{padding:20px}
+#sectorBody>p{font-size:16px;margin:8px 0 18px}
+.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.actions>div{padding:12px 15px;border:1px solid var(--line);background:var(--bg);border-radius:10px}
+.actions b,.call{color:var(--tone);font-weight:650}
+.actions p{margin-top:4px}
+.pick{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.pick h3{display:flex;align-items:center;flex-wrap:wrap;gap:10px;font-size:17px}
+.call{font-size:13px;padding:3px 9px;border-radius:5px;background:color-mix(in srgb,var(--tone) 12%,transparent)}
+.pick dl{display:grid;grid-template-columns:85px 1fr;gap:7px 10px;line-height:1.8;margin:13px 0}
+.pick dt{color:var(--muted)}.pick dd{margin:0;color:var(--body)}
+.pick a{color:var(--blue);font-size:13px;margin-right:14px;display:inline-block}
+@media(max-width:730px){.tabs{width:100%;flex-wrap:wrap}.tabs button{padding:7px 6px;font-size:13px;flex:1;justify-content:center;white-space:nowrap}#tabFlow .pill{display:none}.actions{grid-template-columns:1fr;gap:6px}.actions>div{display:flex;gap:14px;padding:9px}.actions b{white-space:nowrap}.actions p{margin:0}#sectorBody{padding:14px}.pick dl{grid-template-columns:1fr;gap:3px}.pick dt{margin-top:6px}#sectorView button{padding:6px 8px}}
 </style>
 <main>
 <header><div class="brand"><span class="logo">M</span>Macro Terminal <small> / 美股宏观投研看板</small></div>
@@ -249,6 +265,7 @@ a.source{color:var(--blue);font-size:13px}
  <div class="tabs" role="tablist" aria-label="市场叙事子视图">
   <button id="tabReview" role="tab" aria-selected="true" aria-controls="reviewView">每日回顾</button>
   <button id="tabFlow" role="tab" aria-selected="false" aria-controls="flowView">Flow 跟踪 <span class="pill" id="flowBadge">—</span></button>
+  <button id="tabSector" role="tab" aria-selected="false" aria-controls="sectorView">板块投资研判</button>
  </div>
  <small id="subnavHint">按美东交易日跟踪 LO / HF / Retail 三大主体资金流向</small>
 </div>
@@ -296,6 +313,11 @@ a.source{color:var(--blue);font-size:13px}
   <section class="flow-bottom" id="flowBottom" hidden></section>
  </div>
 </div>
+<section class="sheet" id="sectorView" role="tabpanel" aria-labelledby="tabSector" hidden>
+<div class="flow-bar"><h3>近七日板块研判</h3>
+<div class="flow-controls"><button id="sectorPrev" aria-label="前一天">〈</button><input type="date" aria-label="研判日期" id="sectorDate"><button id="sectorNext" aria-label="后一天">〉</button><button id="sectorLatest">最近一期</button></div></div>
+<div id="sectorBody" aria-live="polite"></div>
+</section>
 <div class="foot"><span>新闻依据《华尔街见闻早餐》公开内容整理 · 资金流依据隔夜卖方 IB 渠道汇总</span><span><span id="latest"></span></span></div>
 </main>
 <script>
@@ -620,24 +642,84 @@ const flowCats=[
  {key:'hf',code:'HF',name:'Hedge Funds · 对冲基金'},
  {key:'retail',code:'Retail',name:'Retailer · 散户资金'}
 ];
-let activeView=location.hash==='#flow'?'flow':'review';
+function renderSector(){
+ const body=$('sectorBody');
+ body.replaceChildren();
+ const date=selected;
+ $('sectorDate').value=date;
+ $('sectorDate').max=today;
+ $('sectorNext').disabled=date>=today;
+ const report=archive.get(date)?.[4]?.sectors;
+ if(!report||!Array.isArray(report.items)){
+  add(body,'p',date+' 暂无板块研判。可选择其他日期或查看最近一期。').className='empty';return;
+ }
+ const start=iso(new Date(Date.parse(date)-6*86400000));
+ add(body,'small',start+' 至 '+date+' · '+report.coverage+' 期早餐 · AI 分析，仅供研究参考');
+ add(body,'p',report.summary);
+ const colors={'买入':'var(--green)','减持':'var(--gold)','观察':'var(--blue)'};
+ const items=report.items.filter(x=>x&&Object.hasOwn(colors,x.action)&&typeof x.name==='string');
+ const grid=add(body,'div');grid.className='actions';
+ for(const [key,color] of Object.entries(colors)){
+  const group=add(grid,'div');group.style.setProperty('--tone',color);
+  add(group,'b',key);add(group,'p',items.filter(x=>x.action===key).map(x=>x.name).join('、')||'暂无');
+ }
+ for(const x of items){
+  const card=add(body,'article');card.className='pick';card.style.setProperty('--tone',colors[x.action]);
+  const title=add(card,'h3');add(title,'span',x.action).className='call';
+  add(title,'span',x.name);add(title,'small',[x.market,x.horizon,'证据强度 '+x.strength].join(' · '));
+  const list=add(card,'dl');
+  for(const [name,key] of [['事件与持续性','facts'],['市场影响','impact'],['主线关联','theme'],['验证与失效','risk']]){
+   add(list,'dt',name);add(list,'dd',x[key]||'暂无');
+  }
+  for(const day of new Set(Array.isArray(x.sources)?x.sources:[])){
+   const id=archive.get(day)?.[1];
+   if(!Number.isInteger(id)||day<start||day>date)continue;
+   const a=add(card,'a',day.slice(5).replace('-','/')+' 早餐 ↗');a.href='https://wallstreetcn.com/articles/'+id;a.target='_blank';a.rel='noopener';
+  }
+ }
+}
+async function sectorDay(d){
+ if(!d||d>today)return;
+ await choose(d);renderSector();
+}
+$('sectorDate').onchange=e=>sectorDay(e.target.value);
+$('sectorPrev').onclick=()=>sectorDay(iso(new Date(Date.parse(selected)-86400000)));
+$('sectorNext').onclick=()=>sectorDay(iso(new Date(Date.parse(selected)+86400000)));
+$('sectorLatest').onclick=async()=>{
+ let month=today.slice(0,7);
+ while(month>='2026-12'){
+  await loadMonth(month);
+  const row=issues.filter(x=>x[0].startsWith(month)&&x[4]?.sectors).at(-1);
+  if(row)return sectorDay(row[0]);
+  month=iso(new Date(Date.parse(month+'-01')-86400000)).slice(0,7);
+ }
+ renderSector();
+};
+let activeView=location.hash==='#sectors'?'sectors':location.hash==='#flow'?'flow':'review';
 let selectedFlowDate='';
 let flowFilter='all';
 function switchView(view,pushHash=true){
- activeView=view==='flow'?'flow':'review';
+ activeView=['flow','sectors'].includes(view)?view:'review';
+ $('tabSector').setAttribute('aria-selected',activeView==='sectors');
+ $('sectorView').hidden=activeView!=='sectors';
  $('tabReview').setAttribute('aria-selected',activeView==='review');
  $('tabFlow').setAttribute('aria-selected',activeView==='flow');
  $('reviewView').hidden=activeView!=='review';
  $('flowView').hidden=activeView!=='flow';
  $('subnavHint').textContent=activeView==='flow'?'按美东交易日跟踪 LO / HF / Retail 三大主体资金流向':'每日早餐新闻、AI 叙事解读与交易室晨报';
  if(pushHash)try{history.replaceState(null,'','#'+activeView)}catch{}
- if(activeView==='flow')renderFlow();
+ if(activeView==='sectors'){
+  $('subnavHint').textContent='基于近七日归档 · 方向、期限与失效条件';
+  renderSector();
+ }else if(activeView==='flow')renderFlow();
  else centerSelected();
 }
 $('tabReview').onclick=()=>switchView('review');
+$('tabSector').onclick=()=>switchView('sectors');
 $('tabFlow').onclick=()=>switchView('flow');
 window.addEventListener('hashchange',()=>{
- if(location.hash==='#flow'&&activeView!=='flow')switchView('flow',false);
+ if(location.hash==='#sectors')switchView('sectors',false);
+ else if(location.hash==='#flow'&&activeView!=='flow')switchView('flow',false);
  else if(location.hash==='#review'&&activeView!=='review')switchView('review',false);
 });
 function makeStance(flowObj){
