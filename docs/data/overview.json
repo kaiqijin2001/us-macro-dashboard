@@ -1,5 +1,37 @@
 {
-  "updated_at": "2026-12-31 08:14 UTC",
+  "history": [
+    {
+      "close": "2026-12-30",
+      "signals": {
+        "liquidity": {
+          "label": "局部资金压力",
+          "level": "yellow"
+        },
+        "SPX": {
+          "label": "两年预期下修",
+          "level": "red"
+        },
+        "SOX": {
+          "label": "两年预期上修",
+          "level": "green"
+        },
+        "ai_risk": {
+          "label": "局部信用承压",
+          "level": "yellow"
+        },
+        "ai_capex": {
+          "label": "近强远弱 · 远期预期分化",
+          "level": "neutral"
+        },
+        "ashare": {
+          "label": "缩量整理 · 存量博弈",
+          "level": "neutral"
+        }
+      }
+    }
+  ],
+  "changes": [],
+  "updated_at": "2026-12-31 08:27 UTC",
   "modules": [
     {
       "id": "liquidity",

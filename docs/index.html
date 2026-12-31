@@ -215,15 +215,6 @@
       #ecDays .ec-event::before{display:none!important}
       #econCal .btn{padding:6px 8px}
     }
-    /* Overview cards */
-    .ov-card {
-      padding: 16px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--bg); cursor: pointer; transition: border-color 0.15s;
-    }
-    .ov-card:hover { border-color: var(--primary); }
-    .ov-card.planned { border-style: dashed; opacity: 0.78; }
-    .ov-card.planned:hover { opacity: 1; }
-
     /* CDS split layout */
     .cds-layout { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
     @media (min-width: 960px) { .cds-layout { grid-template-columns: 1.05fr 1fr; } }
@@ -472,6 +463,7 @@
       #view-liquidity .legend {flex-wrap:wrap}
     }
   </style>
+  <link rel="stylesheet" href="./overview.css">
 </head>
 <body>
   <div class="container">
@@ -481,7 +473,7 @@
           <div class="logo">M</div>
           <div>
             <h1>Macro Terminal · 美股宏观投研看板</h1>
-            <p id="subtitle">数据来源：FRED &amp; Yahoo Finance · GitHub Actions 每日自动更新</p>
+            <p id="subtitle">宏观流动性 · 盈利预期 · 信用与资本开支</p>
           </div>
         </div>
         <div class="header-actions">
@@ -494,9 +486,9 @@
       </div>
 
       <nav aria-label="看板模块">
-        <button data-tab="overview" class="tab-btn">总览 Overview</button>
+        <button data-tab="overview" class="tab-btn active">总览 Overview</button>
         <button data-tab="narrative" class="tab-btn">市场叙事</button>
-        <button data-tab="liquidity" class="tab-btn active">宏观流动性 Liquidity</button>
+        <button data-tab="liquidity" class="tab-btn">宏观流动性 Liquidity</button>
         <button data-tab="earnings" class="tab-btn">盈利预期 Earnings</button>
         <button data-tab="ai_risk" class="tab-btn">AI 风险 AI Risk</button>
         <button data-tab="ai_capex" class="tab-btn">AI Capex 资本开支</button>
@@ -514,7 +506,46 @@
 
     <section id="view-narrative" class="hidden" aria-label="市场叙事"></section>
     <!-- ==================== 模块 0：总览 Overview ==================== -->
-    <section id="view-overview" class="hidden stack">
+    <section id="view-overview" class="stack">
+      <div class="card ov-hero">
+        <div class="ov-lead">
+          <div class="ov-line"><span class="ov-kicker">市场总览</span><span id="ov-close"></span></div>
+          <h2 id="ov-headline">正在汇总市场信号…</h2>
+          <p id="ov-deck"></p>
+          <div id="ov-tape"></div>
+        </div>
+        <div class="ov-chart">
+          <div class="ov-line">
+            <h3>指数累计表现</h3>
+            <div id="ov-period" class="seg-group" aria-label="交易日数量">
+              <button type="button" class="seg-btn" data-days="5">5日</button>
+              <button type="button" class="seg-btn active" data-days="20">20日</button>
+              <button type="button" class="seg-btn" data-days="60">60日</button>
+            </div>
+          </div>
+          <div id="ov-plot" tabindex="0" role="group" aria-label="三大指数累计涨跌幅，可用左右方向键查看"></div>
+          <div id="ov-legend"></div>
+        </div>
+      </div>
+      <button id="ov-event" type="button" class="card" hidden></button>
+      <div class="ov-columns">
+        <section class="card ov-board">
+          <div class="ov-line"><h3>市场信号</h3><div id="ov-filter" class="seg-group" aria-label="信号筛选">
+            <button class="seg-btn active" data-filter="all" aria-pressed="true">全部</button>
+            <button class="seg-btn" data-filter="attention" aria-pressed="false">需关注</button>
+          </div></div>
+          <div id="overview-grid"></div>
+          <details class="ov-method"><summary>信号口径与时效</summary>
+            <p>点击各行查看来源和触发条件。红色为风险，黄色为关注，绿色为正向或平稳，蓝色为中性，灰色为待核验。各项独立评级，不做简单加总。趋势线展示该行主指标最近最多 24 个记录，量纲各自独立。</p>
+            <p>指数按已收盘交易日的日涨跌幅复合计算，因原始收益率取整可能存在微小误差。美股与 A 股分别对比各自上一交易日。评级变化按连续两个美股收盘日对应的最近一次构建比较，不含样本失效、盘中数据和首次收录。</p>
+            <p>盈利与资本开支共识超过 14 天、指数和 A 股超过 5 天标为待更新。流动性和 CDS 沿用各自模块的时效规则。跨期比较标明各自的观测区间。</p>
+          </details>
+        </section>
+        <div class="ov-side">
+          <section class="card"><div class="ov-line"><h3>最新变化</h3><span class="ov-caption">按各市场交易日</span></div><div id="ov-changes"></div></section>
+          <section class="card"><div class="ov-line"><h3>背离观察</h3><span class="ov-caption">仅显示已触发项</span></div><div id="ov-divergences"></div></section>
+        </div>
+      </div>
       <section id="econCal" class="card" aria-label="财经日历">
         <div class="ec-row">
           <div class="ec-group"><h2 class="chart-title">财经日历</h2><span class="ec-note">北京时间</span><span class="ec-legend" aria-label="星级图例"><span data-star="5"><i></i>5★</span><span data-star="4"><i></i>4★</span><span data-star="3"><i></i>3★</span></span></div>
@@ -527,15 +558,10 @@
         <div id="ecDays"></div>
         <div id="ecAgenda" aria-live="polite"></div>
       </section>
-      <div class="card">
-        <h2 class="chart-title" style="margin-bottom: 4px;">多模块信号灯总览</h2>
-        <p class="chart-sub" style="margin-bottom: 14px;">所有投研模块的核心信号集中展示于此，点击卡片进入对应模块的详细图表</p>
-        <div id="overview-grid" class="grid-3"></div>
-      </div>
     </section>
 
     <!-- ==================== 模块 1：宏观流动性 Liquidity ==================== -->
-    <section id="view-liquidity" class="stack">
+    <section id="view-liquidity" class="hidden stack">
       <!-- 控制与象限条 -->
       <div class="card ctrl-bar">
         <div class="regime-wrap">
@@ -1865,8 +1891,8 @@
       <div class="card center-box">
         <h2 id="ph-title" style="margin: 0 0 8px; font-size: 16px;">扩展模块预留位</h2>
         <p id="ph-desc" class="muted" style="max-width: 480px; margin: 0 auto 16px; font-size: 12px;"></p>
-        <button onclick="switchTab('liquidity')" class="btn" style="background: var(--primary); color: var(--primary-fg); border-color: var(--primary);">
-          返回「宏观流动性」模块
+        <button onclick="switchTab('overview')" class="btn" style="background: var(--primary); color: var(--primary-fg); border-color: var(--primary);">
+          返回市场总览
         </button>
       </div>
     </section>
@@ -2298,9 +2324,10 @@
 
   <div id="j-toast" class="j-toast hidden"></div>
 
+  <script src="./overview.js"></script>
   <script>
     const state = {
-      tab: 'liquidity',
+      tab: 'overview',
       range: 252,
       mainMode: 'spy',
       epsMode: 'abs',
@@ -2338,7 +2365,7 @@
       if (state.aiRisk) renderAiRisk();
       if (state.aiCapex) renderAiCapex();
       if (state.ashare) renderAshare();
-      if (state.overview) renderOverview();
+      renderOverview();
       if (state.tab === 'journal' && typeof renderJournal === 'function') renderJournal();
     }
     const savedTheme = localStorage.getItem('macro-theme') || 'dark';
@@ -2680,8 +2707,10 @@
           .map(stamp).filter((v,j,list)=>list.indexOf(v)===j).join(' / ');
       });
 
-      document.getElementById('updated-label').textContent = `构建 · ${data.updated_at}`;
-      document.getElementById('footer-date').textContent = `净流动性观测日 · ${data.latest_date || '缺数'}（构建于 ${data.updated_at}）`;
+      if (state.tab === 'liquidity') {
+        document.getElementById('updated-label').textContent = `构建 · ${data.updated_at}`;
+        document.getElementById('footer-date').textContent = `净流动性观测日 · ${data.latest_date || '缺数'}（构建于 ${data.updated_at}）`;
+      }
 
       // 象限
       const rColor = tone(r.level);
@@ -2998,51 +3027,15 @@
     }
 
     function renderOverview() {
-      const grid = document.getElementById('overview-grid');
-      const C = colors();
-      const mods = state.overview?.modules || [];
-      grid.innerHTML = mods.map(m => {
-        if (m.status === 'active') {
-          const source = {liquidity:state.liq, earnings:state.eps, ai_capex:state.aiCapex,
-            ai_risk:state.aiRisk, ashare:state.ashare}[m.id];
-          let regime = source?.regime;
-          let highlights = source ? m.highlights : [];
-          if (source && m.id === 'liquidity') regime = liquidityStatus(source).regime;
-          if (source && m.id === 'ai_risk') {
-            const view = cdsView(source);
-            regime = view.regime;
-            highlights = ['有效报价 '+view.active.length+'/'+view.items.length, regime.summary];
-          }
-          if (source && m.id === 'earnings' && regime) highlights = [regime.summary, '近 1 月修正 · 2027E / 2028E',
-            ...Object.entries(regime.indices || {}).map(([key,x])=>key+' '+(x.summary || '待核验'))];
-          if (source && m.id === 'ashare' && source.session === 'intraday') {
-            const vol = source.kpis?.total_turnover_t;
-            highlights = [vol == null ? '成交额待核验' : '盘中累计 '+vol.toFixed(2)+' 万亿', '全天统计暂停'];
-          }
-          const col = ratingColor(regime?.level,C);
-          return `
-            <div class="ov-card" onclick="switchTab('${m.id}')">
-              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
-                <span class="muted" style="font-size:12px;">已上线 · ${m.latest_date || ''}</span>
-                <span class="regime-badge" style="border-color:${col};color:${col};padding:2px 8px;">${regime?.short || regime?.label || '待核验'}</span>
-              </div>
-              <div style="font-weight:600;margin-bottom:6px;">${m.title}</div>
-              <div class="mono muted" style="font-size:12px;">${(highlights || []).join(' · ')}</div>
-            </div>`;
-        }
-        return `
-          <div class="ov-card planned" onclick="switchTab('${m.id}')">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
-              <span class="muted" style="font-size:12px;">可扩展模块</span>
-              <span class="pill" style="padding:2px 8px;">规划中</span>
-            </div>
-            <div style="font-weight:600;margin-bottom:6px;">${m.title}</div>
-            <div class="muted" style="font-size:12px;">${m.description || ''}</div>
-          </div>`;
-      }).join('');
+      if (state.tab !== 'overview') return;
+      const built = state.overview?.updated_at;
+      if (built) {
+        document.getElementById('updated-label').textContent = '总览构建 · '+built;
+        document.getElementById('footer-date').textContent = '总览构建于 '+built+' · 观测日期见各指标';
+      }
+      marketHome.render(state);
     }
 
-    // ==================== 渲染盈利预期页面 ====================
     function renderEarnings() {
       const data = state.eps;
       if (!data) return;
@@ -4452,9 +4445,8 @@
       const panel = document.getElementById('view-narrative');
       panel.classList.toggle('hidden', tab !== 'narrative');
       if (tab === 'narrative') mountNarrative(panel);
-      if (tab === 'narrative' || location.hash === '#narrative') {
-        history.replaceState(null,'',tab==='narrative'?'#narrative':tab==='overview'?'#overview':location.pathname+location.search);
-      }
+      if (tab !== routeTab()) history.pushState(null,'','#'+tab);
+      if (state.tab !== tab) window.scrollTo(0,0);
       state.tab = tab;
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
       document.getElementById('view-overview').classList.toggle('hidden', tab !== 'overview');
@@ -4480,7 +4472,16 @@
         requestAnimationFrame(renderJournal);
         journalAutoPull();
       }
-      if (tab === 'overview' && state.overview) renderOverview();
+      if (tab === 'overview') renderOverview();
+      else {
+        const key = {liquidity:'liq',earnings:'eps',ai_risk:'aiRisk',ai_capex:'aiCapex',ashare:'ashare'}[tab];
+        const built = state[key]?.updated_at;
+        const label = built ? '模块构建 · '+built : '总览构建 · '+(state.overview?.updated_at || '—');
+        document.getElementById('updated-label').textContent = label;
+        document.getElementById('footer-date').textContent = label;
+      }
+      const activeTab = document.querySelector('.tab-btn.active');
+      if (activeTab) activeTab.parentElement.scrollLeft = Math.max(0, activeTab.offsetLeft - 70);
     }
 
     document.querySelectorAll('button.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
@@ -6705,6 +6706,7 @@
       const failed = [];
       const modules = [
         ['liquidity','liq',renderLiquidity], ['overview','overview',renderOverview],
+        ['narrative_market','market',renderOverview],
         ['eps','eps',renderEarnings], ['ai_risk','aiRisk',renderAiRisk],
         ['ai_capex','aiCapex',renderAiCapex], ['ashare','ashare',renderAshare]
       ];
@@ -6714,23 +6716,34 @@
           if (!response.ok) throw Error('HTTP '+response.status);
           state[key] = await response.json();
           render();
+          if (render !== renderOverview) requestAnimationFrame(renderOverview);
+          if (file === state.tab || (file === 'eps' && state.tab === 'earnings')) {
+            if (file !== 'overview') document.getElementById('updated-label').textContent = '模块构建 · '+state[key].updated_at;
+          }
         } catch (err) {
           state[key] = null;
           failed.push(file+'.json');
           console.warn(file, err);
           document.getElementById('banner-error').classList.remove('hidden');
           document.getElementById('banner-error-msg').textContent = '请检查 ' + failed.join('、');
-          if (key === 'liq') {
+          document.getElementById('status-dot').style.background = 'var(--warning)';
+          if (key === 'liq' && state.tab === 'liquidity') {
             document.getElementById('status-dot').style.background = 'var(--warning)';
             document.getElementById('updated-label').textContent = '流动性数据不可用';
           }
         }
       }));
-      if (state.overview) renderOverview();
+      if (!state.overview && state.tab === 'overview') document.getElementById('updated-label').textContent = '总览快照暂缺';
+      renderOverview();
     }
     boot();
-    if(location.hash==='#overview')switchTab('overview');else if(location.hash==='#narrative')switchTab('narrative');
-    window.addEventListener('hashchange',()=>{if(location.hash==='#overview')switchTab('overview')});
+    function routeTab() {
+      const hash = location.hash.slice(1);
+      if (['sectors','review','flow'].includes(hash)) return 'narrative';
+      return [...document.querySelectorAll('button.tab-btn')].some(b=>b.dataset.tab===hash) ? hash : 'overview';
+    }
+    if (routeTab() !== 'overview') switchTab(routeTab());
+    window.addEventListener('hashchange',()=>{ if (routeTab() !== state.tab) switchTab(routeTab()); });
   </script>
   <script src="./calendar.js"></script>
 </body>

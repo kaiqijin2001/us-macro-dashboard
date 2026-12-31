@@ -86,5 +86,6 @@
   items=data.filter(e=>e&&Object.hasOwn(names,e.type)&&typeof e.title==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(e.date))
    .sort((a,b)=>String(a.time||'99').localeCompare(String(b.time||'99')));
   status='';
+  marketHome.events(items);
  }).catch(()=>{status='日程暂时无法加载，请刷新重试'}).finally(render);
 })();

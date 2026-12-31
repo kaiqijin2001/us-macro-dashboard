@@ -14,6 +14,28 @@ DATA_DIR = ROOT / "docs" / "data"
 OUT_FILE = DATA_DIR / "overview.json"
 
 
+def archive_closes(modules, dates, history):
+    """Keep one latest build per US trading date. Never compare across missing sessions."""
+    if not dates:
+        return [], []
+    last = dates[-1]
+    snapshot = {}
+    for m in modules:
+        signals = (m.get("regime") or {}).get("indices") or {m["id"]: m.get("regime") or {}}
+        for key, r in signals.items():
+            if r.get("level") in ("red", "yellow", "green", "warning", "bullish", "neutral"):
+                snapshot[key] = {"label": r["label"], "level": r["level"]}
+    by_day = {x["close"]:x for x in history if x["close"] in dates[-30:]}
+    by_day[last] = {"close":last, "signals":snapshot}
+    changes = []
+    previous = by_day.get(dates[-2], {}).get("signals", {}) if len(dates)>1 else {}
+    for key, now in snapshot.items():
+        old = previous.get(key)
+        if old and old["level"] != now["level"]:
+            changes.append({"key":key, "before":old, "after":now})
+    return [by_day[day] for day in sorted(by_day)], changes
+
+
 def main() -> int:
     modules: List[Dict[str, Any]] = []
 
@@ -143,7 +165,13 @@ def main() -> int:
         ]
     )
 
+    market = DATA_DIR / "narrative_market.json"
+    dates = sorted(json.loads(market.read_text())) if market.exists() else []
+    history = json.loads(OUT_FILE.read_text()).get("history", []) if OUT_FILE.exists() else []
+    archive, changes = archive_closes(modules, dates, history)
     payload = {
+        "history": archive,
+        "changes": changes,
         "updated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
         "modules": modules,
     }
