@@ -452,7 +452,7 @@
 
       <nav aria-label="看板模块">
         <button data-tab="overview" class="tab-btn">总览 Overview</button>
-        <a href="./narrative.html" class="tab-btn" style="text-decoration:none">市场叙事</a>
+        <button data-tab="narrative" class="tab-btn">市场叙事</button>
         <button data-tab="liquidity" class="tab-btn active">宏观流动性 Liquidity</button>
         <button data-tab="earnings" class="tab-btn">盈利预期 Earnings</button>
         <button data-tab="ai_risk" class="tab-btn">AI 风险 AI Risk</button>
@@ -469,6 +469,7 @@
       <div class="muted" style="font-size: 12px;" id="banner-error-msg">请先运行 GitHub Actions 工作流（Update Macro Dashboard Data）生成 docs/data/liquidity.json。</div>
     </div>
 
+    <section id="view-narrative" class="hidden" aria-label="市场叙事"></section>
     <!-- ==================== 模块 0：总览 Overview ==================== -->
     <section id="view-overview" class="hidden stack">
       <section id="econCal" class="card" aria-label="财经日历">
@@ -4153,7 +4154,46 @@
     }
 
     // ==================== 导航与控件 ====================
+    async function mountNarrative(host) {
+      if (host.shadowRoot || host.dataset.loading) return;
+      host.dataset.loading = '1';
+      host.textContent = '正在加载市场叙事…';
+      try {
+        const res = await fetch('./narrative.html', {cache:'no-cache'});
+        if (!res.ok) throw Error(res.status);
+        const parsed = new DOMParser().parseFromString(await res.text(), 'text/html');
+        const main = parsed.querySelector('main');
+        const style = parsed.querySelector('style');
+        if (!main || !style) throw Error('Invalid narrative page');
+        const {startNarrative} = await import('./narrative.js');
+        main.querySelector('header').hidden = true;
+        style.textContent = style.textContent.replace(':root{', ':host{')
+          .replace('[data-theme=light]{', ':host([data-theme=light]){')
+          .replace('body{margin:0;', ':host{margin:0;') +
+          'main{max-width:none;padding:0}main>header{display:none}main>.title{margin-top:0}';
+        host.textContent = '';
+        const root = host.attachShadow({mode:'open'});
+        root.append(style, main);
+        const syncTheme = () => {host.dataset.theme = document.documentElement.dataset.theme};
+        syncTheme();
+        new MutationObserver(syncTheme).observe(document.documentElement, {attributes:true,attributeFilter:['data-theme']});
+        startNarrative(root);
+      } catch (error) {
+        console.error(error);
+        host.textContent = '市场叙事加载失败，点击重试 ';
+        const retry = document.createElement('button');
+        retry.className = 'btn';retry.textContent = '重新加载';
+        retry.onclick = () => mountNarrative(host);
+        host.append(retry);
+      } finally {delete host.dataset.loading}
+    }
     function switchTab(tab) {
+      const panel = document.getElementById('view-narrative');
+      panel.classList.toggle('hidden', tab !== 'narrative');
+      if (tab === 'narrative') mountNarrative(panel);
+      if (tab === 'narrative' || location.hash === '#narrative') {
+        history.replaceState(null,'',tab==='narrative'?'#narrative':tab==='overview'?'#overview':location.pathname+location.search);
+      }
       state.tab = tab;
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
       document.getElementById('view-overview').classList.toggle('hidden', tab !== 'overview');
@@ -6431,7 +6471,7 @@
       }
     }
     boot();
-    if(location.hash==='#overview')switchTab('overview');
+    if(location.hash==='#overview')switchTab('overview');else if(location.hash==='#narrative')switchTab('narrative');
     window.addEventListener('hashchange',()=>{if(location.hash==='#overview')switchTab('overview')});
   </script>
   <script src="./calendar.js"></script>
