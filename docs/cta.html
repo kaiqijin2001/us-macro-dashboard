@@ -50,6 +50,9 @@ svg{display:block;width:100%}
 #levels .spot{background:color-mix(in srgb,var(--blue) 12%,transparent);color:var(--blue);font-weight:600}
 .tag{display:inline-block;width:6px;height:6px;border-radius:2px;background:currentColor;vertical-align:middle;margin-right:7px}
 #levels tr[data-i]{cursor:pointer}
+#levels small{display:block;font-size:11px;font-weight:400;margin-top:3px}
+#levels .level-note td{white-space:normal;text-align:left;line-height:1.7;padding:10px 12px;background:color-mix(in srgb,var(--blue) 6%,transparent)}
+#levels .level-note b{color:var(--blue)}
 #levels tr.chosen{outline:1px solid var(--blue);outline-offset:-1px}
 #levels td button{border:0;padding:0;font-size:inherit}
 #scenarios{margin:10px 0}
@@ -83,9 +86,9 @@ footer{margin-top:18px}
 <p class="note">每列假设在相应交易日数内按固定复合增速到达目标价。正值代表净仓位增加，负值代表减少。波动率上升也会导致空头回补。未预测未来 Gamma。</p></section>
 </div>
 <section class="card"><div class="line"><h2>关键点位</h2><select id="filter" aria-label="筛选关键点位"><option value="near">±5% 与 Gamma</option><option value="all">全部模型</option><option value="core">仓位信号</option><option value="mom">时间序列动量</option><option value="cross">双均线</option><option value="ma">单均线</option><option value="channel">唐奇安通道</option><option value="gamma">Gamma</option></select></div>
-<p class="note space">下一交易日临界收盘价 · 按点位从高到低排列</p>
+<p class="note space">点击任一行展开解读，并在图中标出点位。再点收起。<br>只有动量和双均线计入仓位。表中权重为波动率调整前的单项权重。</p>
 <table id="levels"><thead><tr><th>指标</th><th>点位</th><th>距收盘</th><th>当前方向</th></tr></thead><tbody></tbody></table>
-<p class="note space">方向取自最近收盘。双均线点位按单日翻转反推，可能远离现价，不是目标价。动量与双均线超过临界值转多，低于临界值转空。单均线、通道及期权点位仅作参照。</p></section>
+<p class="note space">当前方向按最近收盘计算。下个交易日以收盘确认，盘中越线不改变模型仓位。点位显示至小数点后两位，模型用原始精度计算。</p></section>
 </div>
 <details class="card"><summary>模型定义、数据来源与局限</summary>
 <p>行情使用 Yahoo Finance 的 ^GSPC、^NDX、^SOX、^RUT 现货指数日线，按美东时间 16:00 剔除未收盘日线。仓位为自定义趋势模型的标准化净敞口，非基金真实持仓或交易金额。未模拟期货基差、换月、费用或滑点。</p>
@@ -135,16 +138,38 @@ function render(){
  $('panel').hidden=false;
  table();chart();
 }
+function levelMeaning(x){
+ const n=parseInt(x.label.replace(/^MA/,''));
+ if(x.kind==='spot')return ['距离基准','最近一个交易日的收盘价。「距收盘」等于点位除以收盘价再减 1，正值表示点位在上方，负值表示在下方。'];
+ if(x.kind==='mom'||x.kind==='cross'){
+  const isMom=x.kind==='mom';
+  const definition=isMom
+   ? '这是下次计算 '+n+' 日涨跌幅时的起始收盘价。'
+   : '这是让下一交易日的 '+n+' 日和 '+x.label.split('/')[1].trim()+' 日均线相等所需的收盘价。即使离现价很远，也只表示单日交叉条件，不代表目标价。';
+  const up=x.side>0?'维持多头':'转为多头',down=x.side<0?'维持空头':'转为空头';
+  return [isMom?'权重 12.5%':'权重约 16.7%',definition+'下次收盘高于此点，该项'+up+'；低于则'+down+'；相等则为中性。其他信号和波动率也会影响净仓位。'];
+ }
+ if(x.kind==='ma')return ['均线参照','取最近 '+(n-1)+' 个收盘价的平均值。下次收盘若等于此点，就正好落在更新后的 '+n+' 日均线上。高于或低于此点，分别表示收在均线上方或下方。当前方向仅表示价格与均线的位置关系。'];
+ if(x.kind==='channel'){
+  const high=x.label.includes('上轨');
+  return [high?'区间高点':'区间低点','最近 '+n+' 个交易日的'+(high?'最高价。下次收盘高于此点，表示向上突破':'最低价。下次收盘低于此点，表示向下跌破')+'此前区间。仅作突破参照。'];
+ }
+ if(x.label==='Gamma Flip')return ['净 Gamma 零点','按本次期权快照估算，净 Gamma 敞口在这一带可能变号。快照更新后零点会移动，单凭越线无法判断实际对冲买卖。'];
+ const call=x.label==='Call Wall';
+ return [call?'看涨持仓集中':'看跌持仓集中','在模型筛选范围内，行权价'+(call?'不低于现货价的看涨':'不高于现货价的看跌')+'期权中，未平仓合约合计最多的行权价。持仓集中不保证形成'+(call?'阻力':'支撑')+'。'];
+}
 function table(){
  const f=$('filter').value;
  $('levels').tBodies[0].innerHTML=levels.map((x,i)=>{
  if(f==='near' && x.kind!=='gamma' && Math.abs(x.gap)>5)return '';
  if(f!=='near'&&f!=='all'&&x.kind!=='spot'&&x.kind!==f&&!(f==='core'&&['mom','cross'].includes(x.kind)))return '';
  const tone=({gamma:'gold',spot:'blue',mom:'blue',cross:'purple'})[x.kind]||'';
- return `<tr data-i="${i}" class="${x.kind} ${selected===x?'chosen':''}"><td><button class="${tone}"><span class="tag"></span>${x.label}</button></td><td>${fmt(x.price)}</td><td>${sg(x.gap)}%</td><td class="${col(x.side)}">${x.side>0?'多':x.side<0?'空':['mom','ma','cross'].includes(x.kind)?'平':'—'}</td></tr>`
+ const [hint,meaning]=levelMeaning(x);
+ const detail=selected===x?`<tr class="level-note"><td colspan="4" id="level-detail"><b>${x.label} · ${fmt(x.price)}</b><br>${meaning}</td></tr>`:'';
+ return `<tr data-i="${i}" class="${x.kind} ${selected===x?'chosen':''}"><td><button class="${tone}" aria-expanded="${selected===x}"><span class="tag"></span>${x.label}</button><small class="note">${hint}</small></td><td>${fmt(x.price)}</td><td>${sg(x.gap)}%</td><td class="${col(x.side)}">${x.side>0?'多':x.side<0?'空':['mom','ma','cross'].includes(x.kind)?'平':'—'}</td></tr>${detail}`
  }).join('');
 }
-$('levels').onclick=e=>{const tr=e.target.closest('[data-i]');if(!tr)return;const x=levels[tr.dataset.i];selected=selected===x?null:x;table();chart()};
+$('levels').onclick=e=>{const tr=e.target.closest('[data-i]');if(!tr)return;const x=levels[tr.dataset.i];selected=selected===x?null:x;table();chart();$('levels').querySelector('[data-i="'+tr.dataset.i+'"] button').focus({preventScroll:true})};
 $('filter').onchange=()=>{selected=null;table();chart()};
 $('tabs').onclick=e=>{const k=e.target.closest('button')?.dataset.key;if(k&&data.indices[k]){key=k;location.hash=k;render()}};
 window.onhashchange=()=>{const k=location.hash.slice(1)||'SPX';if(data && Object.hasOwn(data.indices,k)&&key!==k){key=k;render()}};
