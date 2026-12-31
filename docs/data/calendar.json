@@ -1,1 +1,105 @@
-[]
+[
+  {
+    "date": "2026-12-28",
+    "time": "23:30",
+    "type": "macro",
+    "title": "美国12月达拉斯联储商业活动指数",
+    "actual": "-1.9",
+    "previous": "6.8",
+    "note": "3星"
+  },
+  {
+    "date": "2026-12-29",
+    "time": "22:00",
+    "type": "macro",
+    "title": "美国10月FHFA房价指数月率",
+    "actual": "-0.6",
+    "previous": "0.00",
+    "note": "3星 · 前值修正 0.1"
+  },
+  {
+    "date": "2026-12-29",
+    "time": "22:00",
+    "type": "macro",
+    "title": "美国10月S&P/CS20座大城市未季调房价指数年率",
+    "actual": "2.4",
+    "forecast": "2.4",
+    "previous": "2.56",
+    "note": "3星"
+  },
+  {
+    "date": "2026-12-30",
+    "time": "05:30",
+    "type": "macro",
+    "title": "美国至12月25日当周API原油库存(万桶)",
+    "actual": "850.8",
+    "forecast": "-210",
+    "previous": "248.4",
+    "note": "3星"
+  },
+  {
+    "date": "2026-12-30",
+    "time": "22:45",
+    "type": "macro",
+    "title": "美国12月芝加哥PMI",
+    "actual": "53.9",
+    "forecast": "56",
+    "previous": "57.4",
+    "note": "3星"
+  },
+  {
+    "date": "2026-12-30",
+    "time": "23:30",
+    "type": "macro",
+    "title": "美国至12月25日当周EIA俄克拉荷马州库欣原油库存(万桶)",
+    "actual": "-3.9",
+    "previous": "121.8",
+    "note": "3星"
+  },
+  {
+    "date": "2026-12-30",
+    "time": "23:30",
+    "type": "macro",
+    "title": "美国至12月25日当周EIA原油库存(万桶)",
+    "actual": "496",
+    "forecast": "-210",
+    "previous": "82.8",
+    "note": "4星"
+  },
+  {
+    "date": "2026-12-30",
+    "time": "23:30",
+    "type": "macro",
+    "title": "美国至12月25日当周EIA战略石油储备库存(万桶)",
+    "actual": "-370.6",
+    "previous": "-366.1",
+    "note": "3星"
+  },
+  {
+    "date": "2026-12-31",
+    "time": "02:00",
+    "type": "macro",
+    "title": "美国至1月1日当周石油钻井总数(口)",
+    "actual": "477",
+    "previous": "477",
+    "note": "3星"
+  },
+  {
+    "date": "2026-12-31",
+    "time": "21:30",
+    "type": "macro",
+    "title": "美国至12月26日当周初请失业金人数(万人)",
+    "forecast": "19",
+    "previous": "18.1",
+    "note": "4星"
+  },
+  {
+    "date": "2026-12-31",
+    "time": "23:30",
+    "type": "macro",
+    "title": "美国至12月25日当周EIA天然气库存(亿立方英尺)",
+    "forecast": "-920",
+    "previous": "-1010",
+    "note": "3星"
+  }
+]
