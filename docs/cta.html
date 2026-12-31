@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CTA × Gamma · Macro Terminal</title>
+<script>document.documentElement.dataset.theme=localStorage.getItem('macro-theme')||'dark'</script>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#090f19;--card:#111a29;--edge:#253145;--ink:#eef4ff;--dim:#9dabbe;--blue:#76b6ff;--pos:#48d7b2;--neg:#ff8d96;--gold:#f5c373;--purple:#c5a0ff}
+[data-theme=light]{color-scheme:light;--bg:#f2f5fa;--card:white;--edge:#dbe3ef;--ink:#122338;--dim:#596b82;--blue:#145bc4;--pos:#047961;--neg:#be3446;--gold:#965500;--purple:#7044bc}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1280px;margin:auto;padding:22px 24px 46px}
+header,.line,nav,.tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{padding-bottom:14px;border-bottom:1px solid var(--edge)}
+a{color:var(--blue);text-decoration:none}header a{font-weight:600;color:var(--ink)}
+button,select{cursor:pointer;background:transparent;color:var(--dim);border:1px solid var(--edge);border-radius:7px;padding:6px 10px;font:inherit;font-size:12px}
+option{background:var(--card)}
+button:hover,select:hover{border-color:var(--blue)}
+h1,h2,p{margin:0}h1{font-size:26px;letter-spacing:-.6px}h2{font-size:16px}
+h1 span,.blue{color:var(--blue)}small,.note,footer{color:var(--dim);font-size:12px}
+.intro{margin:20px 0 14px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:14px}
+nav button{background:var(--card);border-radius:11px;padding:12px 16px;text-align:left}
+nav button[aria-pressed=true]{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 9%,var(--card))}
+nav b{font-size:15px;color:var(--ink)}nav strong{color:var(--ink);font-size:20px;font-weight:600;letter-spacing:-.3px}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.gold{color:var(--gold)}.purple{color:var(--purple)}
+.card{background:var(--card);border:1px solid var(--edge);border-radius:13px;padding:18px;min-width:0}
+.grid{display:grid;grid-template-columns:minmax(0,1.47fr) minmax(0,1fr);gap:14px;margin-bottom:14px;align-items:start}
+.stack{display:grid;gap:14px;min-width:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+.stats>div{padding:0 15px;border-left:1px solid var(--edge)}.stats>div:first-child{padding-left:0;border:none}
+.stats b{display:block;font-size:23px;font-weight:600;line-height:1.45}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:13px}
+td,th{text-align:right;border-bottom:1px solid var(--edge);padding:9px 4px}
+th{font-size:12px;color:var(--dim);font-weight:500}
+tr:last-child td{border:none}td:first-child,th:first-child{text-align:left}
+tbody tr:hover{background:color-mix(in srgb,var(--blue) 6%,transparent)}
+.chart{position:relative;cursor:crosshair;touch-action:pan-y;margin:10px 0 4px}
+svg{display:block;width:100%}
+#tip{position:absolute;pointer-events:none;border-radius:6px;background:var(--bg);border:1px solid var(--edge);padding:6px 10px;top:4px;font-size:12px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;margin-top:8px}
+.legend span:before{content:"";display:inline-block;width:13px;border-top:2px solid;margin:0 5px 3px 0}
+#range{display:flex;align-items:center;gap:4px}#range button{padding:4px 9px}#range button[aria-pressed=true]{color:var(--blue);border-color:var(--blue)}
+.grow{margin:10px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grow b{display:block;font-size:17px}
+#gamma{border-top:2px solid var(--gold)}
+#joint{line-height:1.8;background:color-mix(in srgb,var(--gold) 6%,transparent);padding:10px 12px;border-radius:6px;font-size:13px}
+.space{margin-top:12px}
+#levels .spot{background:color-mix(in srgb,var(--blue) 12%,transparent);color:var(--blue);font-weight:600}
+.tag{display:inline-block;width:6px;height:6px;border-radius:2px;background:currentColor;vertical-align:middle;margin-right:7px}
+#levels tr[data-i]{cursor:pointer}
+#levels tr.chosen{outline:1px solid var(--blue);outline-offset:-1px}
+#levels td button{border:0;padding:0;font-size:inherit}
+#scenarios{margin:10px 0}
+#scenarios td{border:2px solid var(--card);border-radius:5px;padding:9px 5px}
+#scenarios tr:nth-child(3){font-weight:650}
+summary{cursor:pointer;font-weight:600}details p{margin-top:10px;color:var(--dim);font-size:13px}
+footer{margin-top:18px}
+#notice:not(:empty){padding:12px 0;color:var(--gold)}
+@media(max-width:940px){.grid{grid-template-columns:1fr}nav button{padding:10px}nav strong{font-size:17px}}
+@media(max-width:700px){main{padding:12px}.stats,nav{grid-template-columns:repeat(2,minmax(0,1fr))}.stats>div:nth-child(3){padding-left:0;border:0}.stats b{font-size:20px}.card{padding:13px}h1{font-size:23px}nav .line{gap:3px}nav small{font-size:11px}td,th{font-size:12px;padding:8px 2px}.grow b{font-size:15px}.intro{margin:14px 0}.tools{gap:5px}#scenarios td{padding:9px 2px}#levels td button{font-size:11px}}
+@media(max-width:390px){main{padding:8px}.card{padding:10px}th,td,#scenarios td{font-size:11px}.grow b{font-size:13px}nav strong{font-size:15px}.stats small{font-size:11px}}
+</style>
+</head>
+<body><main>
+<header><a href="./#overview">‹　Macro Terminal　/　市场总览</a><div class="tools"><a href="./#liquidity">宏观流动性 ↗</a><button id="theme">切换主题</button></div></header>
+<div class="line intro"><div><h1>CTA <span>×</span> Gamma</h1><p class="note">指数趋势模型与期权结构 · 以美股收盘为准</p></div><small id="asof"></small></div>
+<nav id="tabs" aria-label="选择指数"></nav><div id="notice" role="status">正在读取历史行情…</div>
+<div id="panel" hidden>
+<section id="stats" class="card stats"></section>
+<div class="grid">
+<div class="stack">
+<section class="card">
+<div class="line"><h2 id="chartTitle">价格与模型仓位</h2><div id="range" aria-label="交易日"><small>交易日</small><button>20</button><button>60</button><button>120</button><button>252</button></div></div>
+<div id="chart" class="chart" tabindex="0" aria-label="价格与仓位历史，用左右方向键查看"><div id="graph"></div><div id="tip" hidden></div></div>
+<div id="legend" class="legend"></div>
+<p class="note space">横线为当前快照，非历史触发轨迹。点击点位表中的指标可叠加查看。</p>
+</section>
+<section class="card" id="gamma"></section>
+<section class="card"><div class="line"><h2>情景推演</h2><small>模型仓位变化 · 百分点</small></div>
+<table id="scenarios"><thead><tr><th>累计涨跌</th><th>期末点位</th><th>1 日</th><th>5 日</th><th>20 日</th></tr></thead><tbody></tbody></table>
+<p class="note">每列假设在相应交易日数内按固定复合增速到达目标价。正值代表净仓位增加，负值代表减少。波动率上升也会导致空头回补。未预测未来 Gamma。</p></section>
+</div>
+<section class="card"><div class="line"><h2>关键点位</h2><select id="filter" aria-label="筛选关键点位"><option value="near">±5% 与 Gamma</option><option value="all">全部模型</option><option value="core">仓位信号</option><option value="mom">时间序列动量</option><option value="cross">双均线</option><option value="ma">单均线</option><option value="channel">唐奇安通道</option><option value="gamma">Gamma</option></select></div>
+<p class="note space">下一交易日临界收盘价 · 按点位从高到低排列</p>
+<table id="levels"><thead><tr><th>指标</th><th>点位</th><th>距收盘</th><th>当前方向</th></tr></thead><tbody></tbody></table>
+<p class="note space">方向取自最近收盘。双均线点位按单日翻转反推，可能远离现价，不是目标价。动量与双均线超过临界值转多，低于临界值转空。单均线、通道及期权点位仅作参照。</p></section>
+</div>
+<details class="card"><summary>模型定义、数据来源与局限</summary>
+<p>行情使用 Yahoo Finance 的 ^GSPC、^NDX、^SOX、^RUT 现货指数日线，按美东时间 16:00 剔除未收盘日线。仓位为自定义趋势模型的标准化净敞口，非基金真实持仓或交易金额。未模拟期货基差、换月、费用或滑点。</p>
+<p>动量组取 20、60、120、252 日价格变化的正负号均值。双均线组取 10/40、20/80、50/200 日简单均线差的正负号均值。正、平、负分别记 +1、0、−1，两组各占 50%。结果乘以 10% 年化波动率目标与实际波动率的比值，缩放系数上限为 1。实际波动率为最近 20 个日收益率的样本标准差乘以 √252。分位按近 252 个交易日中仓位不高于当前值的比例计算。</p>
+<p>下一交易日 N 日动量临界值取最近 N 个收盘中的第一个，单均线临界值取最近 N−1 个收盘均值，双均线临界值由次日两条均线相等求得。通道为过去 20、55、120 个交易日最高价和最低价。价格取两位小数，模型按原始精度计算。</p>
+<p>Gamma 仅适用于 SPX，沿用流动性页的期权链估算。仅当观测日期与收盘价匹配时叠加。Flip 是估算的净 Gamma 零点，Call Wall 和 Put Wall 为模型识别的集中行权价。均不代表确定的支撑、阻力或做市商真实持仓。</p>
+</details></div>
+<footer>数据文件　<a href="./data/cta.json">CTA 模型</a>　·　<a href="./data/liquidity.json">Gamma 快照</a></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), names={SPX:'标普 500',NDX:'纳斯达克 100',SOX:'费城半导体',RUT:'罗素 2000'};
+const fmt=v=>v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),sg=v=>(v>0?'+':'')+v.toFixed(2),col=v=>v>0?'pos':v<0?'neg':'';
+let data,liq,key='SPX',d,levels,selected=null,period=60,g;
+const theme=()=>{$('theme').textContent=document.documentElement.dataset.theme==='light'?'深色模式':'浅色模式'};
+theme();$('theme').onclick=()=>{const t=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=t;localStorage.setItem('macro-theme',t);theme()};
+function render(){
+ d=data.indices[key]; selected=null;
+ $('tabs').innerHTML=Object.entries(names).map(([k,name])=>{
+ const x=data.indices[k];return `<button data-key="${k}" aria-pressed="${k===key}" ${x?'':'disabled'}><div class="line"><b>${k}</b><small>${name}</small></div><div class="line"><strong>${x?fmt(x.price):'—'}</strong><span class="${col(x?.change)}">${x?sg(x.change)+'%':'缺数'}</span></div><small>${x?x.date+(x.cached?' · 缓存':''):''}</small></button>`
+ }).join('');
+ const stale=Date.now()-Date.parse(d.date)>=6*86400000;
+ $('notice').textContent=stale||d.cached?'历史快照 · 行情延迟，以下均为所示日期的数据。':'';
+ $('asof').textContent=key+' 收盘 · '+d.date+'　|　Yahoo Finance';
+ const snap=liq?.gamma_weather;
+ g=key==='SPX'&&!liq?.warnings?.some(w=>w.startsWith('SPX_GEX'))&&!stale&&!d.cached&&snap?.date===d.date&&Math.abs(snap.price-d.price)<0.02&&Number.isFinite(snap.net_gex_1pt_m)?snap:null;
+ levels=d.levels.slice();
+ levels.push({kind:'spot',label:'收盘价',price:d.price,gap:0});
+ if(g)for(const [label,price] of [['Call Wall',g.call_wall],['Gamma Flip',g.gamma_flip],['Put Wall',g.put_wall]])if(Number.isFinite(price))levels.push({label,kind:'gamma',price,gap:(price/d.price-1)*100});
+ levels.sort((a,b)=>b.price-a.price);
+ const core=levels.filter(x=>['mom','cross'].includes(x.kind));
+ $('stats').innerHTML=[
+ ['模型净仓位',sg(d.position)+'%',col(d.position),'近 252 日分位 '+d.rank+'%'],
+ ['近 5 日仓位变化',sg(d.weekly)+' pp',col(d.weekly),'pp 为百分点'],
+ ['趋势方向',core.filter(x=>x.side>0).length+' 多 / '+core.filter(x=>x.side<0).length+' 空','blue','4 组动量 · 3 组双均线'],
+ ['20 日年化波动率',d.vol.toFixed(2)+'%','','模型波动率目标 10%']
+ ].map(([a,b,c,e])=>`<div><small>${a}</small><b class="${c}">${b}</b><small>${e}</small></div>`).join('');
+ $('gamma').hidden=!g;
+ if(!g&&key==='SPX')$('notice').textContent+=' 未取得同日同价的有效 Gamma，已暂停叠加。';
+ if(!g&&key!=='SPX')$('notice').textContent+=' 该指数仅展示 CTA 模型。Gamma 数据只覆盖 SPX。';
+ if(g){
+ const flip=g.gamma_flip, nearest=Number.isFinite(flip)?core.slice().sort((a,b)=>Math.abs(a.price-flip)-Math.abs(b.price-flip))[0]:null;
+ $('gamma').innerHTML=`<div class="line"><h2>SPX · Gamma 叠加</h2><small>${g.date} · 估算</small></div><div class="grow"><div><small>净 GEX · 百万美元/点</small><b class="${col(g.net_gex_1pt_m)}">${sg(g.net_gex_1pt_m)}</b></div><div><small>Gamma Flip</small><b class="gold">${nearest?fmt(flip):'—'}</b></div><div><small>收盘相对 Flip</small><b>${nearest?sg((d.price/flip-1)*100)+'%':'—'}</b></div></div><div id="joint">近 5 日模型净仓位变化 ${sg(d.weekly)} 个百分点，净 Gamma ${g.net_gex_1pt_m>0?'为正':g.net_gex_1pt_m<0?'为负':'为零'}。${nearest?'距离 Flip 最近的仓位信号为 '+nearest.label+'（'+fmt(nearest.price)+'），相隔 '+fmt(Math.abs(nearest.price-flip))+' 点。':''}</div>`;
+ }
+ $('filter').querySelector('[value=gamma]').disabled=!g;
+ $('filter').value='near';
+ $('scenarios').tBodies[0].innerHTML=d.scenarios.map(r=>`<tr><td>${r.move>0?'+':''}${r.move}%</td><td>${fmt(r.price)}</td>${r.delta.map(v=>`<td class="${col(v)}" style="background:color-mix(in srgb,currentColor ${Math.min(26,Math.abs(v)*.45)}%,transparent)">${sg(v)}</td>`).join('')}</tr>`).join('');
+ $('panel').hidden=false;
+ table();chart();
+}
+function table(){
+ const f=$('filter').value;
+ $('levels').tBodies[0].innerHTML=levels.map((x,i)=>{
+ if(f==='near' && x.kind!=='gamma' && Math.abs(x.gap)>5)return '';
+ if(f!=='near'&&f!=='all'&&x.kind!=='spot'&&x.kind!==f&&!(f==='core'&&['mom','cross'].includes(x.kind)))return '';
+ const tone=({gamma:'gold',spot:'blue',mom:'blue',cross:'purple'})[x.kind]||'';
+ return `<tr data-i="${i}" class="${x.kind} ${selected===x?'chosen':''}"><td><button class="${tone}"><span class="tag"></span>${x.label}</button></td><td>${fmt(x.price)}</td><td>${sg(x.gap)}%</td><td class="${col(x.side)}">${x.side>0?'多':x.side<0?'空':['mom','ma','cross'].includes(x.kind)?'平':'—'}</td></tr>`
+ }).join('');
+}
+$('levels').onclick=e=>{const tr=e.target.closest('[data-i]');if(!tr)return;const x=levels[tr.dataset.i];selected=selected===x?null:x;table();chart()};
+$('filter').onchange=()=>{selected=null;table();chart()};
+$('tabs').onclick=e=>{const k=e.target.closest('button')?.dataset.key;if(k&&data.indices[k]){key=k;location.hash=k;render()}};
+window.onhashchange=()=>{const k=location.hash.slice(1)||'SPX';if(data && Object.hasOwn(data.indices,k)&&key!==k){key=k;render()}};
+$('range').onclick=e=>{if(e.target.tagName==='BUTTON'){period=Number(e.target.textContent);chart()}};
+let cursor=-1;
+function chart(){
+ if(!d)return;
+ $('tip').hidden=true;
+ $('chartTitle').textContent=key+' · 价格与模型仓位';
+ for(const b of $('range').children){b.setAttribute('aria-pressed',+b.textContent===period);b.title=b.textContent+' 个交易日'}
+ const rows=d.history.slice(-period),W=$('chart').clientWidth,H=340,R=W-60;
+ const overlays=levels.filter(x=>x.kind==='gamma'||x===selected);
+ const vals=rows.map(r=>r[1]).concat(overlays.map(x=>x.price));
+ const min=Math.min(...vals),max=Math.max(...vals);
+ const X=i=>5+i*(R-5)/(period-1),Y=v=>16+174*(max-v)/(max-min||1);
+ const text=(x,y,v,color='var(--dim)',anchor='start')=>`<text x="${x}" y="${y}" font-size="11" fill="${color}" text-anchor="${anchor}">${v}</text>`;
+ let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="最近 ${period} 个交易日收盘及模型净仓位">`;
+ for(let i=0;i<=4;i++){
+ const v=min+(max-min)*i/4,y=Y(v);
+ svg+=`<path d="M4 ${y}H${R}" stroke="var(--edge)" stroke-dasharray="3 4"/>`+text(W-1,y+4,Math.round(v).toLocaleString('en-US'),'var(--dim)','end');
+ }
+ const points=rows.map((r,i)=>X(i)+','+Y(r[1])).join(' ');
+ svg+=`<defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--blue)" stop-opacity=".24"/><stop offset="1" stop-color="var(--blue)" stop-opacity="0"/></linearGradient></defs><polygon points="5,199 ${points} ${R},199" fill="url(#fill)"/><polyline points="${points}" stroke-linejoin="round" stroke="var(--blue)" stroke-width="2" fill="none"/>`;
+ $('legend').innerHTML='<span class="blue">收盘</span>';
+ for(const x of overlays){
+ const c=x===selected?'purple':x.label==='Gamma Flip'?'gold':x.label==='Put Wall'?'neg':'pos';
+ svg+=`<path d="M4 ${Y(x.price)}H${R}" stroke="var(--${c})" stroke-dasharray="6 4" stroke-width="1.4"/>`;
+ $('legend').innerHTML+=`<span class="${c}">${x.label} ${fmt(x.price)}</span>`;
+ }
+ svg+=`<circle cx="${R}" cy="${Y(d.price)}" r="4" fill="var(--blue)"/>`+text(4,220,'模型净仓位');
+ for(const pct of [-100,0,100]){
+ const y=268-pct*.4;
+ svg+=`<path d="M4 ${y}H${R}" stroke="var(--edge)"/>`+text(W-1,y+4,pct+'%','var(--dim)','end')
+ }
+ rows.forEach((r,i)=>{const h=Math.abs(r[2]*.4),w=Math.max(.8,(R-5)/period*.8);
+ svg+=`<rect x="${X(i)-w/2}" width="${w}" y="${268-(r[2]>0?h:0)}" height="${h}" fill="var(--${r[2]>0?'pos':'neg'})" opacity=".85"/>`});
+ for(const i of [0,Math.floor(period/2),period-1])svg+=text(X(i),330,rows[i][0].slice(5),'var(--dim)',i===0?'start':i===period-1?'end':'middle');
+ $('graph').innerHTML=svg+'<path id="cursor" stroke="var(--dim)" stroke-dasharray="3 3"/></svg>';
+ function inspect(i){
+ cursor=Math.min(period-1,Math.max(0,i));const row=rows[cursor],tip=$('tip');
+ $('cursor').setAttribute('d','M'+X(cursor)+' 4V309');
+ tip.textContent=row[0]+' · '+fmt(row[1])+' · '+sg(row[2])+'%';tip.hidden=false;
+ tip.style.left=cursor<period/2?'auto':'0';tip.style.right=cursor<period/2?'0':'auto';
+ }
+ $('chart').onpointermove=e=>inspect(Math.round((e.clientX-$('chart').getBoundingClientRect().left-5)*(period-1)/(R-5)));
+ $('chart').onpointerleave=$('chart').onblur=()=>{cursor=-1;$('tip').hidden=true;$('cursor').removeAttribute('d')};
+ $('chart').onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();inspect((cursor<0?period-1:cursor)+(e.key==='ArrowLeft'?-1:1))}};
+}
+new ResizeObserver(chart).observe($('chart'));
+async function read(file){
+ const response=await fetch('./data/'+file+'.json',{cache:'no-store',signal:AbortSignal.timeout(15000)});
+ if(!response.ok)throw Error(file);
+ return response.json();
+}
+Promise.all([read('cta'),read('liquidity').catch(()=>null)]).then(([result,macro])=>{
+ data=result;liq=macro;
+ const id=location.hash.slice(1);
+ key=Object.hasOwn(data.indices,id)?id:Object.keys(data.indices)[0];
+ if(!key)throw Error('empty');
+ render();
+}).catch(()=>{$('notice').textContent='CTA 数据暂不可用，请稍后刷新。'});
+</script></body></html>

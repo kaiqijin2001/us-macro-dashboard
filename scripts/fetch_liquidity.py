@@ -237,6 +237,12 @@ def main() -> int:
     payload["context"] = fetch_context(warnings)
     payload["warnings"] = warnings
     write_json_atomic(OUT_FILE, payload)
+    # Refresh independently so a delayed index feed cannot block the macro dashboard.
+    try:
+        from fetch_cta import main as refresh_cta
+        refresh_cta()
+    except Exception as exc:
+        print(f"CTA refresh failed: {exc}", file=sys.stderr)
     print(f"Wrote {OUT_FILE} (latest_date={payload['latest_date']}, regime={payload['regime']['code']})")
     if warnings:
         print("Warnings:", warnings, file=sys.stderr)
