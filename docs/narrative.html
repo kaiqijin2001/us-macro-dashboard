@@ -292,6 +292,7 @@ a.source{color:var(--blue);font-size:13px}
   </section>
   <section class="sheet" id="flowBackdropWrap" hidden><div class="flow-backdrop" id="flowBackdrop"></div></section>
   <section class="flow-grid" id="flowCards" aria-label="LO HF Retail 资金流详情"></section>
+  <section class="flow-panel" id="flowHistory" hidden></section>
   <section class="flow-bottom" id="flowBottom" hidden></section>
  </div>
 </div>
@@ -702,11 +703,12 @@ function renderFlow(){
  tbody.replaceChildren();
  $('flowCards').replaceChildren();
  $('flowBackdrop').replaceChildren();
+ $('flowHistory').replaceChildren();
  $('flowBottom').replaceChildren();
  if(!flowSessions.length){
   const tr=add(tbody,'tr');
   const td=add(tr,'td','暂无 Flow 资金流归档数据。');td.colSpan=7;td.className='empty';
-  $('flowBackdropWrap').hidden=true;$('flowBottom').hidden=true;
+  $('flowBackdropWrap').hidden=true;$('flowHistory').hidden=true;$('flowBottom').hidden=true;
   $('flowPrev').disabled=true;$('flowNext').disabled=true;
   return;
  }
@@ -786,6 +788,19 @@ function renderFlow(){
      for(const dk of d.desks)add(desks,'span',dk).className='desk';
     }
    }
+  }
+ }
+ const hist=cur.historyAnalysis;
+ $('flowHistory').hidden=!(hist&&hist.summary);
+ if(hist&&hist.summary){
+  $('flowHistory').style.borderLeft='3px solid var(--blue)';
+  const hBar=add($('flowHistory'),'div');hBar.className='flex';hBar.style.justifyContent='space-between';hBar.style.flexWrap='wrap';
+  add(hBar,'h4','历史对比与边际演变 · FLOW EVOLUTION');
+  if(hist.window)add(hBar,'small',hist.window);
+  add($('flowHistory'),'p',hist.summary);
+  if(Array.isArray(hist.signals)&&hist.signals.length){
+   const ul=add($('flowHistory'),'ul');ul.className='flow-list';
+   for(const sg of hist.signals)add(ul,'li',sg);
   }
  }
  $('flowBottom').hidden=false;
