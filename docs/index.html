@@ -1414,13 +1414,14 @@
           <button id="j-btn-new" class="btn btn-primary">+ 记录买卖</button>
           <button id="j-btn-init-pos" class="btn" title="录入你当前已有的持仓（不扣减当前现金）">+ 录入已有持仓</button>
           <button id="j-btn-cash" class="btn" title="手动修正美元/港币现金余额或记录出入金">现金校准 / 出入金</button>
-          <button id="j-btn-refresh-prices" class="btn" title="触发私有仓库 GitHub Actions 立即抓取最新股票行情与汇率（约 25 秒）">🔄 刷新行情</button>
+          <button id="j-btn-refresh-prices" class="btn" title="刷新已收盘交易日的行情与汇率">🔄 刷新行情</button>
           <button id="j-btn-ai-export" class="btn" title="生成结构化复盘摘要，便于 Agent 定期复盘">🤖 AI 复盘摘要</button>
           <button id="j-btn-sync" class="btn" title="从 GitHub 私有仓库拉取并合并最新交易与行情">立即同步</button>
           <button id="j-btn-settings" class="btn" title="配置 GitHub 私有仓库 Token">云同步设置</button>
         </div>
       </div>
 
+      <div id="j-market-status" role="status" class="card ctrl-bar hidden" style="font-size:12px;line-height:1.7"></div>
       <!-- 多账户切换条（合并看 / 分开看） + 子视图切换 -->
       <div class="card ctrl-bar" style="padding: 10px 14px;">
         <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
@@ -1501,7 +1502,7 @@
           <div class="chart-head" style="margin-bottom: 10px;">
             <div>
               <h3 class="chart-title">当前持仓明细（点击表头可升降序排序）</h3>
-              <p class="chart-sub">每日收盘自动刷新 · 也可点上方「🔄 刷新行情」手动拉取最新价，期权/特殊标的可点「改价」</p>
+              <p class="chart-sub">按各市场已收盘交易日显示 · 盘中刷新仅更新已完成日线 · 手动价优先</p>
             </div>
             <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
               <span id="j-hold-count" class="muted mono" style="font-size: 12px;">共 0 只</span>
@@ -1540,7 +1541,7 @@
                   <th class="j-th-sort" data-hsort="ticker">标的 / 品种<span class="j-sort-ico">⇅</span></th>
                   <th class="text-right j-th-sort" data-hsort="qty">持仓数量<span class="j-sort-ico">⇅</span></th>
                   <th class="text-right j-th-sort" data-hsort="avgCost">持仓均价<span class="j-sort-ico">⇅</span></th>
-                  <th class="text-right j-th-sort" data-hsort="chgPct">最新价 / 日涨跌<span class="j-sort-ico">⇅</span></th>
+                  <th class="text-right j-th-sort" data-hsort="chgPct">收盘价 / 日涨跌<span class="j-sort-ico">⇅</span></th>
                   <th class="text-right j-th-sort" data-hsort="absCost">总成本<span class="j-sort-ico">⇅</span></th>
                   <th class="text-right j-th-sort active" data-hsort="size">当前市值 / 敞口<span class="j-sort-ico">↓</span></th>
                   <th class="text-right j-th-sort" data-hsort="pnl">浮动盈亏<span class="j-sort-ico">⇅</span></th>
@@ -4395,6 +4396,43 @@
       }));
     }
 
+    function jQuoteState(ticker, currency) {
+      const q = jState.prices[ticker];
+      const symbol = q?.yf_symbol || ticker;
+      const code = symbol.endsWith('.HK') || currency === 'HKD' ? 'XHKG'
+        : /\.(SS|SZ)$/.test(symbol) || currency === 'CNY' ? 'XSHG' : 'XNYS';
+      const session = jState.sessions?.[code];
+      const error = jState.quoteIssues?.[ticker] || q?.status;
+      const reason = jState.quoteReadError ? '同步异常' : error === 'conflict' ? '来源冲突'
+        : !q || !(q.price > 0) ? '缺价' : error === 'missing' ? '抓取失败'
+        : !session || error !== 'ok' ? '未验证'
+        : q.date !== session.date || Date.now() >= Date.parse(session.next_due) ? '已过期' : '';
+      return {market: {XNYS:'美股', XHKG:'港股', XSHG:'A股'}[code], reason, q};
+    }
+
+    function jShowMarkets(holdings) {
+      const panel = document.getElementById('j-market-status');
+      const groups = new Map(), warnings = [];
+      for (const h of new Map(holdings.map(h=>[h.ticker,h])).values()) {
+        const {market,reason,q} = jQuoteState(h.ticker,h.currency);
+        if (!groups.has(market)) groups.set(market,{count:0,good:0,checked:0});
+        const group = groups.get(market);
+        group.count++;
+        if (h.priceSource === 'manual' || reason) warnings.push(h.ticker+' '+(h.priceSource==='manual'?'手动价':reason));
+        else {group.good++; group.date=q.date; if (q.checked) group.checked++;}
+      }
+      const items = Array.from(groups,([name,g])=>`${name}　${g.good}/${g.count} 收盘${g.date?' · '+g.date:''}${name==='美股' && g.good?' · 双源核对 '+g.checked+'/'+g.good:''}`);
+      const fx = jState.fx;
+      if (fx?.date) items.push('USD/HKD '+fx.USDHKD+' · '+fx.date);
+      if (jState.quoteReadError) warnings.push('行情文件读取失败');
+      if (fx?.status==='stale' || (fx?.date && Date.now()>=Date.parse(jState.sessions?.XNYS?.next_due))) warnings.push('汇率待更新');
+      if (jState.navMissing) warnings.push('收盘净值待核验');
+      panel.classList.toggle('hidden', !items.length && !warnings.length);
+      panel.innerHTML = items.map(s=>'<span>'+jEsc(s)+'</span>').join('')+
+        (warnings.length ? '<span style="color:var(--warning);overflow-wrap:anywhere">⚠ '+jEsc(warnings.join('、'))+' · 资产估值仅供参考</span>':'');
+      jState.priceWarning = warnings.length > 0 || Object.keys(jState.quoteIssues||{}).length>0;
+    }
+
     function jSetSyncBadge(mode, text) {
       const dot = document.getElementById('j-sync-dot');
       const lbl = document.getElementById('j-sync-text');
@@ -4403,7 +4441,7 @@
       const cfg = jLoadCfg();
       if (repoHint) repoHint.textContent = cfg.repo || J_DEFAULT_CFG.repo;
       if (priceEl) {
-        priceEl.textContent = jState.pricesUpdatedAt ? `· 每日行情 ${jState.pricesUpdatedAt.slice(0, 10)}` : '';
+        priceEl.textContent = jState.pricesUpdatedAt ? `· 最近抓取 ${new Date(jState.pricesUpdatedAt).toLocaleString('zh-CN',{hour12:false})}` : '';
       }
       if (!dot || !lbl) return;
       const colorMap = { idle: 'var(--muted)', syncing: 'var(--primary)', ok: 'var(--success)', warn: 'var(--warning)', err: 'var(--error)' };
@@ -4751,7 +4789,11 @@
           jGhFetchFile(cfg, 'prices.json').catch(() => ({ exists: false, data: {} })),
           jGhFetchFile(cfg, 'nav_history.json').catch(() => ({ exists: false, data: {} }))
         ]);
-        if (priceRes.exists && priceRes.data) {
+        jState.quoteReadError = !priceRes.exists || !priceRes.data?.prices;
+        jState.navMissing = !navRes.exists || priceRes.data?.nav_current === false;
+        if (!jState.quoteReadError) {
+          jState.sessions = priceRes.data.markets || {};
+          jState.quoteIssues = priceRes.data.issues || {};
           if (priceRes.data.prices) jState.prices = priceRes.data.prices;
           if (priceRes.data.fx && typeof priceRes.data.fx === 'object') jState.fx = { ...jState.fx, ...priceRes.data.fx };
           jState.pricesUpdatedAt = priceRes.data.updated_at || null;
@@ -4799,7 +4841,7 @@
         const hhmm = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
         jSetSyncBadge('ok', `已同步云端 · ${hhmm}`);
         renderJournal();
-        if (!silent) jToast('已同步私有仓库交易记录与行情');
+        if (!silent) jToast(jState.priceWarning ? '交易已同步，部分行情待核验' : '已同步私有仓库交易记录与行情');
         return { ok: true };
       } catch (err) {
         jSetSyncBadge('err', '云同步失败（已存本地）');
@@ -4848,7 +4890,7 @@
           throw new Error(errBody.message || `HTTP ${res.status}`);
         }
 
-        jToast('已触发行情刷新，预计 20-40 秒自动完成...');
+        jToast('已提交收盘价更新任务，正在等待完成…');
         // 轮询工作流运行状态（每 5 秒一次，最长 90 秒）
         const runsUrl = `https://api.github.com/repos/${cfg.repo}/actions/workflows/refresh_prices.yml/runs?per_page=1`;
         let completed = false;
@@ -4880,8 +4922,11 @@
         }
 
         // 拉取最新 prices.json
-        await jSyncNow({ pushIfChanged: false, silent: true });
-        if (completed) {
+        const sync = await jSyncNow({ pushIfChanged: false, silent: true });
+        if (!sync?.ok || jState.quoteReadError) throw new Error('未读取到最新行情文件');
+        if (completed && (jState.priceWarning || !(Date.parse(jState.pricesUpdatedAt) >= startedAt-15000))) {
+          jToast('部分数据尚未更新，请查看行情状态', true);
+        } else if (completed) {
           jToast('最新股票行情与汇率已刷新完成！');
         } else {
           jToast('行情刷新仍在进行中，请稍后点「立即同步」拉取最新价');
@@ -4900,6 +4945,15 @@
       if (!cfg.token) { jSetSyncBadge('idle', '本地模式（未配置云同步）'); return; }
       if (Date.now() - jState.lastSyncTs > 30000) jSyncNow({ pushIfChanged: false, silent: true });
     }
+
+    // Re-evaluate stale quotes even when the journal remains open across a close.
+    setInterval(() => {
+      if (state.tab !== 'journal' || document.hidden || jState.syncing) return;
+      if (Object.values(jState.sessions || {}).some(m=>Date.now() >= Date.parse(m.next_due))) {
+        renderJournal();
+        if (Date.now()-jState.lastSyncTs > 300000) journalAutoPull();
+      }
+    },60000);
 
     function jPopulateAccountSelects() {
       jEnsureAccounts();
@@ -4949,6 +5003,7 @@
       const mainCur = 'USD';
 
       const { holdings, realizedEvents, tradePnlMap } = jComputePortfolio(jState.trades, jState.accountFilter);
+      jShowMarkets(holdings);
       const longMVUsd = holdings.filter(h => !h.isShort).reduce((s, h) => s + h.absMarketValueUsd, 0);
       const shortMVUsd = holdings.filter(h => h.isShort).reduce((s, h) => s + h.absMarketValueUsd, 0);
       const netExposureUsd = longMVUsd - shortMVUsd; // 净头寸 = 多头 - 空头
@@ -5138,9 +5193,12 @@
           const dirBadge = h.isShort
             ? '<span class="j-badge j-badge-short" style="font-size:10px; padding:1px 5px; margin-left:4px;">空头</span>'
             : '';
-          const chgHtml = h.chgPct !== null
-            ? `<div class="mono" style="font-size:10px; color:${h.chgPct >= 0 ? 'var(--success)' : 'var(--error)'};">${h.chgPct >= 0 ? '+' : ''}${h.chgPct.toFixed(2)}%${h.priceDate ? ' · ' + h.priceDate.slice(5) : ''}</div>`
-            : `<div class="muted" style="font-size:10px;">${h.priceSource === 'manual' ? '手动市价' : '按成本计'}</div>`;
+          const {reason,q} = jQuoteState(h.ticker,cur);
+          const dateLabel = jEsc(h.priceDate || '');
+          const chgHtml = h.priceSource === 'manual' ? '<div class="muted">手动价</div>'
+            : reason ? `<div style="font-size:11px;color:var(--error)">${reason} · ${dateLabel || '按成本估算'}</div>`
+            : `<div class="mono" style="font-size:11px;color:var(--muted)" title="${jEsc(q.source)}${q.checked?' · 双源核对':''}">${dateLabel} 收盘</div>
+               ${h.chgPct == null ? '' : '<small style="color:var(--'+(h.chgPct >= 0?'success':'error')+')">'+(h.chgPct>=0?'+':'')+h.chgPct.toFixed(2)+'%</small>'}`;
           const actionsHtml = h.isShort
             ? `<button class="btn btn-sm btn-danger" data-jquicksell="${jEsc(h.account_id)}|${jEsc(h.ticker)}|${jEsc(h.market)}|${jEsc(cur)}||${h.lastPrice}">加空</button>
                <button class="btn btn-sm btn-primary" data-jquickbuy="${jEsc(h.account_id)}|${jEsc(h.ticker)}|${jEsc(h.market)}|${jEsc(cur)}|${Math.abs(h.qty)}|${h.lastPrice}">平空</button>`
@@ -5248,18 +5306,13 @@
 
       if (jState.chartMode === 'nav') {
         eqTitle.textContent = '每日总资产净值曲线 (Daily NAV · USD)';
-        eqSub.textContent = '每日收盘自动记录并累加 · 支持全部账户合并与单账户分开查看';
+        eqSub.textContent = '按美股交易日归档 · 缺价或未核验的历史记录不计入曲线';
         const navMap = new Map();
         (jState.navHistory || []).forEach(s => {
           if (!s || !s.date) return;
           const obj = jState.accountFilter === 'all' ? s.total : (s.accounts && s.accounts[jState.accountFilter]);
           if (obj && obj.nav_usd != null) navMap.set(s.date, Number(obj.nav_usd));
         });
-        // 叠加今日实时净值
-        const todayStr = new Date().toISOString().slice(0, 10);
-        if (Math.abs(totalNAV) > 0.001 || navMap.size > 0) {
-          navMap.set(todayStr, Number(totalNAV.toFixed(2)));
-        }
         const navEntries = Array.from(navMap.entries()).sort((a, b) => a[0].localeCompare(b[0]));
         if (navEntries.length < 2) {
           eqEmpty.classList.remove('hidden');
@@ -5364,7 +5417,7 @@
           const acc = jGetAcc(p.account_id);
           const cur = p.market === '港股' ? 'HKD' : 'USD';
           const q = jState.prices[(p.ticker || '').toUpperCase()];
-          const liveP = q ? Number(q.price) : null;
+          const liveP = !jQuoteState((p.ticker||'').toUpperCase(),cur).reason ? Number(q.price) : null;
           const trig = p.trigger_price ? Number(p.trigger_price) : null;
           const targ = p.target_price ? Number(p.target_price) : null;
           const stop = p.stop_price ? Number(p.stop_price) : null;
@@ -5380,7 +5433,7 @@
               </td>
               <td style="white-space:nowrap;">${dirMap[p.direction] || ''} ${stMap[p.status] || ''}</td>
               <td class="text-right mono">
-                <div>现价 ${liveP ? jCurrSym(cur) + liveP.toFixed(2) : '--'} → 触发 ${trig ? jCurrSym(cur) + trig.toFixed(2) : '--'}</div>
+                <div>收盘 ${liveP ? jCurrSym(cur) + liveP.toFixed(2) : '--'} → 触发 ${trig ? jCurrSym(cur) + trig.toFixed(2) : '--'}</div>
                 ${distPct !== null ? `<div class="muted" style="font-size:10px;">距触发 ${distPct >= 0 ? '+' : ''}${distPct.toFixed(1)}%</div>` : ''}
               </td>
               <td class="text-right mono">
