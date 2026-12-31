@@ -1502,7 +1502,7 @@
           <div class="chart-head" style="margin-bottom: 10px;">
             <div>
               <h3 class="chart-title">当前持仓明细（点击表头可升降序排序）</h3>
-              <p class="chart-sub">按各市场已收盘交易日显示 · 盘中刷新仅更新已完成日线 · 手动价优先</p>
+              <p class="chart-sub">全部账户按标的合并同向持仓，展开后可分账户操作 · 价格取已收盘日线，手动价优先</p>
             </div>
             <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
               <span id="j-hold-count" class="muted mono" style="font-size: 12px;">共 0 只</span>
@@ -4514,6 +4514,35 @@
     }
 
     // 核心投资组合引擎：按 (账户, 标的) 顺序计算加权平均成本、当前持仓与每笔卖出已实现盈亏
+    // Aggregate open positions only after each account has matched its own fills.
+    const jOpenGroups = new Set();
+    function jHoldingNames(h) {
+      return (h.parts || [h]).map(row => jGetAcc(row.account_id).name).join('、');
+    }
+
+    function jCombineHoldings(rows) {
+      const groups = new Map();
+      for (const row of rows) {
+        const key = JSON.stringify([row.ticker, row.market, row.currency, row.multiplier, row.isShort]);
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(row);
+      }
+      return Array.from(groups, ([key, parts]) => {
+        if (parts.length === 1) return parts[0];
+        const merged = { ...parts[0], key, parts, account_id: null };
+        for (const field of ['qty','absCost','absCostUsd','totalCostUsd','marketValue',
+                             'marketValueUsd','absMarketValueUsd','unrealPnl','unrealPnlUsd']) {
+          merged[field] = parts.reduce((sum, row) => sum + row[field], 0);
+        }
+        merged.avgCost = merged.absCost / (Math.abs(merged.qty) * merged.multiplier);
+        merged.unrealPct = merged.absCost ? merged.unrealPnl / merged.absCost * 100 : 0;
+        if (merged.priceSource === 'cost') merged.lastPrice = merged.avgCost;
+        merged.lastThesis = [...new Set(parts.map(row => row.lastThesis).filter(Boolean))].join(' / ');
+        merged.tags = [...new Set(parts.flatMap(row => row.tags))];
+        return merged;
+      }).sort((a,b) => b.absMarketValueUsd - a.absMarketValueUsd);
+    }
+
     function jComputePortfolio(allTrades, accFilter = 'all') {
       const chrono = allTrades
         .map(jNormTrade)
@@ -4678,7 +4707,7 @@
         })
         .sort((a, b) => b.absMarketValueUsd - a.absMarketValueUsd);
 
-      return { holdings, realizedEvents, tradePnlMap };
+      return { holdings: accFilter === 'all' ? jCombineHoldings(holdings) : holdings, realizedEvents, tradePnlMap };
     }
 
     // 通用集合合并（按 id + updated_at 最新优先，并尊重 deleted）
@@ -5147,7 +5176,7 @@
         if (hfPnl === 'win' && h.unrealPnl <= 0) return false;
         if (hfPnl === 'loss' && h.unrealPnl >= 0) return false;
         if (hfQ) {
-          const hay = [h.ticker, h.market, h.currency, jGetAcc(h.account_id).name, h.lastThesis].join(' ').toLowerCase();
+          const hay = [h.ticker, h.market, h.currency, jHoldingNames(h), h.lastThesis].join(' ').toLowerCase();
           if (!hay.includes(hfQ)) return false;
         }
         return true;
@@ -5157,7 +5186,7 @@
       const dirSign = jState.holdSortDir === 'asc' ? 1 : -1;
       const sortedHoldings = [...filteredHoldings].sort((a, b) => {
         switch (jState.holdSortCol) {
-          case 'account': return dirSign * jGetAcc(a.account_id).name.localeCompare(jGetAcc(b.account_id).name);
+          case 'account': return dirSign * jHoldingNames(a).localeCompare(jHoldingNames(b));
           case 'ticker': return dirSign * a.ticker.localeCompare(b.ticker);
           case 'qty': return dirSign * (a.qty - b.qty);
           case 'avgCost': return dirSign * (jToUsd(a.avgCost, a.currency) - jToUsd(b.avgCost, b.currency));
@@ -5185,8 +5214,10 @@
       if (!sortedHoldings.length) {
         hBody.innerHTML = `<tr><td colspan="11" class="muted" style="text-align:center; padding: 28px 12px;">${holdings.length ? '没有符合筛选条件的持仓。' : '当前账户暂无持仓。点击上方「+ 录入已有持仓」或「批量粘贴已有持仓」即可导入（空头数量填负数）。'}</td></tr>`;
       } else {
-        hBody.innerHTML = sortedHoldings.map(h => {
-          const acc = jGetAcc(h.account_id);
+        const renderHolding = (h, child = false) => {
+          const expanded = jOpenGroups.has(h.key);
+          const names = jHoldingNames(h);
+          const accountLabel = h.parts ? `${h.parts.length} 个账户 · 合计` : names;
           const cur = h.currency || 'USD';
           const col = h.unrealPnl > 0 ? 'var(--success)' : h.unrealPnl < 0 ? 'var(--error)' : 'var(--fg)';
           const weightPct = totalNAV > 0 ? (h.absMarketValueUsd / totalNAV) * 100 : 0;
@@ -5199,19 +5230,21 @@
             : reason ? `<div style="font-size:11px;color:var(--error)">${reason} · ${dateLabel || '按成本估算'}</div>`
             : `<div class="mono" style="font-size:11px;color:var(--muted)" title="${jEsc(q.source)}${q.checked?' · 双源核对':''}">${dateLabel} 收盘</div>
                ${h.chgPct == null ? '' : '<small style="color:var(--'+(h.chgPct >= 0?'success':'error')+')">'+(h.chgPct>=0?'+':'')+h.chgPct.toFixed(2)+'%</small>'}`;
-          const actionsHtml = h.isShort
+          const actionsHtml = h.parts
+            ? `<button class="btn btn-sm" data-jgroup="${jEsc(h.key)}" aria-expanded="${expanded}">${expanded ? '收起明细 ▴' : '展开账户 ▾'}</button>`
+            : h.isShort
             ? `<button class="btn btn-sm btn-danger" data-jquicksell="${jEsc(h.account_id)}|${jEsc(h.ticker)}|${jEsc(h.market)}|${jEsc(cur)}||${h.lastPrice}">加空</button>
                <button class="btn btn-sm btn-primary" data-jquickbuy="${jEsc(h.account_id)}|${jEsc(h.ticker)}|${jEsc(h.market)}|${jEsc(cur)}|${Math.abs(h.qty)}|${h.lastPrice}">平空</button>`
             : `<button class="btn btn-sm" data-jquickbuy="${jEsc(h.account_id)}|${jEsc(h.ticker)}|${jEsc(h.market)}|${jEsc(cur)}||">加仓</button>
                <button class="btn btn-sm btn-danger" data-jquicksell="${jEsc(h.account_id)}|${jEsc(h.ticker)}|${jEsc(h.market)}|${jEsc(cur)}|${h.qty}|${h.lastPrice}">卖出</button>`;
           return `
-            <tr>
-              <td><span class="j-tag" style="color:var(--fg);">${jEsc(acc.name)}</span></td>
+            <tr${child ? ' style="background:var(--card-hover)"' : ''}>
+              <td><span class="j-tag" title="${jEsc(names)}" style="color:var(--fg);">${child ? '↳ ' : ''}${jEsc(accountLabel)}</span></td>
               <td>
                 <div class="mono" style="font-weight:700;">${jEsc(h.ticker)}${dirBadge}</div>
                 <div class="muted" style="font-size:11px;">${jEsc(h.market)} · ${jEsc(cur)}</div>
               </td>
-              <td class="text-right mono" style="${h.isShort ? 'color:var(--error); font-weight:700;' : ''}">${h.qty}${h.multiplier > 1 ? `<span class="muted" style="font-size:10px;">×${h.multiplier}</span>` : ''}</td>
+              <td class="text-right mono" style="${h.isShort ? 'color:var(--error); font-weight:700;' : ''}">${Number(h.qty.toPrecision(14))}${h.multiplier > 1 ? `<span class="muted" style="font-size:10px;">×${h.multiplier}</span>` : ''}</td>
               <td class="text-right mono">${jCurrSym(cur)}${h.avgCost.toFixed(2)}</td>
               <td class="text-right mono">
                 <div>${jCurrSym(cur)}${h.lastPrice.toFixed(2)}</div>
@@ -5227,11 +5260,14 @@
               <td style="max-width: 190px; font-size:11px; color:var(--muted);">${jEsc((h.lastThesis || '').slice(0, 50))}${(h.lastThesis || '').length > 50 ? '…' : ''}</td>
               <td class="text-right" style="white-space:nowrap;">
                 ${actionsHtml}
-                <button class="btn btn-sm" data-jeditholding="${jEsc(h.account_id)}|${jEsc(h.ticker)}" title="修改该持仓的成本、数量、账户或逻辑">编辑</button>
-                <button class="btn btn-sm" data-jsetprice="${jEsc(h.ticker)}|${h.lastPrice}" title="手动更新最新价">改价</button>
+                ${h.parts ? '' : `<button class="btn btn-sm" data-jeditholding="${jEsc(h.account_id)}|${jEsc(h.ticker)}" title="修改该持仓的成本、数量、账户或逻辑">编辑</button>
+                <button class="btn btn-sm" data-jsetprice="${jEsc(h.ticker)}|${h.lastPrice}" title="手动更新最新价">改价</button>`}
               </td>
             </tr>`;
-        }).join('');
+        };
+        hBody.innerHTML = sortedHoldings.map(h => renderHolding(h) +
+          (h.parts && jOpenGroups.has(h.key) ? h.parts.map(part => renderHolding(part, true)).join('') : '')
+        ).join('');
       }
 
       // 渲染饼图 1：资产与头寸占比分布
@@ -5564,10 +5600,10 @@
       ];
       if (!holdings.length) lines.push('- 当前空仓');
       holdings.forEach(h => {
-        const acc = jGetAcc(h.account_id);
+        const accountNames = jHoldingNames(h);
         const cur = h.currency || 'USD';
         const side = h.isShort ? '空头 SHORT' : '多头 LONG';
-        lines.push(`- [${acc.name}] **${h.ticker}** (${side} · ${h.market}/${cur}): ${h.qty} 股/张 | 均价 ${h.avgCost.toFixed(2)} → 现价 ${h.lastPrice.toFixed(2)} | 市值 ${jFmtMoney(h.marketValue, cur, false)} | 浮盈 ${jFmtMoney(h.unrealPnl, cur, true)} (${h.unrealPct >= 0 ? '+' : ''}${h.unrealPct.toFixed(1)}%) | 逻辑: ${h.lastThesis || '未填'}`);
+        lines.push(`- [${accountNames}] **${h.ticker}** (${side} · ${h.market}/${cur}): ${h.qty} 股/张 | 均价 ${h.avgCost.toFixed(2)} → 现价 ${h.lastPrice.toFixed(2)} | 市值 ${jFmtMoney(h.marketValue, cur, false)} | 浮盈 ${jFmtMoney(h.unrealPnl, cur, true)} (${h.unrealPct >= 0 ? '+' : ''}${h.unrealPct.toFixed(1)}%) | 逻辑: ${h.lastThesis || '未填'}`);
       });
       lines.push('', `## 4. 最近交易记录（最多显示 20 笔）`);
       const recent = jState.trades.map(jNormTrade).filter(t => jState.accountFilter === 'all' || t.account_id === jState.accountFilter).slice(0, 20);
@@ -5952,6 +5988,14 @@
 
       // 持仓表快捷操作（加仓/平空、卖出/加空、手动改价）
       document.getElementById('j-holdings-body').addEventListener('click', async (e) => {
+        const group = e.target.closest('[data-jgroup]');
+        if (group) {
+          const key = group.dataset.jgroup;
+          if (jOpenGroups.has(key)) jOpenGroups.delete(key);
+          else jOpenGroups.add(key);
+          renderJournal();
+          return;
+        }
         const qb = e.target.closest('[data-jquickbuy]');
         if (qb) {
           const [account_id, ticker, market, currency, qty, price] = qb.dataset.jquickbuy.split('|');
