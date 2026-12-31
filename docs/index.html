@@ -462,6 +462,7 @@
     .fund-head strong {font-size:18px;font-variant-numeric:tabular-nums}
     .fund-copy {font-size:13px;color:var(--muted);line-height:1.6}
     #liq-issues {display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:14px;font-size:14px}
+    #fund-panel a {color:var(--info);text-decoration:underline;text-underline-offset:2px}
     #liq-issues div {flex-basis:100%}
     .fund-date {color:var(--info);font-weight:600}
     #liq-warnings {color:var(--warning)}
@@ -609,7 +610,9 @@
         <div id="liq-issues"></div>
         <div id="liq-warnings" role="status"></div>
         <details class="liq-note" style="margin-top:8px">
-          <summary style="cursor:pointer">观测日期与评级规则</summary>
+          <summary style="cursor:pointer">数据来源、观测日期与评级规则</summary>
+          <div id="fund-sources">利率与资产负债表（FRED） · <a href="https://fred.stlouisfed.org/series/SOFR" target="_blank" rel="noopener noreferrer">SOFR</a> · <a href="https://fred.stlouisfed.org/series/IORB" target="_blank" rel="noopener noreferrer">IORB</a> · <a href="https://fred.stlouisfed.org/series/EFFR" target="_blank" rel="noopener noreferrer">EFFR</a> · <a href="https://fred.stlouisfed.org/series/WRESBAL" target="_blank" rel="noopener noreferrer">WRESBAL</a> · <a href="https://fred.stlouisfed.org/series/WDTGAL" target="_blank" rel="noopener noreferrer">WDTGAL</a> · <a href="https://fred.stlouisfed.org/series/WALCL" target="_blank" rel="noopener noreferrer">WALCL</a> · <a href="https://fred.stlouisfed.org/series/RRPONTSYD" target="_blank" rel="noopener noreferrer">RRPONTSYD</a><br><a href="https://finance.yahoo.com/quote/%5EGSPC/history/" target="_blank" rel="noopener noreferrer">标普 500（Yahoo Finance）</a> · <a href="https://markets.newyorkfed.org/api/rp/repo/all/results/lastTwoWeeks.json" target="_blank" rel="noopener noreferrer">纽约联储回购成交</a> · <a href="https://www.treasurydirect.gov/TA_WS/securities/upcoming?format=json" target="_blank" rel="noopener noreferrer">财政部待拍卖美债</a></div>
+          <div>利差、连续超线期数和四周变化由看板计算。5 bp 为看板设定的观察线。缺少有效观测的辅助指标自动隐藏。</div>
           <div id="liq-meta"></div>
           每周三同步计算 WALCL − WDTGAL − ON RRP，分位按近三年周样本计算。图表沿用上次观测值，日期为观测日，未按实际公布时间回移。信用利差按 20 个有效观测期比较。<br>
           日频超过 5 个自然日、周频超过 12 个自然日标记过期。核心预警缺数或过期时暂停评级。两项 SOFR 取最高等级计一次，两个红灯为红，一个红灯或至少两个黄灯为黄，其余为绿。Gamma 为独立的期权结构估算，不计入宏观评级。
@@ -2586,15 +2589,15 @@
         return node;
       }
       function signal(title, meta, value, format, tag, explanation, tone='info') {
-        const ready = valid(meta,value);
+        if (!valid(meta,value)) return;
         const card = add(grid,'div','fund-item','');
         const head = add(card,'div','fund-head','');
         add(head,'span','',title);
-        add(head,'span','fund-tag '+(ready ? tone : 'quiet'), ready ? tag : (meta?.date && Number.isFinite(value) ? '已过期' : '缺数据'));
+        add(head,'span','fund-tag '+tone,tag);
         const line = add(card,'div','fund-head','');
-        add(line,'strong','',Number.isFinite(value) ? format(value) : '—');
-        add(line,'span','liq-note',meta?.date || '日期未知');
-        add(card,'div','fund-copy',ready ? explanation : '等待有效观测，暂停解读。');
+        add(line,'strong','',format(value));
+        add(line,'span','liq-note',meta.date);
+        add(card,'div','fund-copy',explanation);
       }
 
       const days = k.stress_days, spread = k.sofr_iorb_bp, tga = k.tga_4w_b;
@@ -2605,14 +2608,14 @@
         : '隔夜回购利差未超过 5 bp 预警线';
       const fiscal = tga < 0 ? '财政部账户余额下降，对净流动性形成支撑'
         : tga > 0 ? '财政部账户余额上升，拖累净流动性' : '财政部账户余额持平';
-      summary.textContent = (fundingOK ? pressure : '回购利差待更新') + '。' +
-        (fiscalOK ? '过去四周，'+fiscal : '财政数据待更新') + '。';
+      summary.textContent = [fundingOK && pressure+'。', fiscalOK && '过去四周，'+fiscal+'。'].filter(Boolean).join('');
+      summary.hidden = !summary.textContent;
       summary.className = fundingOK && days > 0 ? 'watch' : 'info';
 
       signal('回购压力 · SOFR − IORB',obs.sofr_iorb_bp,Number.isFinite(spread) ? days : null,
         v=>v ? '连续 '+v+' 期超线' : '连续超线 0 期',days > 0 ? '资金偏紧' : '未超线',
         '最新利差 '+(Number.isFinite(spread) ? signed(spread) : '—')+' bp。'+
-        (days > 0 ? '关注后续能否回落至 5 bp 以内。' : '连续超线期数按实际观测计算。'),days > 0 ? 'watch' : 'quiet');
+        '观察线为 5 bp，按连续有效观测计算。',days > 0 ? 'watch' : 'quiet');
       const diff = k.sofr_effr_bp;
       signal('融资价差 · SOFR − EFFR',obs.sofr_effr_bp,diff,v=>signed(v)+' bp',
         diff > 0 ? '回购更贵' : diff < 0 ? '回购更便宜' : '利率相同',
@@ -2620,8 +2623,8 @@
       const usage = ctx.srf?.million;
       signal('常备回购工具 · SRF',{date:ctx.srf?.date,max_age:5},usage,
         v=>v ? (v/100).toLocaleString('zh-CN',{maximumFractionDigits:4})+' 亿美元' : '0 美元',
-        usage > 0 ? '有使用' : '未使用',usage > 0 ? '已有机构通过美联储获得隔夜资金，关注用量是否持续增加。'
-        : '当日已公布操作没有成交，仍需结合回购利差判断。',usage > 0 ? 'watch' : 'quiet');
+        usage > 0 ? '有使用' : '未使用',usage > 0 ? '金额为当日已公布的隔夜常备回购成交总额。'
+        : '纽约联储当日已公布的隔夜常备回购成交额为零。',usage > 0 ? 'watch' : 'quiet');
 
       const series = data.series;
       const end = series.dates.indexOf(obs.reserves_t?.date);
@@ -2629,7 +2632,7 @@
       const delta = Number.isFinite(prev) && Number.isFinite(current) ? Math.round((current-prev)*10000) : null;
       signal('银行准备金 · 周均',obs.reserves_t,k.reserves_t,v=>v.toFixed(3)+' 万亿美元',
         delta == null ? '仅看余额' : delta > 0 ? '四周增加' : delta < 0 ? '四周减少' : '四周持平',
-        (delta == null ? '缺少可比基数。' : delta === 0 ? '与四周前基本持平。' : '较四周前'+(delta>0?'增加':'减少')+'约 '+Math.abs(delta)+' 亿美元。')+'余额变化不能单独判断资金松紧。');
+        (delta == null ? '' : delta === 0 ? '与四周前基本持平。' : '较四周前'+(delta>0?'增加':'减少')+'约 '+Math.abs(delta)+' 亿美元。')+'余额变化不能单独判断资金松紧。');
       signal('财政部账户 · TGA 四周变化',obs.tga_t,tga,v=>signed(v*10)+' 亿美元',
         tga < 0 ? '提供支撑' : tga > 0 ? '形成拖累' : '无变化',
         '其他条件不变时，财政部存款减少会提高净流动性，增加则相反。',tga < 0 ? 'support' : tga > 0 ? 'watch' : 'quiet');
@@ -2641,13 +2644,16 @@
       const calendar = document.getElementById('liq-issues');
       calendar.replaceChildren();
       const todayET = new Intl.DateTimeFormat('sv-SE',{timeZone:'America/New_York'}).format(new Date());
-      const upcoming = ctx.auctions?.filter(a=>a.date >= todayET && Number.isFinite(a.billion));
-      add(calendar,'strong','','美债发行日历');
-      if (!upcoming || !ctx.as_of) add(calendar,'span','liq-note','发行数据暂缺');
-      else if (ctx.as_of !== todayET) add(calendar,'span','liq-note','日历待更新 · 上次统计 '+ctx.as_of);
-      else if (!upcoming.length) add(calendar,'span','liq-note','未来七天暂无已公告的待拍卖金额');
-      else upcoming.forEach(a=>add(calendar,'span','fund-date',a.date+'  ·  '+(a.billion*10).toLocaleString('zh-CN')+' 亿美元'));
-      add(calendar,'div','liq-note','按美东日期统计未来七天已公告的待拍卖美债。发行日前后关注回购利差。总额未扣除到期偿还，无法直接推算净回笼量。');
+      const upcoming = ctx.as_of === todayET && Array.isArray(ctx.auctions)
+        ? ctx.auctions.filter(a=>a?.date >= todayET && Number.isFinite(a.billion) && a.billion > 0) : [];
+      if (upcoming.length) {
+        add(calendar,'strong','','美债发行日历');
+        upcoming.forEach(a=>add(calendar,'span','fund-date',a.date+'  ·  '+(a.billion*10).toLocaleString('zh-CN')+' 亿美元'));
+        add(calendar,'div','liq-note','按美东日期汇总未来七天已公告的待拍卖美债，发行总额未扣除到期偿还。');
+      }
+      calendar.classList.toggle('hidden', !upcoming.length);
+      document.querySelector('#fund-panel h3').textContent = upcoming.length ? '资金面与财政日历' : '资金面';
+      grid.classList.toggle('hidden', !grid.childElementCount);
       document.getElementById('liq-meta').textContent = [
         ['总资产 / TGA / ON RRP','net_liq_t'],['标普','sp500'],['10Y 实际利率','tips10_pct'],
         ['美元指数','dxy'],['NFCI','nfci'],['Gamma','gamma']
