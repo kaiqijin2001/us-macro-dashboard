@@ -180,7 +180,14 @@
     #ecFilters .btn[aria-pressed=true]{background:var(--card-hover);border-color:var(--primary);color:var(--fg)}
     #econCal [data-kind=macro]{--evt:var(--c1)}
     #econCal [data-kind=earnings]{--evt:var(--c4)}
+    #econCal [data-star="5"]{--evt:var(--error)}
+    #econCal [data-star="4"]{--evt:var(--warning)}
+    #econCal [data-star="3"]{--evt:var(--c1)}
+    #econCal [data-star="1"],#econCal [data-star="2"]{--evt:var(--muted)}
     #econCal [data-kind]:not([data-kind=all])::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--evt);margin-right:3px;flex:none}
+    .ec-legend{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+    .ec-legend span{display:inline-flex;align-items:center;gap:4px}
+    .ec-legend i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--evt)}
     #ecDays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--border);gap:1px;border-radius:9px;overflow:hidden;border:1px solid var(--border)}
     #ecDays>span{background:var(--card-hover);text-align:center;padding:6px;color:var(--muted);font-size:12px}
     #ecDays button{font:inherit;cursor:pointer;border:0;background:var(--card);color:var(--fg);display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px;min-height:92px;min-width:0}
@@ -190,15 +197,21 @@
     #ecDays b{font-size:15px;line-height:28px;min-width:28px;border-radius:16px}
     #ecDays .outside b{color:var(--muted)}
     #ecDays [aria-current=date] b{background:var(--primary);color:var(--primary-fg)}
-    .ec-event{font-size:12px;background:color-mix(in srgb,var(--evt) 11%,var(--card));padding:3px 5px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;width:100%;border-radius:4px;text-align:left}
+    .ec-event{font-size:12px;background:color-mix(in srgb,var(--evt) 12%,var(--card));border-left:2.5px solid var(--evt);padding:3px 5px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;width:100%;border-radius:4px;text-align:left}
+    .ec-event[data-star="5"]{background:color-mix(in srgb,var(--error) 22%,var(--card));font-weight:600}
+    .ec-event[data-star="4"]{background:color-mix(in srgb,var(--warning) 18%,var(--card));font-weight:500}
+    .ec-star{font-size:11px;font-weight:600;line-height:1;padding:2px 6px;border-radius:999px;color:var(--evt);background:color-mix(in srgb,var(--evt) 16%,var(--card));border:1px solid color-mix(in srgb,var(--evt) 42%,transparent);white-space:nowrap}
     #ecAgenda{margin-top:13px;font-size:13px}
     #ecAgenda article{display:flex;align-items:baseline;flex-wrap:wrap;gap:7px;margin-top:9px;border-top:1px solid var(--border);padding-top:9px;overflow-wrap:anywhere}
+    #ecAgenda article[data-star="5"]{border-left:3px solid var(--error);padding-left:9px;background:color-mix(in srgb,var(--error) 7%,transparent);border-radius:0 6px 6px 0}
+    #ecAgenda article[data-star="4"]{border-left:3px solid var(--warning);padding-left:9px;background:color-mix(in srgb,var(--warning) 6%,transparent);border-radius:0 6px 6px 0}
+    #ecAgenda article[data-star="3"]{border-left:3px solid var(--c1);padding-left:9px}
     #ecAgenda strong{margin-right:12px}
     @media(max-width:720px){
       #econCal{padding:12px}
       #ecDays button,#ecDays.month button{min-height:60px;padding:4px 0;gap:2px}
       #ecDays b{font-size:13px;min-width:24px;line-height:24px}
-      .ec-event{font-size:0;width:16px;height:4px;padding:0;background:var(--evt)}
+      .ec-event{font-size:0;width:16px;height:4px;padding:0;border-left:0;background:var(--evt)}
       #ecDays .ec-event::before{display:none!important}
       #econCal .btn{padding:6px 8px}
     }
@@ -474,7 +487,7 @@
     <section id="view-overview" class="hidden stack">
       <section id="econCal" class="card" aria-label="财经日历">
         <div class="ec-row">
-          <div class="ec-group"><h2 class="chart-title">财经日历</h2><span class="ec-note">北京时间</span></div>
+          <div class="ec-group"><h2 class="chart-title">财经日历</h2><span class="ec-note">北京时间</span><span class="ec-legend" aria-label="星级图例"><span data-star="5"><i></i>5★</span><span data-star="4"><i></i>4★</span><span data-star="3"><i></i>3★</span></span></div>
           <div class="ec-group"><button class="btn" id="ecWeek">周度</button><button class="btn" id="ecMonth">月度</button>
           <button class="btn" id="ecPrev" aria-label="上一周期">〈</button><button class="btn" id="ecToday">今天</button><button class="btn" id="ecNext" aria-label="下一周期">〉</button></div>
         </div>

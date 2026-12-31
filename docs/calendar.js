@@ -1,4 +1,4 @@
-// calendar.json: [{date:"YYYY-MM-DD", time:"HH:mm", type:"macro"|"earnings", title, actual?, forecast?, previous?, note?}]. Times are Asia/Shanghai.
+// calendar.json: [{date:"YYYY-MM-DD", time:"HH:mm", type:"macro"|"earnings", title, star?, actual?, forecast?, previous?, note?}]. Times are Asia/Shanghai.
 (()=>{
  const el=id=>document.getElementById(id);
  const day=86400000, iso=d=>d.toISOString().slice(0,10);
@@ -10,6 +10,10 @@
  const add=(root,tag,text)=>{
   const node=document.createElement(tag);
   node.textContent=text??'';root.append(node);return node;
+ };
+ const getStar=e=>{
+  const n=Number(e.star)||Number(String(e.note||'').match(/(\d)\s*星/)?.[1])||0;
+  return n>=1&&n<=5?n:0;
  };
  function render(){
   const date=new Date(selected),y=date.getUTCFullYear(),m=date.getUTCMonth();
@@ -34,8 +38,11 @@
    btn.setAttribute('aria-label',d+'，'+events.length+' 项日程');
    add(btn,'b',Number(d.slice(-2)));
    for(const e of events.slice(0,2)){
+    const star=e.type==='macro'?getStar(e):0;
     const chip=add(btn,'span',(e.time?e.time+' ':'')+e.title);
-    chip.className='ec-event';chip.dataset.kind=e.type;chip.title=chip.textContent;
+    chip.className='ec-event';chip.dataset.kind=e.type;
+    if(star)chip.dataset.star=String(star);
+    chip.title=(star?star+'星 ':'')+chip.textContent;
    }
    if(events.length>2)add(btn,'small','+'+(events.length-2)).className='ec-note';
    btn.onclick=()=>{selected=d;render();grid.querySelector('[aria-pressed=true]').focus({preventScroll:true})};
@@ -45,12 +52,19 @@
   add(agenda,'strong',selected.replace('-','年').replace('-','月')+'日');
   add(agenda,'span',status||(events.length?events.length+' 项日程':'暂无'+(names[filter]||'日程'))).className='ec-note';
   for(const e of events){
+   const star=e.type==='macro'?getStar(e):0;
    const row=add(agenda,'article');
-   add(row,'span',names[e.type]).dataset.kind=e.type;
+   if(star)row.dataset.star=String(star);
+   const kind=add(row,'span',names[e.type]);kind.dataset.kind=e.type;
+   if(star){
+    kind.dataset.star=String(star);
+    const badge=add(row,'span',star+'★');badge.className='ec-star';badge.dataset.star=String(star);
+   }
    add(row,'span',e.time||'时间待定');
    add(row,'strong',e.title);
-   for(const [key,label] of [['actual','实际'],['forecast','预期'],['previous','前值'],['note','']]){
-    if(e[key]!=null&&e[key]!=='')add(row,'span',label+' '+e[key]).className='ec-note';
+   const cleanNote=star&&typeof e.note==='string'?e.note.replace(/^\d+\s*星(?:\s*·\s*)?/,''):e.note;
+   for(const [val,label] of [[e.actual,'实际'],[e.forecast,'预期'],[e.previous,'前值'],[cleanNote,'']]){
+    if(val!=null&&val!=='')add(row,'span',(label?label+' ':'')+val).className='ec-note';
    }
   }
  }
