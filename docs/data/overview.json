@@ -4,8 +4,8 @@
       "close": "2026-12-30",
       "signals": {
         "liquidity": {
-          "label": "局部资金压力",
-          "level": "yellow"
+          "label": "宏观压力较低",
+          "level": "green"
         },
         "SPX": {
           "label": "两年预期下修",
@@ -31,7 +31,7 @@
     }
   ],
   "changes": [],
-  "updated_at": "2026-12-31 08:27 UTC",
+  "updated_at": "2026-12-31 15:39 UTC",
   "modules": [
     {
       "id": "liquidity",
@@ -39,17 +39,17 @@
       "status": "active",
       "latest_date": "2026-12-23",
       "regime": {
-        "code": "tight",
-        "level": "yellow",
-        "label": "局部资金压力",
-        "short": "黄灯 · 关注",
-        "summary": "SOFR − IORB +6.0 bp"
+        "code": "normal",
+        "level": "green",
+        "label": "宏观压力较低",
+        "short": "绿灯 · 平稳",
+        "summary": "SOFR − IORB +5.0 bp"
       },
       "highlights": [
         "净流动性 5.884T (2026-12-23)",
-        "HY OAS 351.0 bp (2026-12-29)",
-        "SOFR-上限 -4.0 bp (2026-12-29)",
-        "SPX GEX: Unsettled (Flip 7352)"
+        "HY OAS 356.0 bp (2026-12-30)",
+        "SOFR-上限 -5.0 bp (2026-12-30)",
+        "SPX GEX: Unsettled (Flip 7344)"
       ]
     },
     {
@@ -82,7 +82,7 @@
       },
       "highlights": [
         "SPX 两年预期下修 · SOX 两年预期上修",
-        "28E P/E: 14.9x / 10.4x"
+        "28E P/E: 14.8x / 10.3x"
       ]
     },
     {

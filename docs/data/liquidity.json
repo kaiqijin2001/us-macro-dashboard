@@ -1,7 +1,7 @@
 {
   "module": "liquidity",
   "title": "美股宏观流动性",
-  "updated_at": "2026-12-31 08:00 UTC",
+  "updated_at": "2026-12-31 15:39 UTC",
   "latest_date": "2026-12-23",
   "observations": {
     "walcl_t": {
@@ -30,22 +30,22 @@
       "max_age": 12
     },
     "hy_oas_bp": {
-      "date": "2026-12-29",
+      "date": "2026-12-30",
       "frequency": "日",
       "max_age": 5
     },
     "sofr_iorb_bp": {
-      "date": "2026-12-29",
+      "date": "2026-12-30",
       "frequency": "日",
       "max_age": 5
     },
     "sofr_upper_bp": {
-      "date": "2026-12-29",
+      "date": "2026-12-30",
       "frequency": "日",
       "max_age": 5
     },
     "sofr_effr_bp": {
-      "date": "2026-12-29",
+      "date": "2026-12-30",
       "frequency": "日",
       "max_age": 5
     },
@@ -60,7 +60,7 @@
       "max_age": 12
     },
     "sp500": {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "frequency": "日",
       "max_age": 5
     },
@@ -70,42 +70,42 @@
       "max_age": 5
     },
     "move": {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "frequency": "日",
       "max_age": 5
     },
     "vix_ratio": {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "frequency": "日",
       "max_age": 5
     },
     "gamma": {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "frequency": "日",
       "max_age": 5
     }
   },
   "regime": {
-    "code": "tight",
-    "level": "yellow",
-    "label": "局部资金压力",
-    "short": "黄灯 · 关注",
-    "summary": "SOFR − IORB +6.0 bp"
+    "code": "normal",
+    "level": "green",
+    "label": "宏观压力较低",
+    "short": "绿灯 · 平稳",
+    "summary": "SOFR − IORB +5.0 bp"
   },
   "gamma_weather": {
     "ticker": "SPX",
-    "date": "2026-12-30",
-    "updated_at": "2026-12-31 07:59 UTC",
+    "date": "2026-12-31",
+    "updated_at": "2026-12-31 15:39 UTC",
     "horizon_days": 29,
     "expiries_count": 20,
-    "price": 7331.44,
+    "price": 7280.95,
     "call_wall": 7500.0,
     "put_wall": 7000.0,
-    "gamma_flip": 7351.63,
-    "flip_dist_pct": -0.28,
-    "net_gex_1pt_m": -112.85,
-    "net_gex_1pct_b": -8.27,
-    "net_dex_b": 53.86,
+    "gamma_flip": 7343.8,
+    "flip_dist_pct": -0.86,
+    "net_gex_1pt_m": -284.92,
+    "net_gex_1pct_b": -20.75,
+    "net_dex_b": -84.86,
     "weather_code": "unsettled",
     "weather_en": "Unsettled",
     "weather_zh": "多变 · 临界翻转",
@@ -234,6 +234,20 @@
       "weather_en": "Unsettled",
       "level": "yellow",
       "updated_at": "2026-12-31 07:59 UTC"
+    },
+    {
+      "date": "2026-12-31",
+      "price": 7280.95,
+      "net_gex_1pt_m": -284.92,
+      "net_gex_1pct_b": -20.75,
+      "net_dex_b": -84.86,
+      "gamma_flip": 7343.8,
+      "call_wall": 7500.0,
+      "put_wall": 7000.0,
+      "weather_code": "unsettled",
+      "weather_en": "Unsettled",
+      "level": "yellow",
+      "updated_at": "2026-12-31 15:39 UTC"
     }
   ],
   "kpis": {
@@ -242,23 +256,23 @@
     "rrp_t": 0.001,
     "net_liq_t": 5.884,
     "reserves_t": 2.95,
-    "hy_oas_bp": 351.0,
-    "sofr_iorb_bp": 6.0,
-    "sofr_upper_bp": -4.0,
-    "sofr_effr_bp": 7.0,
+    "hy_oas_bp": 356.0,
+    "sofr_iorb_bp": 5.0,
+    "sofr_upper_bp": -5.0,
+    "sofr_effr_bp": 6.0,
     "tips10_pct": 2.89,
     "nfci": -0.458,
-    "sp500": 7331.4399,
-    "dxy": 107.151,
-    "move": 88.64,
-    "vix_ratio": 0.8797,
-    "hy_oas_20d_chg": -9.0,
+    "sp500": 7267.1001,
+    "dxy": 107.175,
+    "move": 93.4098,
+    "vix_ratio": 0.9067,
+    "hy_oas_20d_chg": 5.0,
     "net_liq_4w_pct": 1.31,
     "net_liq_13w_pct": 1.45,
     "net_liq_pct_rank": 38.2,
     "tga_4w_b": -51.04,
     "gap_pp": 1.41,
-    "stress_days": 3
+    "stress_days": 0
   },
   "alerts": [
     {
@@ -273,15 +287,15 @@
       "key": "sofr_iorb_bp",
       "name": "SOFR − IORB",
       "rule": "> 5 bp",
-      "value": "+6.0 bp",
-      "level": "red",
+      "value": "+5.0 bp",
+      "level": "yellow",
       "status": ""
     },
     {
       "key": "sofr_upper_bp",
       "name": "SOFR − 目标上限",
       "rule": "> 0 bp",
-      "value": "-4.0 bp",
+      "value": "-5.0 bp",
       "level": "green",
       "status": ""
     },
@@ -289,7 +303,7 @@
       "key": "hy_oas_bp",
       "name": "高收益债信用利差",
       "rule": "> 450 bp 或 20 期升幅 > 60 bp",
-      "value": "351 bp (-9)",
+      "value": "356 bp (+5)",
       "level": "green",
       "status": ""
     },
@@ -297,7 +311,7 @@
       "key": "move",
       "name": "美债波动率 MOVE",
       "rule": "> 120",
-      "value": "88.640",
+      "value": "93.410",
       "level": "green",
       "status": ""
     },
@@ -305,7 +319,7 @@
       "key": "vix_ratio",
       "name": "VIX / VIX3M",
       "rule": "> 1",
-      "value": "0.880",
+      "value": "0.907",
       "level": "green",
       "status": ""
     },
@@ -5148,7 +5162,7 @@
       null,
       null,
       null,
-      339.0,
+      null,
       354.0,
       371.0,
       369.0,
@@ -5930,8 +5944,8 @@
       353.0,
       352.0,
       351.0,
-      351.0,
-      351.0
+      356.0,
+      356.0
     ],
     "sofr_iorb_bp": [
       -8.0,
@@ -6732,8 +6746,8 @@
       7.0,
       7.0,
       6.0,
-      6.0,
-      6.0
+      5.0,
+      5.0
     ],
     "sofr_upper_bp": [
       -18.0,
@@ -7534,8 +7548,8 @@
       -3.0,
       -3.0,
       -4.0,
-      -4.0,
-      -4.0
+      -5.0,
+      -5.0
     ],
     "sofr_effr_bp": [
       -1.0,
@@ -8336,8 +8350,8 @@
       8.0,
       8.0,
       7.0,
-      7.0,
-      7.0
+      6.0,
+      6.0
     ],
     "tips10_pct": [
       2.02,
@@ -10743,7 +10757,7 @@
       7418.97021,
       7393.3999,
       7331.43994,
-      7331.43994
+      7267.1001
     ],
     "dxy": [
       104.01,
@@ -11545,7 +11559,7 @@
       106.4,
       106.81,
       107.0,
-      107.151
+      107.175
     ],
     "move": [
       121.65,
@@ -12347,7 +12361,7 @@
       88.69,
       89.14,
       88.64,
-      88.64
+      93.4098
     ],
     "vix_ratio": [
       0.81464,
@@ -13149,7 +13163,7 @@
       0.84548,
       0.84282,
       0.87971,
-      0.87971
+      0.90669
     ],
     "weekly_dates": [
       "2023-12-06",
@@ -13958,14 +13972,9 @@
   "context": {
     "as_of": "2026-12-31",
     "srf": {
-      "date": "2026-12-30",
-      "million": 0.0
+      "date": "2026-12-31",
+      "million": 20500.0
     },
-    "auctions": [
-      {
-        "date": "2027-01-05",
-        "billion": 185.0
-      }
-    ]
+    "auctions": []
   }
 }
