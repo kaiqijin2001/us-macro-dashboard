@@ -1,0 +1,128 @@
+[
+  {
+    "date": "2026-12-30",
+    "reportDate": "2026-12-31",
+    "title": "鹰派 FOMC 纪要叠加假期低量，LO 与量化主导净卖出",
+    "coverage": "北京时间 2026-12-30 22:00 (14:00 UTC) 之后收到的隔夜卖方 IB 消息",
+    "volumeNote": "成交量较 20D 均值约 -40%",
+    "gammaNote": "SPX+LETF Gamma -$14bn/1%",
+    "backdrop": {
+      "summary": "美股连续第三个交易日收跌，假期周成交清淡（较 20 日均值低约 40%）。主催化为鹰派 12 月 FOMC 纪要：全部 18 名官员支持加息 25bp 至 4.00–4.25%，17 人预计 2027 年至少再加息 2 次，部分不排除 50bp。10Y 美债收益率收于 5.07–5.08%（2001 年以来首次年末站上 5%），30Y 上行约 2bp 至 5.48%。",
+      "indices": [
+        { "name": "S&P 500", "close": "7,331.44", "chg": -0.84 },
+        { "name": "Nasdaq", "close": "24,729.82", "chg": -0.83 },
+        { "name": "Dow Jones", "close": "49,962.51", "chg": -0.98 },
+        { "name": "Russell 2000", "close": "2,645.18", "chg": -1.53 },
+        { "name": "SOX", "close": "—", "chg": -1.54 },
+        { "name": "US 10Y", "close": "~5.07%", "chgText": "+~1bp" }
+      ],
+      "catalysts": [
+        "FOMC 纪要偏鹰：全员支持 12 月加息 25bp，17/18 预计 2027 年至少再加息两次，通胀风险偏向走高（GS / DB / Citi / BNP）",
+        "Google 披露 Gemini AI 模型源码被盗，叠加法/意/怀俄明州网络攻击升级，资金防御性轮动至网安板块",
+        "NYT 称 SpaceX 工程师暗中用 Anthropic 模型训练 Grok 被断供，SpaceX -2.3%、Anthropic +2.0%（马斯克随后否认）",
+        "美国对华先进芯片出口新规将于周五生效，半导体板块承压"
+      ]
+    },
+    "flows": {
+      "lo": {
+        "stance": "heavy_sell",
+        "stanceLabel": "重度净卖出",
+        "summary": "开盘即现大额卖盘偏斜，LO 与量化合计贡献 90% 早盘卖压；尾盘 MOC 净卖 $7.5bn 集中在科技与金融；唯一显著买盘来自网安防御轮动。",
+        "metrics": [
+          { "label": "BofA APAC 开盘偏斜", "value": ">5.0x 卖盘", "tone": "sell" },
+          { "label": "早盘卖压 (LO+Quant)", "value": "90%", "tone": "sell" },
+          { "label": "SPY/ESZ6 MOC 净不平衡", "value": "-$7.5bn", "tone": "sell" },
+          { "label": "Q-end 再平衡预估买盘", "value": "$39–45bn", "tone": "buy" }
+        ],
+        "details": [
+          {
+            "topic": "净偏向",
+            "text": "重度净卖出。BofA APAC PT 报告开盘卖盘偏斜 >5.0x；UBS 指出主要市场早盘 90% 的卖盘由 LO 与量化资金驱动。",
+            "desks": ["BofA", "UBS"]
+          },
+          {
+            "topic": "季末 / 月末再平衡",
+            "text": "BNP 预估平衡型基金季末最多买入 $45bn 美股（较前期预估减半，因 12 月下旬股强债弱）；UBS 预估养老金再平衡买入全球股票 +$39bn。",
+            "desks": ["BNP", "UBS"]
+          },
+          {
+            "topic": "板块与 ETF 流向",
+            "text": "尾盘 MOC 抛售集中于科技（XLK -$2.5bn）、金融（XLF -$1.1bn）、可选消费（XLY -$826m）、通信（XLC -$740m）、工业（XLI -$678m）、医疗（XLV -$619m），总净卖 $7.5bn。ETF 方面 XLF 温和净流入，半导体分化（PSI 流入 vs SOXX 流出）。长钱（RM）本周持续买入长端美债，仓位偏多中段。",
+            "desks": ["BofA", "Jane Street", "Deutsche Bank"]
+          },
+          {
+            "topic": "个股线索",
+            "text": "网安板块获强劲防御轮动：CRWD +3.4%、OKTA +4.8%、PANW +3.0%、GEN +4.6%、RBRK +10.2%、FTNT +3.3%、PLTR 创历史新高；Mag-7 普跌（NVDA -2.5%、META -2.6%、AAPL -1.3%）；CPNG 现 100万+ 股买盘，Unity (U) 现 50万股 OTC 买盘。",
+            "desks": ["BNP", "HSBC", "Jefferies"]
+          },
+          {
+            "topic": "日内节奏",
+            "text": "早盘平开低走、交投清淡 → 午盘观望 FOMC 纪要 → 午后急跌（SPX 盘中最大跌约 1.3%）→ 尾盘小幅修复，伴随 $7.5bn MOC 净卖出。",
+            "desks": ["BNP", "BofA"]
+          }
+        ]
+      },
+      "hf": {
+        "stance": "sell",
+        "stanceLabel": "卖出 / 降风险",
+        "dataNote": "隔夜 IB 消息未披露专项 PB 净流向分位数，以下汇总执行台一手线索。",
+        "summary": "偏卖出与降风险；快钱在利率端做空久期与腹部蝶式，股票端见卖 NVDA 换仓 INTC/MU 及做空 LYFT/UBER，极深负 Gamma 放大午后跌幅。",
+        "metrics": [
+          { "label": "SPX 交易商 Gamma", "value": "-$8bn / 1%", "tone": "sell" },
+          { "label": "含 LETF 合计 Gamma", "value": "-$14bn / 1%", "tone": "sell" },
+          { "label": "快钱利率仓位", "value": "做空久期", "tone": "sell" }
+        ],
+        "details": [
+          {
+            "topic": "净偏向与利率仓位",
+            "text": "偏卖出 / 降风险。Deutsche Bank 指出快钱（FM）在利率端做空久期并做空腹部蝶式（2s5s10s、5s10s30s），与避险及鹰派美联储定位一致。",
+            "desks": ["Deutsche Bank"]
+          },
+          {
+            "topic": "个股调仓",
+            "text": "Jefferies 称 NVDA 走弱引发大量问询，部分归因于季末/年末账面粉饰（window dressing），流向表现为卖出 NVDA 多头、买入 INTC 与 MU。",
+            "desks": ["Jefferies"]
+          },
+          {
+            "topic": "空头供给",
+            "text": "Jefferies 提示空头正在重点瞄准 LYFT 与 UBER。",
+            "desks": ["Jefferies"]
+          },
+          {
+            "topic": "期权与 Gamma",
+            "text": "SPX 交易商 Gamma 深陷负值（-$8bn/1%），叠加杠杆 ETF（LETF）空头 Gamma 后合计达 -$14bn/1%，接近历史极值，在低成交量下放大午后抛压。BNP 指出大部分空头 Gamma 将于周四季末头寸到期，2027 年开局仓位更干净。",
+            "desks": ["BNP"]
+          },
+          {
+            "topic": "日内节奏",
+            "text": "FOMC 纪要前偏平淡微跌，午后公布后急跌（SPX 一度 -1.3%），尾盘温和修复收于 -0.84%。",
+            "desks": ["BNP"]
+          }
+        ]
+      },
+      "retail": {
+        "stance": "no_data",
+        "stanceLabel": "无数据 · 假期清淡",
+        "summary": "隔夜 IB 消息未报告散户专项流向数据（净流向、分位数、板块/个股或日内节奏），符合假期周低成交量背景。",
+        "metrics": [
+          { "label": "散户净流向", "value": "未披露", "tone": "neutral" },
+          { "label": "历史分位数", "value": "未披露", "tone": "neutral" }
+        ],
+        "details": [
+          {
+            "topic": "覆盖说明",
+            "text": "BofA、Morgan Stanley、Goldman Sachs、Citi 等主要卖方台均未在本交易日隔夜简报中提供散户客户流向指标，与假期周清淡成交一致。",
+            "desks": ["BofA", "Morgan Stanley", "GS", "Citi"]
+          }
+        ]
+      }
+    },
+    "technicals": [
+      "MSCI Momentum 条件再平衡（12/31 收盘执行）：涉及 MSCI USA / World / World ex-USA Momentum，预计总名义换手 ~$16.8bn（UBS）",
+      "SPX 空头交易商 Gamma 季末到期：-$14bn/1% 负 Gamma 放大效应将在 12/31 到期后大幅出清（BNP）",
+      "新年首周季节性：BofA 统计过去 10 年中有 8 年 SPX 在新年第 1 周上涨，工业、能源、银行与半导体通常领涨"
+    ],
+    "disagreements": "各卖方台在 LO / HF / Retail 流向上无明显直接分歧。主要信息差异集中在 SpaceX / Anthropic / Grok 事件：BofA、Morgan Stanley、BMO 按 NYT 原文转述（工程师偷用 Claude 训练 Grok 被断供），仅 CSCI 同步补充了马斯克的公开反驳（称争议已解决且 Tesla 已签长期合作协议）。",
+    "takeaway": "12 月 30 日是在假期低量下由鹰派 FOMC 纪要触发的普跌避险盘。主导流向为 LO 与量化卖出——兼具主动减仓（年末税收亏损收割、账面粉饰）与系统性卖盘（季末再平衡、MSCI Momentum 条件再平衡）；快钱在利率端防御性做空久期；散户数据缺席。全场唯一真买盘集中在网络安全板块（受 Google AI 源码失窃及多国网攻催化）。-$14bn/1% 的极深负 Gamma 放大了午后波动。展望 12 月 31 日，重点关注 MSCI Momentum ~$16.8bn 再平衡与季末空头 Gamma 到期后的流动性出清。"
+  }
+]
