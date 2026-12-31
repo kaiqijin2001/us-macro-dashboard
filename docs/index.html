@@ -169,6 +169,39 @@
     tr:last-child td { border-bottom: none; }
     .text-right { text-align: right; }
 
+    #econCal{font-variant-numeric:tabular-nums}
+    .ec-row,.ec-group{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+    .ec-row{justify-content:space-between;margin-bottom:13px}
+    #econCal h2{margin:0;font-size:18px}
+    #ecRange{font-size:15px}
+    .ec-note{font-size:12px;color:var(--muted)}
+    #econCal .btn{min-height:30px}
+    #econCal .btn[aria-pressed=true]{background:var(--primary);color:var(--primary-fg);border-color:var(--primary)}
+    #ecFilters .btn[aria-pressed=true]{background:var(--card-hover);border-color:var(--primary);color:var(--fg)}
+    #econCal [data-kind=macro]{--evt:var(--c1)}
+    #econCal [data-kind=earnings]{--evt:var(--c4)}
+    #econCal [data-kind]:not([data-kind=all])::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--evt);margin-right:3px;flex:none}
+    #ecDays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--border);gap:1px;border-radius:9px;overflow:hidden;border:1px solid var(--border)}
+    #ecDays>span{background:var(--card-hover);text-align:center;padding:6px;color:var(--muted);font-size:12px}
+    #ecDays button{font:inherit;cursor:pointer;border:0;background:var(--card);color:var(--fg);display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px;min-height:92px;min-width:0}
+    #ecDays.month button{min-height:72px}
+    #ecDays button:hover{background:var(--card-hover)}
+    #ecDays button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--primary);background:color-mix(in srgb,var(--primary) 10%,var(--card))}
+    #ecDays b{font-size:15px;line-height:28px;min-width:28px;border-radius:16px}
+    #ecDays .outside b{color:var(--muted)}
+    #ecDays [aria-current=date] b{background:var(--primary);color:var(--primary-fg)}
+    .ec-event{font-size:12px;background:color-mix(in srgb,var(--evt) 11%,var(--card));padding:3px 5px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;width:100%;border-radius:4px;text-align:left}
+    #ecAgenda{margin-top:13px;font-size:13px}
+    #ecAgenda article{display:flex;align-items:baseline;flex-wrap:wrap;gap:7px;margin-top:9px;border-top:1px solid var(--border);padding-top:9px;overflow-wrap:anywhere}
+    #ecAgenda strong{margin-right:12px}
+    @media(max-width:720px){
+      #econCal{padding:12px}
+      #ecDays button,#ecDays.month button{min-height:60px;padding:4px 0;gap:2px}
+      #ecDays b{font-size:13px;min-width:24px;line-height:24px}
+      .ec-event{font-size:0;width:16px;height:4px;padding:0;background:var(--evt)}
+      #ecDays .ec-event::before{display:none!important}
+      #econCal .btn{padding:6px 8px}
+    }
     /* Overview cards */
     .ov-card {
       padding: 16px; border-radius: 10px; border: 1px solid var(--border);
@@ -438,6 +471,18 @@
 
     <!-- ==================== 模块 0：总览 Overview ==================== -->
     <section id="view-overview" class="hidden stack">
+      <section id="econCal" class="card" aria-label="财经日历">
+        <div class="ec-row">
+          <div class="ec-group"><h2 class="chart-title">财经日历</h2><span class="ec-note">北京时间</span></div>
+          <div class="ec-group"><button class="btn" id="ecWeek">周度</button><button class="btn" id="ecMonth">月度</button>
+          <button class="btn" id="ecPrev" aria-label="上一周期">〈</button><button class="btn" id="ecToday">今天</button><button class="btn" id="ecNext" aria-label="下一周期">〉</button></div>
+        </div>
+        <div class="ec-row"><strong id="ecRange"></strong>
+          <div class="ec-group" id="ecFilters"><button class="btn" data-kind="all">全部</button><button class="btn" data-kind="macro">经济数据</button><button class="btn" data-kind="earnings">公司财报</button></div>
+        </div>
+        <div id="ecDays"></div>
+        <div id="ecAgenda" aria-live="polite"></div>
+      </section>
       <div class="card">
         <h2 class="chart-title" style="margin-bottom: 4px;">多模块信号灯总览</h2>
         <p class="chart-sub" style="margin-bottom: 14px;">所有投研模块的核心信号集中展示于此，点击卡片进入对应模块的详细图表</p>
@@ -6386,6 +6431,9 @@
       }
     }
     boot();
+    if(location.hash==='#overview')switchTab('overview');
+    window.addEventListener('hashchange',()=>{if(location.hash==='#overview')switchTab('overview')});
   </script>
+  <script src="./calendar.js"></script>
 </body>
 </html>
