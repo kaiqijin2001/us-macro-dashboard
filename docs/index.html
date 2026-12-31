@@ -1130,7 +1130,7 @@
         </div>
 
         <p id="cds-footnote" class="muted" style="font-size: 12px; margin: 14px 0 0; padding-top: 10px; border-top: 1px solid var(--border);">
-          优先使用 iRates (irates.today)，缺失日期用 DTCC SEC 公开成交补充。7天和30天变动以最近成交日为基准，≈ 表示由期初付款估算的利差。红字代表利差走阔（风险上升），绿字代表利差收窄。
+          仅纳入距今不超过 7 个自然日的非估算报价（UTC）。≈ 为估算值。7 天和 30 天变化以各自最新观测为基准，使用同口径非估算值。30 天可比样本不足一半时可报警，但不判绿。来源为 iRates 和 DTCC。
         </p>
       </div>
 
@@ -1221,7 +1221,7 @@
           <div class="kpi-head"><span id="capex-kpi-qtr-title">最新单季实际</span><span id="capex-kpi-qtr-yoy" class="mono">--</span></div>
           <div class="kpi-val-row">
             <span id="capex-kpi-qtr" class="kpi-val mono">--</span>
-            <span class="pill mono" style="font-size: 11px; padding: 2px 7px; color: var(--success);">SEC 自动</span>
+            <span class="pill mono" style="font-size: 11px; padding: 2px 7px; color: var(--success);">公司合计</span>
           </div>
           <div class="kpi-sub"><span>TTM 滚动12M 合计</span><span id="capex-kpi-ttm" class="mono">--</span></div>
         </div>
@@ -1314,7 +1314,7 @@
         <div class="chart-head">
           <div>
             <h2 class="chart-title">四、历史实际 Capex + 当前共识预期（全景）</h2>
-            <p class="chart-sub">左侧为 SEC EDGAR 自动同步的历史季度实际值，右侧虚线区衔接彭博最新 2027E–2031E 预期（单季模式按全年÷4折算季均；TTM模式与全年同口径）</p>
+            <p class="chart-sub">五家公司整体资本开支，包含非 AI 投资。按财季中点归入自然季度，TTM 仅统计连续四季。右侧为彭博年度共识，季均按全年除以四折算。</p><p class="chart-sub"><span id="capex-sources"></span> <a id="capex-filing" class="hidden" target="_blank" rel="noopener" href="https://www.sec.gov/Archives/edgar/data/1018724/000101872426000026/amzn-20260630.htm">亚马逊 2026Q2 原始财报 ↗</a></p>
           </div>
           <div class="seg-group" id="capex-hist-basis">
             <button data-capexbasis="qtr" class="seg-btn active">单季 / 季均 ($B)</button>
@@ -2974,27 +2974,65 @@
       }
     }
 
+    function ratingColor(level, palette) {
+      const levels = {red:palette.error, yellow:palette.warning, warning:palette.warning,
+        green:palette.success, bullish:palette.success, neutral:palette.c1, blue:palette.c1};
+      return Object.hasOwn(levels,level) ? levels[level] : palette.muted;
+    }
+
+    function cdsView(data) {
+      const today = Math.floor(Date.now()/86400000);
+      const items = (data.cds_items || []).map(x => {
+        const age = x.latest_date ? today - Date.parse(x.latest_date)/86400000 : NaN;
+        const old = !Number.isFinite(age) || age < 0 || age > (data.max_age_days ?? 7);
+        const status = x.latest_bp == null ? '无报价' : [
+          x.is_approx ? '估算' : x.latest_source === 'DTCC' ? '成交' : '报价',
+          age >= 0 ? age+' 天前' : '日期待核验', old ? '历史参考' : ''
+        ].filter(Boolean).join(' · ');
+        return {...x,status,active:!!x.eligible && !old && !x.is_approx};
+      });
+      const active = items.filter(x=>x.active);
+      const regime = active.length === data.active_count && data.scored_on ? data.regime :
+        {level:'unknown',label:'样本已变化 · 等待重算',summary:'旧报价仅供历史参考'};
+      return {items,active,regime};
+    }
+
     function renderOverview() {
       const grid = document.getElementById('overview-grid');
       const C = colors();
       const mods = state.overview?.modules || [];
       grid.innerHTML = mods.map(m => {
         if (m.status === 'active') {
-          if (m.id === 'liquidity') m = {...m, regime:state.liq ? liquidityStatus(state.liq).regime : {level:'unknown', short:'待核验'}};
-          const col = m.regime?.level === 'unknown' ? C.muted : m.regime?.level === 'red' ? C.error : m.regime?.level === 'yellow' ? C.warning : C.success;
+          const source = {liquidity:state.liq, earnings:state.eps, ai_capex:state.aiCapex,
+            ai_risk:state.aiRisk, ashare:state.ashare}[m.id];
+          let regime = source?.regime;
+          let highlights = source ? m.highlights : [];
+          if (source && m.id === 'liquidity') regime = liquidityStatus(source).regime;
+          if (source && m.id === 'ai_risk') {
+            const view = cdsView(source);
+            regime = view.regime;
+            highlights = ['有效报价 '+view.active.length+'/'+view.items.length, regime.summary];
+          }
+          if (source && m.id === 'earnings' && regime) highlights = [regime.summary, '近 1 月修正 · 2027E / 2028E',
+            ...Object.entries(regime.indices || {}).map(([key,x])=>key+' '+(x.summary || '待核验'))];
+          if (source && m.id === 'ashare' && source.session === 'intraday') {
+            const vol = source.kpis?.total_turnover_t;
+            highlights = [vol == null ? '成交额待核验' : '盘中累计 '+vol.toFixed(2)+' 万亿', '全天统计暂停'];
+          }
+          const col = ratingColor(regime?.level,C);
           return `
             <div class="ov-card" onclick="switchTab('${m.id}')">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
                 <span class="muted" style="font-size:12px;">已上线 · ${m.latest_date || ''}</span>
-                <span class="regime-badge" style="border-color:${col};color:${col};padding:2px 8px;">${m.regime?.short || '正常'}</span>
+                <span class="regime-badge" style="border-color:${col};color:${col};padding:2px 8px;">${regime?.short || regime?.label || '待核验'}</span>
               </div>
               <div style="font-weight:600;margin-bottom:6px;">${m.title}</div>
-              <div class="mono muted" style="font-size:12px;">${(m.highlights || []).join(' · ')}</div>
+              <div class="mono muted" style="font-size:12px;">${(highlights || []).join(' · ')}</div>
             </div>`;
         }
         return `
           <div class="ov-card planned" onclick="switchTab('${m.id}')">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
               <span class="muted" style="font-size:12px;">可扩展模块</span>
               <span class="pill" style="padding:2px 8px;">规划中</span>
             </div>
@@ -3013,13 +3051,21 @@
       const s = data.series;
       const r = data.regime;
 
-      const rColor = r.level === 'red' ? C.error : r.level === 'yellow' ? C.warning : C.success;
+      const rColor = ratingColor(r.level,C);
       const pill = document.getElementById('eps-regime-pill');
       pill.style.borderColor = rColor;
       pill.style.color = rColor;
       document.getElementById('eps-regime-dot').style.background = rColor;
       document.getElementById('eps-regime-text').textContent = r.label;
-      document.getElementById('eps-regime-hint').textContent = r.summary;
+      const epsHint = document.getElementById('eps-regime-hint');
+      epsHint.textContent = '近 1 月修正 · 2027E / 2028E ';
+      for (const [index,signal] of Object.entries(r.indices || {})) {
+        const badge = document.createElement('span');
+        badge.style.cssText = 'display:inline-block;margin:3px 6px;font-weight:600';
+        badge.style.color = ratingColor(signal.level,C);
+        badge.textContent = index+' '+signal.label+' '+signal.summary;
+        epsHint.append(badge);
+      }
 
       const fmtPct = v => v == null ? '--' : `${v >= 0 ? '+' : ''}${v.toFixed(1)}%`;
       const setPctEl = (id, v, suffix = '') => {
@@ -3036,7 +3082,7 @@
       document.getElementById('eps-spx28').textContent = k.spx_28 != null ? `$${k.spx_28.toFixed(2)}` : 'N/A';
       setPctEl('eps-spx28-ytd', k.spx_28_ytd, ' YTD');
       document.getElementById('eps-spx28-pe').textContent = k.spx_pe_28 != null ? `28E P/E: ${k.spx_pe_28.toFixed(1)}x` : '28E P/E: --';
-      document.getElementById('eps-spx-yoy').textContent = k.spx_yoy_28_27 != null ? `28/27增速: +${k.spx_yoy_28_27.toFixed(1)}%` : '28/27增速: --';
+      document.getElementById('eps-spx-yoy').textContent = k.spx_yoy_28_27 != null ? `28/27增速: ${fmtPct(k.spx_yoy_28_27)}` : '28/27增速: --';
 
       document.getElementById('eps-sox27').textContent = k.sox_27 != null ? `$${k.sox_27.toFixed(2)}` : 'N/A';
       setPctEl('eps-sox27-ytd', k.sox_27_ytd, ' YTD');
@@ -3046,7 +3092,7 @@
       document.getElementById('eps-sox28').textContent = k.sox_28 != null ? `$${k.sox_28.toFixed(2)}` : 'N/A';
       setPctEl('eps-sox28-ytd', k.sox_28_ytd, ' YTD');
       document.getElementById('eps-sox28-pe').textContent = k.sox_pe_28 != null ? `28E P/E: ${k.sox_pe_28.toFixed(1)}x` : '28E P/E: --';
-      document.getElementById('eps-sox-yoy').textContent = k.sox_yoy_28_27 != null ? `28/27增速: +${k.sox_yoy_28_27.toFixed(1)}%` : '28/27增速: --';
+      document.getElementById('eps-sox-yoy').textContent = k.sox_yoy_28_27 != null ? `28/27增速: ${fmtPct(k.sox_yoy_28_27)}` : '28/27增速: --';
 
       document.getElementById('eps-asof-badge').textContent = `EPS 截至: ${data.latest_eps_date}`;
       document.getElementById('eps-source-note').textContent = `数据源: ${data.source_file || 'data/bloomberg/'} + Yahoo Finance 每日价格`;
@@ -3235,22 +3281,21 @@
       const data = state.aiRisk;
       if (!data) return;
       const C = colors();
-      const r = data.regime || {};
-      const items = data.cds_items || [];
+      const {items,active:eligible,regime:r} = cdsView(data);
 
-      const rColor = r.level === 'red' ? C.error : r.level === 'yellow' ? C.warning : C.success;
+      const rColor = ratingColor(r.level,C);
       const pill = document.getElementById('ai-regime-pill');
       pill.style.borderColor = rColor;
       pill.style.color = rColor;
       document.getElementById('ai-regime-dot').style.background = rColor;
-      document.getElementById('ai-regime-text').textContent = r.label || '正常';
+      document.getElementById('ai-regime-text').textContent = r.label || '待核验';
       document.getElementById('ai-regime-hint').textContent = r.summary || '';
       document.getElementById('ai-coverage-badge').textContent =
-        `${data.active_count || 0}/${data.total_count || items.length} 有数据 · 最新成交 ${data.latest_date || '--'}`;
+        `${eligible.length}/${items.length} 参与评级 · 最新观测 ${data.latest_date || '--'}`;
 
       // 默认选中第一个有数据的标的（Mag 7 优先）
       if (!state.cdsTicker || !items.some(x => x.ticker === state.cdsTicker)) {
-        const firstActive = items.find(x => x.latest_bp != null) || items[0];
+        const firstActive = eligible[0] || items.find(x => x.latest_bp != null) || items[0];
         state.cdsTicker = firstActive ? firstActive.ticker : null;
       }
 
@@ -3269,12 +3314,12 @@
 
       document.getElementById('cds-list-tbody').innerHTML = items.map(it => {
         const active = it.ticker === state.cdsTicker;
-        const sparkCol = (it.chg_30d != null ? it.chg_30d : (it.chg_7d || 0)) > 0 ? C.error : C.success;
+        const sparkCol = !it.active ? C.muted : (it.chg_30d != null ? it.chg_30d : (it.chg_7d || 0)) > 0 ? C.error : C.success;
         const tailVals = (it.values || []).slice(-20);
         const bpStr = it.latest_bp != null ? `${it.is_approx ? '≈' : ''}${it.latest_bp.toLocaleString('en-US', { maximumFractionDigits: 1 })}` : '—';
         const grpTag = it.group === 'Mag 7' ? '<span class="cds-group-tag">Mag 7</span>' : '';
         return `
-          <tr class="cds-row ${active ? 'active' : ''}" onclick="selectCds('${it.ticker}')">
+          <tr style="${it.active ? '' : 'color:var(--muted)'}" class="cds-row ${active ? 'active' : ''}" onclick="selectCds('${it.ticker}')">
             <td>
               <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap;">
                 <span style="font-weight:700;${active ? 'color:' + C.c1 : ''}">${it.ticker}</span>
@@ -3285,10 +3330,10 @@
             <td>${makeSparkline(tailVals, sparkCol)}</td>
             <td class="text-right">
               <div style="font-weight:700;">${bpStr}</div>
-              <div class="muted" style="font-size:11px;">${it.latest_date || '—'}</div>
+              <div class="muted" style="font-size:11px;">${it.latest_date || '—'}</div><div class="muted" style="font-size:11px;">${it.status}</div>
             </td>
-            <td class="text-right">${fmtDelta(it.chg_7d)}</td>
-            <td class="text-right">${fmtDelta(it.chg_30d)}</td>
+            <td class="text-right">${fmtDelta(it.active ? it.chg_7d : null)}</td>
+            <td class="text-right">${fmtDelta(it.active ? it.chg_30d : null)}</td>
           </tr>`;
       }).join('');
 
@@ -3299,7 +3344,10 @@
         cur.latest_bp != null ? `${cur.is_approx ? '≈' : ''}${cur.latest_bp.toLocaleString('en-US', { maximumFractionDigits: 1 })}` : '暂无数据';
 
       const chgEl = document.getElementById('cds-hero-chg');
-      if (cur.prev_chg != null) {
+      if (!cur.active) {
+        chgEl.textContent = '仅供参考 · 不参与评级';
+        chgEl.style.color = C.muted;
+      } else if (cur.prev_chg != null) {
         const up = cur.prev_chg > 0;
         chgEl.textContent = `${up ? '↗ +' : cur.prev_chg < 0 ? '↘ ' : '→ '}${cur.prev_chg.toFixed(1)} bp 较上次成交日`;
         chgEl.style.color = up ? C.error : cur.prev_chg < 0 ? C.success : C.muted;
@@ -3308,7 +3356,7 @@
         chgEl.style.color = C.muted;
       }
       document.getElementById('cds-hero-foot').textContent =
-        cur.latest_date ? `最新成交日 ${cur.latest_date} · ${cur.latest_source || 'DTCC/iRates'}` : '暂无近期公开成交记录';
+        cur.latest_date ? `最新观测 ${cur.latest_date} · ${cur.status} · ${cur.latest_source || 'DTCC/iRates'}` : '暂无近期公开成交记录';
 
       if (state.tab !== 'ai_risk') return;
 
@@ -3359,6 +3407,19 @@
       return { ...C, card, arr: [C.c1, C.c2, C.c3, C.c4, '#ec4899'] };
     }
 
+    function capexTtm(quarters, values, i) {
+      if (i < 3 || i >= values.length || !quarters[i]) return null;
+      const period = q => Number(q.slice(0,4))*4 + Number(q.slice(-1));
+      for (let j=i-3;j<=i;j++) {
+        if (!quarters[j] || !Number.isFinite(values[j]) || period(quarters[i])-period(quarters[j]) !== i-j) return null;
+      }
+      return values.slice(i-3,i+1).reduce((a,b)=>a+b,0);
+    }
+    function capexPriorYear(qtrs,values,i) {
+      const q = qtrs[i];
+      if (!q) return null;
+      return values[qtrs.indexOf((Number(q.slice(0,4))-1)+q.slice(4))] ?? null;
+    }
     function renderAiCapex() {
       const d = state.aiCapex;
       if (!d || !d.consensus || !d.consensus.dates || !d.consensus.dates.length) return;
@@ -3375,7 +3436,9 @@
 
       // Regime & meta
       const reg = d.regime || { label: '--', level: 'neutral' };
-      const regColor = reg.level === 'bullish' ? P.success : reg.level === 'warning' ? P.error : P.warning;
+      const regColor = ratingColor(reg.level,P);
+      document.getElementById('capex-regime-pill').style.color = regColor;
+      document.getElementById('capex-regime-pill').style.borderColor = regColor;
       document.getElementById('capex-regime-dot').style.background = regColor;
       document.getElementById('capex-regime-text').textContent = reg.label;
       document.getElementById('capex-meta-hint').textContent =
@@ -3426,7 +3489,10 @@
       document.getElementById('capex-kpi-qtr').textContent = fmtB(k.latest_qtr_b);
       document.getElementById('capex-kpi-qtr-yoy').textContent = k.latest_qtr_yoy_pct != null ? `YoY ${fmtPct(k.latest_qtr_yoy_pct)}` : '--';
       document.getElementById('capex-kpi-qtr-yoy').style.color = (k.latest_qtr_yoy_pct || 0) >= 0 ? P.success : P.error;
-      document.getElementById('capex-kpi-ttm').textContent = fmtB(k.latest_ttm_b);
+      const totalTtm = capexTtm(hist.quarters,hist.series.TOTAL || [],hist.quarters.length-1);
+      document.getElementById('capex-kpi-ttm').textContent = totalTtm == null ? '季度不全' : fmtB(totalTtm);
+      document.getElementById('capex-sources').textContent = '历史来源 · '+(hist.source || '待核验');
+      document.getElementById('capex-filing').classList.toggle('hidden',!hist.filing);
 
       // Year toggle pills
       const ytWrap = document.getElementById('capex-year-toggles');
@@ -3647,22 +3713,20 @@
 
         const calcSeries = (arr, b) => {
           if (b === 'qtr') return arr;
-          return arr.map((_, i) => (i < 3 || arr[i] == null || arr[i-1] == null || arr[i-2] == null || arr[i-3] == null)
-            ? null : Number((arr[i] + arr[i-1] + arr[i-2] + arr[i-3]).toFixed(1)));
+          return arr.map((_,i)=>capexTtm(qtrs,arr,i));
         };
-
-        const histVals = calcSeries(rawHist, basis);
-        const histYoy = histVals.map((v, i) => (v == null || i < 4 || !histVals[i-4]) ? null : ((v - histVals[i-4]) / histVals[i-4]) * 100);
-        const ttmArr = calcSeries(rawHist, 'ttm');
-        const latestTtm = ttmArr.length ? ttmArr[ttmArr.length - 1] : null;
-
+        const histVals = calcSeries(rawHist,basis);
+        const histYoy = histVals.map((v,i)=>{
+          const prior = capexPriorYear(qtrs,histVals,i);
+          return v == null || !prior ? null : (v/prior-1)*100;
+        });
         const items = [];
         qtrs.forEach((q, i) => {
           items.push({ label: q, shortLabel: q.slice(2), isForecast: false, histIdx: i, val: histVals[i], annualVal: basis === 'ttm' ? histVals[i] : null, yoy: histYoy[i] });
         });
         years.forEach((yr, yi) => {
           const annual = ((cons[tk] || {})[yr] || [])[idxLast];
-          const prevAnnual = yi === 0 ? latestTtm : ((cons[tk] || {})[years[yi - 1]] || [])[idxLast];
+          const prevAnnual = yi === 0 ? null : ((cons[tk] || {})[years[yi - 1]] || [])[idxLast];
           const yoy = (annual != null && prevAnnual) ? ((annual - prevAnnual) / prevAnnual) * 100 : null;
           const plotVal = annual == null ? null : (basis === 'qtr' ? Number((annual / 4).toFixed(1)) : annual);
           items.push({ label: `${yr}E`, shortLabel: `${yr.slice(2)}E`, isForecast: true, yr, val: plotVal, annualVal: annual, yoy });
@@ -3797,7 +3861,7 @@
         // Historical summary table (latest 4 quarters + YoY + TTM)
         const thead = document.getElementById('capex-hist-thead');
         const tbody = document.getElementById('capex-hist-tbody');
-        if (qtrs.length >= 4) {
+        if (qtrs.length) {
           const last4 = qtrs.slice(-4);
           thead.innerHTML = `<tr>
             <th>公司</th>
@@ -3809,19 +3873,19 @@
             const arr = hSeries[etk] || [];
             const len = arr.length;
             const qVals = arr.slice(-4);
-            const curQ = arr[len - 1], prevYrQ = len >= 5 ? arr[len - 5] : null;
+            const curQ = arr[len - 1], prevYrQ = capexPriorYear(qtrs,arr,len-1);
             const yoy = (curQ != null && prevYrQ) ? ((curQ - prevYrQ) / prevYrQ) * 100 : null;
-            const ttm = qVals.every(v => v != null) ? qVals.reduce((a, b) => a + b, 0) : null;
+            const ttm = capexTtm(qtrs,arr,len-1);
             return `<tr>
               <td style="font-weight:600;">${etk === 'TOTAL' ? '5家合计' : etk}</td>
-              ${qVals.map((v, qi) => `<td class="text-right" style="${qi === 3 ? 'font-weight:600;' : ''}">${v != null ? '$' + v.toFixed(1) + 'B' : '--'}</td>`).join('')}
+              ${qVals.map((v, qi) => `<td title="${hist.sources?.[etk]?.[last4[qi]] || ''}" class="text-right" style="${qi === qVals.length-1 ? 'font-weight:600;' : ''}">${v != null ? '$' + v.toFixed(1) + 'B' : '--'}</td>`).join('')}
               <td class="text-right" style="color:${(yoy || 0) >= 0 ? 'var(--success)' : 'var(--error)'};">${yoy != null ? (yoy >= 0 ? '+' : '') + yoy.toFixed(1) + '%' : '--'}</td>
               <td class="text-right" style="font-weight:600;">${ttm != null ? '$' + ttm.toFixed(1) + 'B' : '--'}</td>
             </tr>`;
           }).join('');
         } else {
           thead.innerHTML = '';
-          tbody.innerHTML = '<tr><td class="muted">等待 GitHub Actions 拉取 SEC EDGAR 历史季度数据...</td></tr>';
+          tbody.innerHTML = '<tr><td class="muted">暂无可核验的完整季度</td></tr>';
         }
       }
 
@@ -3924,7 +3988,7 @@
     }
     function cnUp(P) { return state.cnScheme === 'cn' ? P.error : P.success; }
     function cnDown(P) { return state.cnScheme === 'cn' ? P.success : P.error; }
-    function cnSignColor(v, P) { return (v == null || v >= 0) ? cnUp(P) : cnDown(P); }
+    function cnSignColor(v, P) { return v == null ? P.muted : v >= 0 ? cnUp(P) : cnDown(P); }
 
     function cnSma(arr, win) {
       return arr.map((_, i) => {
@@ -3950,15 +4014,19 @@
 
       // Regime & meta
       const reg = d.regime || { label: '--', level: 'neutral' };
-      const regCol = reg.level === 'bullish' ? cnUp(P) : reg.level === 'warning' ? P.warning : P.c1;
+      const regCol = ratingColor(reg.level,P);
+      document.getElementById('cn-regime-pill').style.color = regCol;
+      document.getElementById('cn-regime-pill').style.borderColor = regCol;
       document.getElementById('cn-regime-dot').style.background = regCol;
       document.getElementById('cn-regime-text').textContent = reg.label;
-      document.getElementById('cn-meta-hint').textContent = `最新交易日 ${d.latest_date || '--'} · ${(d.sources || []).join('/') || 'Eastmoney'}`;
+      document.getElementById('cn-meta-hint').textContent = `${({previous:'最近可用交易日',pending:'待开盘',intraday:'盘中累计 · 全天统计暂停',closed:'盘后快照'})[d.session] || '交易日'} ${d.latest_date || '--'} · ${(d.sources || []).join('/') || 'Eastmoney'}`;
 
       // KPIs
-      document.getElementById('cn-kpi-vol-title').textContent = k.turnover_scope ? `成交额 · ${k.turnover_scope}` : 'A股总成交额';
+      document.getElementById('cn-kpi-vol-title').textContent = k.turnover_scope ? `${d.session === 'intraday' ? '盘中累计' : '成交额'} · ${k.turnover_scope}` : 'A股总成交额';
       document.getElementById('cn-kpi-vol').textContent = k.total_turnover_t != null ? `${k.total_turnover_t.toFixed(2)} 万亿` : '--';
       const vChgEl = document.getElementById('cn-kpi-vol-chg');
+      document.getElementById('cn-kpi-vol-pct').parentElement.classList.toggle('hidden',k.turnover_pct_rank == null);
+      document.getElementById('cn-kpi-vol-bar').parentElement.classList.toggle('hidden',k.turnover_pct_rank == null);
       vChgEl.textContent = k.turnover_chg_1d_pct != null ? `${k.turnover_chg_1d_pct >= 0 ? '+' : ''}${k.turnover_chg_1d_pct.toFixed(1)}%` : '--';
       vChgEl.style.color = cnSignColor(k.turnover_chg_1d_pct, P);
       document.getElementById('cn-kpi-vol-ma').textContent = k.turnover_ma5_t != null ? `MA5 ${k.turnover_ma5_t.toFixed(2)}T` : '--';

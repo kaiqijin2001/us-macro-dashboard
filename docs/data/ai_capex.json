@@ -1,6 +1,6 @@
 {
   "module": "ai_capex",
-  "updated_at": "2026-12-31 08:00 UTC",
+  "updated_at": "2026-12-31 08:12 UTC",
   "latest_date": "2026-12-27",
   "entities": [
     "MSFT",
@@ -40,9 +40,9 @@
     "top_mover_27": "AMZN (+0.5%)",
     "weak_mover_27": "META (-0.3%)",
     "latest_qtr_label": "2026Q3",
-    "latest_qtr_b": 230.42,
-    "latest_qtr_yoy_pct": null,
-    "latest_ttm_b": 615.2
+    "latest_qtr_b": 230.422,
+    "latest_qtr_yoy_pct": 117.85,
+    "latest_ttm_b": 691.015
   },
   "alerts": [
     {
@@ -1782,48 +1782,93 @@
       "2025Q3",
       "2025Q4",
       "2026Q1",
+      "2026Q2",
       "2026Q3"
     ],
     "series": {
       "MSFT": [
-        19.39,
-        29.88,
-        30.88,
-        39.37
+        19.394,
+        29.876,
+        30.876,
+        35.802,
+        39.367
       ],
       "AMZN": [
-        35.09,
-        39.52,
-        44.2,
-        77.26
+        35.095,
+        39.522,
+        44.203,
+        54.208,
+        77.259
       ],
       "META": [
-        18.83,
-        21.38,
-        19.0,
-        33.94
+        18.829,
+        21.383,
+        18.997,
+        30.116,
+        33.942
       ],
       "GOOG": [
-        23.95,
-        27.85,
-        35.67,
-        51.35
+        23.953,
+        27.851,
+        35.674,
+        44.924,
+        51.355
       ],
       "ORCL": [
-        8.5,
-        12.03,
-        18.64,
-        28.5
+        8.502,
+        12.033,
+        18.635,
+        16.493,
+        28.499
       ],
       "TOTAL": [
-        105.76,
-        130.66,
-        148.39,
-        230.42
+        105.773,
+        130.665,
+        148.385,
+        181.543,
+        230.422
       ]
     },
+    "sources": {
+      "MSFT": {
+        "2025Q3": "Yahoo Finance",
+        "2025Q4": "Yahoo Finance",
+        "2026Q1": "Yahoo Finance",
+        "2026Q2": "Yahoo Finance",
+        "2026Q3": "Yahoo Finance"
+      },
+      "AMZN": {
+        "2025Q3": "Yahoo Finance",
+        "2025Q4": "Yahoo Finance",
+        "2026Q1": "Yahoo Finance",
+        "2026Q2": "Amazon 10-Q",
+        "2026Q3": "Yahoo Finance"
+      },
+      "META": {
+        "2025Q3": "Yahoo Finance",
+        "2025Q4": "Yahoo Finance",
+        "2026Q1": "Yahoo Finance",
+        "2026Q2": "Yahoo Finance",
+        "2026Q3": "Yahoo Finance"
+      },
+      "GOOG": {
+        "2025Q3": "Yahoo Finance",
+        "2025Q4": "Yahoo Finance",
+        "2026Q1": "Yahoo Finance",
+        "2026Q2": "Yahoo Finance",
+        "2026Q3": "Yahoo Finance"
+      },
+      "ORCL": {
+        "2025Q3": "Yahoo Finance",
+        "2025Q4": "Yahoo Finance",
+        "2026Q1": "Yahoo Finance",
+        "2026Q2": "Yahoo Finance",
+        "2026Q3": "Yahoo Finance"
+      }
+    },
     "latest_quarter": "2026Q3",
-    "source": "SEC EDGAR XBRL (10-Q/10-K) + Yahoo Finance fallback"
+    "source": "Amazon 10-Q · Yahoo Finance",
+    "filing": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000026/amzn-20260630.htm"
   },
   "warnings": [
     "SEC EDGAR MSFT: 403 Client Error: Forbidden for url: https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json",

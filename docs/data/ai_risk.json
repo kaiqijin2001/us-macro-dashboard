@@ -1,17 +1,19 @@
 {
   "module": "ai_risk",
   "title": "AI 风险监测 · 热门 5Y CDS",
-  "updated_at": "2026-12-31 08:00 UTC",
+  "updated_at": "2026-12-31 08:12 UTC",
   "latest_date": "2026-12-30",
-  "active_count": 12,
-  "total_count": 12,
   "regime": {
-    "code": "watch",
-    "label": "局部信用承压 · 关注",
-    "short": "黄灯 · 关注",
     "level": "yellow",
-    "summary": "大盘科技巨头 CDS 保持低位，但高杠杆算力基础设施 CDS 处于高位区间。"
+    "label": "局部信用承压",
+    "short": "局部信用承压",
+    "summary": "利差 ≥350 bp：SFTBY · 30 天走阔 ≥25 bp：无（可比 3 家）",
+    "code": "watch"
   },
+  "active_count": 4,
+  "max_age_days": 7,
+  "scored_on": "2026-12-31",
+  "total_count": 12,
   "cds_items": [
     {
       "ticker": "NVDA",
@@ -91,7 +93,9 @@
         133.0,
         131.0,
         130.5
-      ]
+      ],
+      "age_days": 3,
+      "eligible": true
     },
     {
       "ticker": "MSFT",
@@ -137,7 +141,9 @@
         60.6,
         45.5,
         45.0
-      ]
+      ],
+      "age_days": 16,
+      "eligible": false
     },
     {
       "ticker": "AAPL",
@@ -169,7 +175,9 @@
         45.5,
         42.0,
         44.5
-      ]
+      ],
+      "age_days": 21,
+      "eligible": false
     },
     {
       "ticker": "AMZN",
@@ -263,7 +271,9 @@
         92.0,
         90.0,
         84.0
-      ]
+      ],
+      "age_days": 10,
+      "eligible": false
     },
     {
       "ticker": "GOOGL",
@@ -341,7 +351,9 @@
         94.0,
         90.0,
         85.0
-      ]
+      ],
+      "age_days": 10,
+      "eligible": false
     },
     {
       "ticker": "META",
@@ -417,7 +429,9 @@
         103.5,
         104.0,
         107.0
-      ]
+      ],
+      "age_days": 3,
+      "eligible": true
     },
     {
       "ticker": "TSLA",
@@ -437,7 +451,9 @@
       "values": [
         217.5,
         204.0
-      ]
+      ],
+      "age_days": 23,
+      "eligible": false
     },
     {
       "ticker": "CRWV",
@@ -448,8 +464,8 @@
       "latest_source": "DTCC",
       "is_approx": true,
       "prev_chg": -83.4,
-      "chg_7d": -83.4,
-      "chg_30d": -147.1,
+      "chg_7d": null,
+      "chg_30d": null,
       "dates": [
         "2026-09-28",
         "2026-09-30",
@@ -557,7 +573,9 @@
         1137.6,
         1146.9,
         1063.5
-      ]
+      ],
+      "age_days": 1,
+      "eligible": false
     },
     {
       "ticker": "ORCL",
@@ -637,7 +655,9 @@
         383.5,
         384.0,
         375.0
-      ]
+      ],
+      "age_days": 16,
+      "eligible": false
     },
     {
       "ticker": "AVGO",
@@ -721,7 +741,9 @@
         166.0,
         161.5,
         166.0
-      ]
+      ],
+      "age_days": 10,
+      "eligible": false
     },
     {
       "ticker": "AMD",
@@ -789,7 +811,9 @@
         127.0,
         128.5,
         128.5
-      ]
+      ],
+      "age_days": 2,
+      "eligible": true
     },
     {
       "ticker": "SFTBY",
@@ -831,7 +855,9 @@
         499.0,
         497.8,
         465.0
-      ]
+      ],
+      "age_days": 1,
+      "eligible": true
     }
   ],
   "attribution": "优先使用 iRates (irates.today)，缺失日期用 DTCC SEC 公开单名成交补充。",

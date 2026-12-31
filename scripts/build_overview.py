@@ -55,8 +55,7 @@ def main() -> int:
                 "latest_date": eps.get("latest_eps_date"),
                 "regime": eps.get("regime"),
                 "highlights": [
-                    f"SPX 27E ${k.get('spx_27', 'N/A')} ({k.get('spx_27_ytd', 'N/A')}% YTD)",
-                    f"SOX 27E ${k.get('sox_27', 'N/A')} ({k.get('sox_27_ytd', 'N/A')}% YTD)",
+                    eps.get("regime", {}).get("summary", "盈利评级待更新"),
                     f"28E P/E: {k.get('spx_pe_28', 'N/A')}x / {k.get('sox_pe_28', 'N/A')}x",
                 ],
             }
@@ -65,8 +64,10 @@ def main() -> int:
     ai_path = DATA_DIR / "ai_risk.json"
     if ai_path.exists():
         ai = json.loads(ai_path.read_text(encoding="utf-8"))
-        top_items = [x for x in ai.get("cds_items", []) if x.get("latest_bp") is not None]
-        hl = [f"{x['ticker']} {x['latest_bp']}bp" for x in top_items[:3]]
+        top_items = sorted((x for x in ai.get("cds_items", []) if x.get("eligible")),
+                           key=lambda x: x["latest_bp"], reverse=True)
+        hl = [f"有效报价 {len(top_items)}/{ai.get('total_count', 0)}"]
+        hl.extend(f"{x['ticker']} {x['latest_bp']}bp ({x['latest_date']})" for x in top_items[:3])
         modules.append(
             {
                 "id": "ai_risk",
@@ -108,6 +109,11 @@ def main() -> int:
         ak = cn.get("kpis", {})
         vol_t = ak.get("total_turnover_t")
         vol_chg = ak.get("turnover_chg_1d_pct")
+        vol_text = "成交额待核验"
+        if vol_t is not None:
+            vol_text = ("盘中累计" if cn.get("session") == "intraday" else "总成交额") + f" {vol_t:.2f}万亿"
+            if vol_chg is not None and cn.get("session") != "intraday":
+                vol_text += f" ({vol_chg:+.1f}%)"
         sse_v = ak.get("sse_latest")
         sse_c = ak.get("sse_chg_1d")
         modules.append(
@@ -118,7 +124,7 @@ def main() -> int:
                 "latest_date": cn.get("latest_date"),
                 "regime": cn.get("regime"),
                 "highlights": [
-                    f"总成交额 {vol_t:.2f}万亿 ({vol_chg:+.1f}%)" if (vol_t is not None and vol_chg is not None) else "成交额加载中",
+                    vol_text,
                     f"上证 {sse_v:.1f} ({sse_c:+.2f}%)" if (sse_v is not None and sse_c is not None) else "上证加载中",
                     f"领涨: {ak.get('best_1d', '--')}",
                 ],

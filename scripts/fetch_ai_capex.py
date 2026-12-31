@@ -25,6 +25,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import requests
 
+from dashboard_rules import historical_metrics, quarter_name, quarter_num
 from common import safe_round, write_json_atomic
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -325,7 +326,7 @@ def _fetch_sec_quarterly_capex(ticker: str, cik: str, warnings: List[str]) -> Di
         ql = _quarter_label(sd, ed)
         prev = by_qtr.get(ql)
         if prev is None or ed >= prev[0]:
-            by_qtr[ql] = (ed, round(val / 1e9, 2))
+            by_qtr[ql] = (ed, round(val / 1e9, 3))
 
     print(f"  SEC EDGAR {ticker} ({chosen_tag}): {len(by_qtr)} quarters")
     return {k: v[1] for k, v in by_qtr.items()}
@@ -355,7 +356,7 @@ def _fetch_yf_quarterly_fallback(ticker: str, existing: Dict[str, float], warnin
             sd = ed - dt.timedelta(days=90)
             ql = _quarter_label(sd, ed)
             if ql not in out:
-                out[ql] = round(abs(float(val)) / 1e9, 2)
+                out[ql] = round(abs(float(val)) / 1e9, 3)
         return out
     except Exception as exc:
         warnings.append(f"yfinance fallback {ticker}: {exc}")
@@ -365,6 +366,7 @@ def _fetch_yf_quarterly_fallback(ticker: str, existing: Dict[str, float], warnin
 def fetch_historical_quarterly(warnings: List[str]) -> Dict[str, Any]:
     """Fetch and align historical quarterly Capex ($B) for all 5 hyperscalers."""
     per_ticker: Dict[str, Dict[str, float]] = {}
+    sources = {}
     for tk in ENTITIES:
         qmap: Dict[str, float] = {}
         try:
@@ -372,31 +374,50 @@ def fetch_historical_quarterly(warnings: List[str]) -> Dict[str, Any]:
             time.sleep(0.15)  # Polite SEC EDGAR rate limit (<10 req/s)
         except Exception as exc:
             warnings.append(f"SEC EDGAR {tk}: {exc}")
+        sources[tk] = {q: "SEC EDGAR" for q in qmap}
         qmap = _fetch_yf_quarterly_fallback(tk, qmap, warnings)
+        for q in qmap:
+            sources[tk].setdefault(q, "Yahoo Finance")
         per_ticker[tk] = qmap
 
-    # Build unified sorted Calendar Quarter list where all 5 companies have reported
-    all_qtrs = sorted({q for m in per_ticker.values() for q in m.keys()})
-    complete_qtrs = [q for q in all_qtrs if all(q in per_ticker[tk] for tk in ENTITIES)]
-    # Keep last 16 complete quarters (4 years of quarterly history)
-    selected_qtrs = complete_qtrs[-16:]
+    cached = {}
+    if OUT_FILE.exists():
+        try:
+            cached = json.loads(OUT_FILE.read_text(encoding="utf-8"))["historical"]
+        except (KeyError, OSError, ValueError):
+            warnings.append("Historical cache unreadable")
+    return align_history(per_ticker, sources, cached)
 
-    series: Dict[str, List[Optional[float]]] = {tk: [] for tk in ENTITIES + ["TOTAL"]}
-    for q in selected_qtrs:
-        tot = 0.0
-        for tk in ENTITIES:
-            v = per_ticker[tk].get(q)
-            series[tk].append(v)
-            if v is not None:
-                tot += v
-        series["TOTAL"].append(round(tot, 2))
 
-    return {
-        "quarters": selected_qtrs,
-        "series": series,
-        "latest_quarter": selected_qtrs[-1] if selected_qtrs else None,
-        "source": "SEC EDGAR XBRL (10-Q/10-K) + Yahoo Finance fallback",
-    }
+# Amazon Q2 2026 cash flow statement, purchases of property and equipment
+# (gross cash outflow, USD millions). Yahoo omits this quarter.
+AMZN_FILING = "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000026/amzn-20260630.htm"
+
+
+def align_history(per_ticker, sources, cached):
+    if "2026Q2" not in per_ticker["AMZN"]:
+        per_ticker["AMZN"]["2026Q2"] = 54208 / 1000
+        sources["AMZN"]["2026Q2"] = "Amazon 10-Q"
+    for tk in ENTITIES:
+        for q, v in zip(cached.get("quarters", []), cached.get("series", {}).get(tk, [])):
+            if q not in per_ticker[tk] and v is not None:
+                per_ticker[tk][q] = v
+                source = cached.get("sources", {}).get(tk, {}).get(q, "历史记录")
+                sources[tk][q] = source.removesuffix("（缓存）") + "（缓存）"
+    complete = set.intersection(*(set(per_ticker[t]) for t in ENTITIES))
+    quarters = []
+    if complete:
+        end = quarter_num(max(complete))
+        start = max(end - 15, quarter_num(min(complete)))
+        quarters = [quarter_name(i) for i in range(start, end+1)]
+    series = {t: [per_ticker[t].get(q) for q in quarters] for t in ENTITIES}
+    series["TOTAL"] = [round(sum(row), 3) if None not in row else None
+                       for row in zip(*series.values())]
+    used = {tk:{q:sources[tk][q] for q in quarters if q in sources[tk]} for tk in ENTITIES}
+    return dict(quarters=quarters, series=series, sources=used,
+                latest_quarter=quarters[-1] if quarters else None,
+                source=" · ".join(sorted({v for labels in used.values() for v in labels.values()})),
+                filing=AMZN_FILING if used["AMZN"].get("2026Q2") == "Amazon 10-Q" else None)
 
 
 def _pct_change(cur: Optional[float], prev: Optional[float]) -> Optional[float]:
@@ -437,11 +458,8 @@ def compute_signals_and_kpis(
     )
 
     # Latest historical quarter & TTM
-    h_tot = historical["series"]["TOTAL"]
     h_qtrs = historical["quarters"]
-    latest_q_b = h_tot[-1] if h_tot else None
-    latest_q_yoy = _pct_change(h_tot[-1], h_tot[-5]) if len(h_tot) >= 5 else None
-    latest_ttm_b = round(sum(h_tot[-4:]), 1) if len(h_tot) >= 4 else None
+    latest_q_b, latest_q_yoy, latest_ttm_b = historical_metrics(historical)
 
     # 2nd-derivative revision momentum (near-term 27E-28E vs far-term 29E-31E)
     alerts: List[Dict[str, Any]] = []
@@ -551,16 +569,6 @@ def main() -> int:
 
     print("Fetching historical quarterly Capex from SEC EDGAR (with yfinance fallback) ...")
     historical = fetch_historical_quarterly(warnings)
-
-    # Preserve previous historical cache if live fetch returned empty (e.g. offline VM test)
-    if not historical["quarters"] and OUT_FILE.exists():
-        try:
-            prev = json.loads(OUT_FILE.read_text(encoding="utf-8"))
-            if prev.get("historical", {}).get("quarters"):
-                historical = prev["historical"]
-                warnings.append("Using cached historical quarterly Capex (offline run)")
-        except Exception:
-            pass
 
     kpis, regime, alerts = compute_signals_and_kpis(dates, consensus, historical)
 

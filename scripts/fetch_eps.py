@@ -18,6 +18,7 @@ from typing import Any, Dict, List, Optional
 
 import pandas as pd
 
+from dashboard_rules import earnings_rating
 from common import fetch_yf_close, safe_round, write_json_atomic
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -116,7 +117,7 @@ def _rev_pct(series: pd.Series, days_back: Optional[int]) -> Optional[float]:
         target_dt = latest_dt - pd.Timedelta(days=days_back)
         past = clean[clean.index <= target_dt]
         if past.empty:
-            base_val = float(clean.iloc[0])
+            return None
         else:
             base_val = float(past.iloc[-1])
     if base_val == 0:
@@ -360,43 +361,7 @@ def main() -> int:
                 }
             )
 
-    # Overall regime driven by 2nd-derivative deceleration / downgrade signals
-    red_cnt = sum(1 for row in revisions_table if row["signal_level"] == "red")
-    yellow_cnt = sum(1 for row in revisions_table if row["signal_level"] == "yellow")
-    green_cnt = sum(1 for row in revisions_table if row["signal_level"] == "green")
-
-    if red_cnt >= 2:
-        regime = {
-            "code": "downgrade",
-            "label": "盈利实质下修 · 红灯警报",
-            "short": "红灯 · 下修",
-            "level": "red",
-            "summary": "多项盈利预期已由减速转为实质下修，防范盈利与估值双杀。",
-        }
-    elif red_cnt == 1 or yellow_cnt >= 2:
-        regime = {
-            "code": "decel",
-            "label": "上修明显减速 · 弱势预警",
-            "short": "黄灯 · 减速",
-            "level": "yellow",
-            "summary": "近1月上修速度较3月均值明显放缓（二阶导转弱），需警惕高位滞涨或财报季拐点。",
-        }
-    elif green_cnt >= 2:
-        regime = {
-            "code": "accel",
-            "label": "盈利加速上修 · 强景气",
-            "short": "绿灯 · 加速",
-            "level": "green",
-            "summary": "多项远期盈利预期处于加速上修通道，基本面动量强劲。",
-        }
-    else:
-        regime = {
-            "code": "steady",
-            "label": "温和稳步上修 · 正常",
-            "short": "绿灯 · 稳健",
-            "level": "green",
-            "summary": "盈利预期维持温和正增长，未见明显失速或下修信号。",
-        }
+    regime = earnings_rating(revisions_table)
 
     def to_list(col: str, digits: int = 2) -> List[Optional[float]]:
         return [safe_round(v, digits) for v in aligned[col].tolist()]

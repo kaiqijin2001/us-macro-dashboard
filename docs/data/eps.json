@@ -2,15 +2,31 @@
   "module": "earnings",
   "title": "盈利预期监测 (SPX & SOX)",
   "source_file": "Bloomberg_EPS_Capex_Monitor.xlsx",
-  "updated_at": "2026-12-31 08:00 UTC",
+  "updated_at": "2026-12-31 08:12 UTC",
   "latest_eps_date": "2026-12-27",
   "latest_date": "2026-12-30",
   "regime": {
-    "code": "downgrade",
-    "label": "盈利实质下修 · 红灯警报",
-    "short": "红灯 · 下修",
-    "level": "red",
-    "summary": "多项盈利预期已由减速转为实质下修，防范盈利与估值双杀。"
+    "level": "yellow",
+    "label": "大盘与半导体盈利分化",
+    "short": "大盘与半导体盈利分化",
+    "summary": "SPX 两年预期下修 · SOX 两年预期上修",
+    "code": "divergence",
+    "indices": {
+      "SPX": {
+        "level": "red",
+        "label": "两年预期下修",
+        "short": "两年预期下修",
+        "summary": "-0.37% / -0.46%",
+        "code": "red"
+      },
+      "SOX": {
+        "level": "green",
+        "label": "两年预期上修",
+        "short": "两年预期上修",
+        "summary": "+4.63% / +2.80%",
+        "code": "green"
+      }
+    }
   },
   "kpis": {
     "spx_27": 424.39,

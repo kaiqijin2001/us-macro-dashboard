@@ -1,6 +1,6 @@
 {
   "module": "ashare",
-  "updated_at": "2026-12-31 08:00 UTC",
+  "updated_at": "2026-12-31 08:13 UTC",
   "latest_date": "2026-12-31",
   "sources": [
     "Tencent"
@@ -3231,5 +3231,7 @@
     ],
     "has_bj": true
   },
-  "warnings": []
+  "warnings": [],
+  "session": "closed",
+  "captured_at": "2026-12-31T08:12+00:00"
 }

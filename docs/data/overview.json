@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31 08:00 UTC",
+  "updated_at": "2026-12-31 08:14 UTC",
   "modules": [
     {
       "id": "liquidity",
@@ -26,15 +26,30 @@
       "status": "active",
       "latest_date": "2026-12-27",
       "regime": {
-        "code": "downgrade",
-        "label": "盈利实质下修 · 红灯警报",
-        "short": "红灯 · 下修",
-        "level": "red",
-        "summary": "多项盈利预期已由减速转为实质下修，防范盈利与估值双杀。"
+        "level": "yellow",
+        "label": "大盘与半导体盈利分化",
+        "short": "大盘与半导体盈利分化",
+        "summary": "SPX 两年预期下修 · SOX 两年预期上修",
+        "code": "divergence",
+        "indices": {
+          "SPX": {
+            "level": "red",
+            "label": "两年预期下修",
+            "short": "两年预期下修",
+            "summary": "-0.37% / -0.46%",
+            "code": "red"
+          },
+          "SOX": {
+            "level": "green",
+            "label": "两年预期上修",
+            "short": "两年预期上修",
+            "summary": "+4.63% / +2.80%",
+            "code": "green"
+          }
+        }
       },
       "highlights": [
-        "SPX 27E $424.39 (20.7% YTD)",
-        "SOX 27E $729.92 (101.8% YTD)",
+        "SPX 两年预期下修 · SOX 两年预期上修",
         "28E P/E: 14.9x / 10.4x"
       ]
     },
@@ -44,16 +59,17 @@
       "status": "active",
       "latest_date": "2026-12-30",
       "regime": {
-        "code": "watch",
-        "label": "局部信用承压 · 关注",
-        "short": "黄灯 · 关注",
         "level": "yellow",
-        "summary": "大盘科技巨头 CDS 保持低位，但高杠杆算力基础设施 CDS 处于高位区间。"
+        "label": "局部信用承压",
+        "short": "局部信用承压",
+        "summary": "利差 ≥350 bp：SFTBY · 30 天走阔 ≥25 bp：无（可比 3 家）",
+        "code": "watch"
       },
       "highlights": [
-        "NVDA 130.5bp",
-        "MSFT 45.0bp",
-        "AAPL 44.5bp"
+        "有效报价 4/12",
+        "SFTBY 465.0bp (2026-12-30)",
+        "NVDA 130.5bp (2026-12-28)",
+        "AMD 128.5bp (2026-12-29)"
       ]
     },
     {
@@ -68,7 +84,7 @@
       "highlights": [
         "5大巨头 27E $1136.01B (+0.2% 4W)",
         "27E–31E 累计 $6.32T",
-        "2026Q3 实际 $230.42B"
+        "2026Q3 实际 $230.422B"
       ]
     },
     {

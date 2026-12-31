@@ -23,6 +23,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import pandas as pd
 import requests
 
+from dashboard_rules import cds_snapshot
 from common import DEFAULT_HEADERS, safe_round, write_json_atomic
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -486,7 +487,6 @@ def main() -> int:
     cutoff_95 = (dt.date.today() - dt.timedelta(days=95)).strftime("%Y-%m-%d")
     items: List[Dict[str, Any]] = []
     latest_global_date: Optional[str] = None
-    active_count = 0
 
     for t in TARGETS:
         tk = t["ticker"]
@@ -503,14 +503,16 @@ def main() -> int:
         approxs = [pts_map[d]["approx"] for d in sorted_dates]
 
         if sorted_dates:
-            active_count += 1
             last_d = sorted_dates[-1]
             if latest_global_date is None or last_d > latest_global_date:
                 latest_global_date = last_d
             last_bp = values[-1]
             prev_chg = round(values[-1] - values[-2], 1) if len(values) >= 2 else None
-            chg_7d = _find_lookback_delta(sorted_dates, values, 7)
-            chg_30d = _find_lookback_delta(sorted_dates, values, 30)
+            exact = [i for i, approx in enumerate(approxs) if not approx]
+            basis_dates = [sorted_dates[i] for i in exact]
+            basis_values = [values[i] for i in exact]
+            chg_7d = None if approxs[-1] else _find_lookback_delta(basis_dates, basis_values, 7)
+            chg_30d = None if approxs[-1] else _find_lookback_delta(basis_dates, basis_values, 30)
             last_src = sources[-1]
             last_approx = approxs[-1]
         else:
@@ -539,49 +541,19 @@ def main() -> int:
             }
         )
 
-    # Risk regime assessment based on widening spreads
-    wide_30d = sum(1 for x in items if x["chg_30d"] is not None and x["chg_30d"] >= 25)
-    stress_names = [x["ticker"] for x in items if x["latest_bp"] is not None and x["latest_bp"] >= 350]
-    if wide_30d >= 3 or any((x["chg_30d"] or 0) >= 150 for x in items):
-        regime = {
-            "code": "stress",
-            "label": "AI 信用利差走阔 · 警惕",
-            "short": "红灯 · 走阔",
-            "level": "red",
-            "summary": f"部分 AI 算力链信用保护成本显著抬升（重点关注: {', '.join(stress_names[:3]) or '高弹性标的'}）。",
-        }
-    elif wide_30d >= 1 or stress_names:
-        regime = {
-            "code": "watch",
-            "label": "局部信用承压 · 关注",
-            "short": "黄灯 · 关注",
-            "level": "yellow",
-            "summary": "大盘科技巨头 CDS 保持低位，但高杠杆算力基础设施 CDS 处于高位区间。",
-        }
-    else:
-        regime = {
-            "code": "calm",
-            "label": "AI 信用环境平稳 · 正常",
-            "short": "绿灯 · 平稳",
-            "level": "green",
-            "summary": "Mag 7 与 AI 基建链 5Y CDS 利差整体稳定，未见显著信用风险定价。",
-        }
-
     payload = {
         "module": "ai_risk",
         "title": "AI 风险监测 · 热门 5Y CDS",
         "updated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-        "latest_date": latest_global_date or dt.date.today().strftime("%Y-%m-%d"),
-        "active_count": active_count,
-        "total_count": len(TARGETS),
-        "regime": regime,
+        "latest_date": latest_global_date,
+        **cds_snapshot(items, dt.datetime.now(dt.timezone.utc).date()),
         "cds_items": items,
         "attribution": "优先使用 iRates (irates.today)，缺失日期用 DTCC SEC 公开单名成交补充。",
         "warnings": warnings,
     }
 
     write_json_atomic(OUT_FILE, payload)
-    print(f"Wrote {OUT_FILE} ({active_count}/{len(TARGETS)} active, latest={payload['latest_date']})")
+    print(f"Wrote {OUT_FILE} ({payload['active_count']}/{len(TARGETS)} active, latest={payload['latest_date']})")
     if warnings:
         print("Warnings:", warnings[:10], file=sys.stderr)
     return 0
