@@ -463,7 +463,7 @@
       #view-liquidity .legend {flex-wrap:wrap}
     }
   </style>
-  <link rel="stylesheet" href="./overview.css?v=close-table">
+  <link rel="stylesheet" href="./overview.css?v=latest-first">
 </head>
 <body>
   <div class="container">
@@ -529,6 +529,10 @@
           <div id="ov-legend"></div>
         </div>
       </div>
+      <section class="card ov-latest">
+        <div class="ov-line"><h3>最新变化</h3><span class="ov-caption">按各市场交易日</span></div>
+        <div id="ov-changes"></div>
+      </section>
       <section id="econCal" class="card" aria-label="财经日历">
         <div class="ec-row">
           <div class="ec-group"><h2 class="chart-title">财经日历</h2><span class="ec-note">北京时间</span><span class="ec-legend" aria-label="星级图例"><span data-star="5"><i></i>5★</span><span data-star="4"><i></i>4★</span><span data-star="3"><i></i>3★</span></span></div>
@@ -555,7 +559,6 @@
           </details>
         </section>
         <div class="ov-side">
-          <section class="card"><div class="ov-line"><h3>最新变化</h3><span class="ov-caption">按各市场交易日</span></div><div id="ov-changes"></div></section>
           <section class="card"><div class="ov-line"><h3>背离观察</h3><span class="ov-caption">仅显示已触发项</span></div><div id="ov-divergences"></div></section>
         </div>
       </div>

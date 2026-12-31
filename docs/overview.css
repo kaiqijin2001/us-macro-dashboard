@@ -48,7 +48,7 @@
 #ov-legend span:before{content:"";width:12px;border-top:2px solid currentColor}
 .ov-columns {display:grid;align-items:start;gap:16px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
 .ov-side {display:grid;gap:16px}
-.ov-side .ov-line,.ov-board>.ov-line {margin-bottom:10px}
+.ov-latest .ov-line,.ov-side .ov-line,.ov-board>.ov-line {margin-bottom:10px}
 .ov-item,.ov-story {background:none;text-align:left;font:inherit;color:inherit;width:100%;cursor:pointer;border:0;border-top:1px solid var(--ov-line);padding:12px 0}
 .ov-item {display:grid;align-items:center;grid-template-columns:minmax(134px,1.12fr) .7fr minmax(120px,1fr) minmax(105px,1fr) 12px;gap:12px}
 .ov-item:hover,.ov-story:hover {background:var(--card-hover);box-shadow:-8px 0 var(--card-hover),8px 0 var(--card-hover)}
@@ -61,6 +61,8 @@
 .ov-item i,.ov-story i {color:var(--muted);font-style:normal;font-size:16px}
 .ov-story {display:grid;grid-template-columns:1fr 13px;gap:10px;align-items:center;padding:11px 0}
 .ov-story:last-child {padding-bottom:0}
+#ov-changes {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));column-gap:24px}
+#ov-changes .ov-story {padding:10px 0 5px;align-items:center}
 .ov-story b {font-size:14px}
 .ov-story em {color:var(--ink);font-style:normal;font-size:12px;margin-right:9px}
 .ov-method {border-top:1px solid var(--ov-line);padding-top:12px;line-height:1.7}
@@ -69,7 +71,6 @@
 .ov-empty {color:var(--muted);padding:14px 0;font-size:13px}
 @media(max-width:1040px) {
   .ov-columns {grid-template-columns:1fr}
-  .ov-side {grid-template-columns:repeat(2,minmax(0,1fr))}
   .ov-hero {gap:18px}
   .ov-chart {padding-left:15px}
 }
