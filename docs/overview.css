@@ -11,18 +11,34 @@
 #view-overview h3{font-size:16px;font-weight:600;letter-spacing:.02em}
 #view-overview button:focus-visible,#ov-plot:focus-visible {outline:2px solid var(--sky);outline-offset:2px}
 #view-overview .ov-line {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.ov-hero {display:grid;grid-template-columns:1fr 1.05fr;align-items:center;gap:32px;background:linear-gradient(110deg,color-mix(in srgb,var(--primary) 10%,var(--card)),var(--card) 56%)}
+.ov-hero {display:grid;grid-template-columns:1.22fr 1fr;align-items:center;gap:32px;background:linear-gradient(110deg,color-mix(in srgb,var(--primary) 10%,var(--card)),var(--card) 56%)}
 .ov-lead,.ov-chart,.ov-side,.ov-board {min-width:0}
-#view-overview .ov-lead .ov-line {justify-content:flex-start;gap:14px}
-.ov-kicker {color:var(--sky);font-size:13px;letter-spacing:.12em;font-weight:650}
+.ov-kicker {font-size:16px;font-weight:600}
 #ov-close,.ov-caption,.ov-method {font-size:12px;color:var(--muted)}
-#view-overview #ov-headline {font-size:clamp(21px,2.15vw,31px);line-height:1.35;letter-spacing:-.02em;margin:12px 0 7px;font-weight:650}
-#view-overview #ov-deck {font-size:14px;color:color-mix(in srgb,var(--fg) 82%,var(--muted));line-height:1.7}
-#ov-tape {display:grid;grid-template-columns:repeat(3,1fr);margin-top:18px;gap:10px}
-#ov-tape div {display:grid;gap:3px;border-right:1px solid var(--ov-line)}
-#ov-tape div:last-child {border:0}
-#ov-tape span {color:var(--muted);font-size:12px}
-#ov-tape b {font-size:21px;letter-spacing:-.03em;font-weight:600}
+#ov-tape {margin:10px 0;font-variant-numeric:tabular-nums;font-size:13px}
+#ov-tape :is(th,td) {padding:9px 3px;text-align:right;white-space:nowrap;border-color:var(--ov-line)}
+#ov-tape :is(th,td):first-child {padding-left:0;text-align:left}
+#ov-tape thead th {font-size:12px}
+#ov-tape tbody th {font-weight:600;color:var(--fg)}
+#ov-tape tbody tr:last-child th {border-bottom:0}
+#ov-tape td:first-of-type {font-weight:600}
+#ov-tape .ov-code {display:none}
+#ov-tape tbody tr:hover {background:var(--card-hover)}
+@media (min-width:781px) and (max-width:1030px), (max-width:560px) {
+  #ov-tape .ov-code {display:inline}
+  #ov-tape .ov-name {display:none}
+  #ov-tape {font-size:12px}
+}
+@media(max-width:430px) {
+  #ov-tape {font-size:11px}
+  #ov-tape :is(th,td) {padding:10px 1px}
+  #ov-tape thead th {font-size:11px}
+  .ov-lead .ov-caption {font-size:11px}
+}
+@media(max-width:369px) {
+  #ov-tape {font-size:10px;letter-spacing:-.25px}
+  #ov-tape thead th {font-size:10px}
+}
 .ov-chart {border-left:1px solid var(--ov-line);padding-left:26px}
 #view-overview .ov-chart h3 {font-size:14px}
 #ov-plot {position:relative;touch-action:pan-y;cursor:crosshair;height:142px;margin:6px 0}
@@ -30,11 +46,6 @@
 #ov-legend{display:flex;justify-content:space-between;gap:3px;flex-wrap:wrap;font-size:12px}
 #ov-legend span{display:inline-flex;gap:5px;align-items:center}
 #ov-legend span:before{content:"";width:12px;border-top:2px solid currentColor}
-#ov-event:not([hidden]) {font:inherit;color:var(--fg);display:flex;cursor:pointer;align-items:center;text-align:left;gap:16px;padding:11px 20px;flex-wrap:wrap;font-size:13px}
-#ov-event b {color:var(--gold);font-weight:600}
-#ov-event small {font-size:12px;color:var(--muted)}
-#ov-event span:last-child {color:var(--sky);margin-left:auto}
-#ov-event:hover {border-color:var(--sky)}
 .ov-columns {display:grid;align-items:start;gap:16px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
 .ov-side {display:grid;gap:16px}
 .ov-side .ov-line,.ov-board>.ov-line {margin-bottom:10px}
@@ -66,10 +77,6 @@
   .ov-hero,.ov-side {grid-template-columns:minmax(0,1fr)}
   .ov-chart {padding:14px 0 0;border-left:0;border-top:1px solid var(--ov-line)}
   #view-overview .ov-hero,#view-overview .ov-columns .card {padding:15px}
-  #ov-event:not([hidden]){gap:5px 10px;padding:12px 15px}
-  #ov-event strong{width:100%;order:2}
-  #ov-event small{order:3}
-  #ov-tape b {font-size:18px}
   .ov-item{grid-template-columns:1fr .9fr .85fr 8px;gap:6px}
   .ov-item svg{display:none}
   .ov-item .ov-flag{padding:3px 5px}
@@ -81,5 +88,4 @@
   .ov-item{grid-template-columns:1fr 1fr .88fr}
   .ov-item i{display:none}
   #ov-legend span:before{display:none}
-  #view-overview #ov-headline{font-size:20px}
 }

@@ -126,20 +126,28 @@ const marketHome = (() => {
     }
     board();
   };
-  function events(items) {
-    const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date());
-    const selected=items.filter(e=>e.date===today).sort((a,b)=>(b.star||0)-(a.star||0));
-    const event=selected.find(e=>e.time && Date.parse(today+'T'+e.time+':00+08:00')>Date.now()) || selected[0];
-    const root=$('ov-event');
-    root.replaceChildren();root.hidden=false;
-    add(root,'b',event?'今日财经日历':'财经日历');
-    if (event) {
-      add(root,'strong',[event.time,event.title].filter(Boolean).join('  '));
-      add(root,'small',[['实际',event.actual],['预期',event.forecast],['前值',event.previous]]
-        .filter(([,v])=>v!=null&&v!=='').map(([k,v])=>k+' '+v).concat('北京时间').join(' · '));
-    }
-    add(root,'span',selected.length?'查看今日 '+selected.length+' 项日程 ↓':'查看全部日程 ↓');
-    root.onclick=()=>{$('ecToday').click();$('ecFilters').firstElementChild.click();$('econCal').scrollIntoView({block:'start'});};
+  function closeTable(close, quotes, fresh) {
+    const body=$('ov-prices');
+    body.replaceChildren();
+    const spans=[1,5,20,60];
+    const windows=spans.map(n=>market.length>n ? returns(market.slice(-n)) : []);
+    names.forEach((name,i)=>{
+      const row=add(body,'tr');
+      const label=add(row,'th');
+      label.scope='row';
+      label.title=name;
+      add(label,'span',name,'ov-name');
+      add(label,'span',['SPX','NDX','SOX'][i],'ov-code');
+      const price=quotes[close]?.[i];
+      add(row,'td',num(price) ? price.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) : '—');
+      spans.forEach((n,j)=>{
+        const v=windows[j][i];
+        const cell=add(row,'td',pct(v));
+        if(!num(v)) return;
+        cell.style.color=ink(!fresh || Math.abs(v)<0.005 ? 'unknown' : v>0?'green':'red');
+        cell.title=market.at(-1-n)[0]+' → '+close;
+      });
+    });
   }
 
   function render(s) {
@@ -152,25 +160,19 @@ const marketHome = (() => {
     const epsOK=recent(eps?.latest_eps_date,14), capOK=recent(cap?.latest_date,14);
     const gammaOK=recent(g?.date,5), cnOK=recent(cn?.latest_date,5);
     market=Object.entries(s.market||{}).filter(([date,v])=>/^\d{4}-\d\d-\d\d$/.test(date)&&Array.isArray(v)&&v.length===3&&v.every(num)).sort(([a],[b])=>a.localeCompare(b));
-    const [close,ret]=market.at(-1)||[], usOK=recent(close,5);
-    $('ov-close').textContent=close?'美股收盘 · '+close+(usOK?'':' · 待更新'):'暂无收盘数据';
-    const tape=$('ov-tape'); tape.replaceChildren();
-    if(ret) names.forEach((name,i)=>{
-      const box=add(tape,'div');add(box,'span',name);
-      add(box,'b',pct(ret[i])).style.color=ink(!usOK || ret[i]===0?'unknown':ret[i]>0?'green':'red');
+    const quotes=eps?.market_closes || {};
+    // Use exact day-to-day ratios where both days are available. The price
+    // table, performance chart and matched-window comparisons share one series.
+    market.forEach(([d,values],i)=>{
+      const prev=quotes[market[i-1]?.[0]], now=quotes[d];
+      if (prev && now) market[i][1]=values.map((v,j)=>num(now[j]) && prev[j]>0 ? (now[j]/prev[j]-1)*100 : v);
     });
+    const [close,ret]=market.at(-1)||[], usOK=recent(close,5);
+    $('ov-close').textContent=close?'交易日 · '+close+(usOK?'':' · 待更新'):'暂无收盘数据';
+    closeTable(close,quotes,usOK);
     if(market.length<=period && market.length>5) period=market.length>20?20:5;
     chart();
     const sp=ek.spx_27_1m, so=ek.sox_27_1m;
-    let title=usOK ? (ret.every(v=>v<0)?'美股三大指数同步回落':ret.every(v=>v>0)?'美股三大指数同步走高':'美股三大指数表现分化') : '市场信号概览';
-    let deck=usOK?'标普 500 '+pct(ret[0])+'，费城半导体 '+pct(ret[2])+'。':'';
-    if(epsOK && num(sp) && num(so) && sp*so<0) {
-      title=sp<0?'大盘盈利下修，半导体上修':'大盘盈利上修，半导体下修';
-      deck='近一个月，标普 2027 年每股盈利预期'+(sp<0?'下调':'上调')+Math.abs(sp).toFixed(2)+'%，半导体'+(so<0?'下调':'上调')+Math.abs(so).toFixed(2)+'%。';
-    }
-    if(good('sofr_iorb_bp',k.sofr_iorb_bp)&&k.sofr_iorb_bp>5) deck+='回购利差为 '+sign(k.sofr_iorb_bp,1)+' bp，高于 5 bp 观察线。';
-    $('ov-headline').textContent=title;
-    $('ov-deck').textContent=deck;
     signals=[];
     function signal(key,tab,title,caption,value,date,values,rating,fresh,anchor) {
       const ok=fresh && rating?.label;
@@ -228,7 +230,7 @@ const marketHome = (() => {
       story(changes,md(cn.latest_date),'A 股成交额'+(ak.turnover_chg_1d_pct>0?'增加':'减少')+' '+Math.abs(ak.turnover_chg_1d_pct).toFixed(2)+'%',
         '较前一交易日 · 上证指数 '+pct(ak.sse_chg_1d),'ashare');
     if(good('net_liq_t',k.net_liq_4w_pct)&&good('sofr_iorb_bp',k.sofr_iorb_bp)&&k.net_liq_4w_pct>0&&k.sofr_iorb_bp>5)
-      story(splits,'资金','净流动性回升，短端仍偏紧','净流动性四周 '+pct(k.net_liq_4w_pct)+'（'+md(obs.net_liq_t.date)+'），SOFR − IORB '+sign(k.sofr_iorb_bp,1)+' bp（'+md(obs.sofr_iorb_bp.date)+'）','liquidity','yellow');
+      story(splits,'资金','净流动性与隔夜回购利差','净流动性四周 '+pct(k.net_liq_4w_pct)+'（'+md(obs.net_liq_t.date)+'），SOFR − IORB '+sign(k.sofr_iorb_bp,1)+' bp（'+md(obs.sofr_iorb_bp.date)+'）','liquidity','yellow');
     if (good('net_liq_t',k.net_liq_4w_pct) && num(k.gap_pp)) {
       const spx4w=k.net_liq_4w_pct+k.gap_pp;
       if (spx4w*k.net_liq_4w_pct<0) story(splits,'资金',spx4w>0?'标普上涨，净流动性下降':'净流动性回升，标普下跌',
@@ -243,7 +245,7 @@ const marketHome = (() => {
         const performance=returns(rows);
         for(const [i,key,revision] of [[0,'标普',sp],[2,'半导体',so]]) {
           const move=performance[i];
-          if(num(revision)&&move*revision<0) story(splits,'估值',key+(move>0?'指数上涨，盈利下修':'指数下跌，盈利上修'),
+          if(num(revision)&&move*revision<0) story(splits,'估值',key+'指数与每股盈利预期',
             md(start)+'–'+md(end)+' · 指数 '+pct(move)+'，2027E EPS '+pct(revision),'earnings','yellow');
         }
       }
@@ -258,10 +260,10 @@ const marketHome = (() => {
       }
     }
     const near=ck.near_4w_avg_pct, far=ck.far_4w_avg_pct;
-    if(capOK&&num(near)&&num(far)&&near*far<0) story(splits,'投资','资本开支'+(near>0?'近强远弱':'近弱远强'),
+    if(capOK&&num(near)&&num(far)&&near*far<0) story(splits,'投资','不同年份的资本开支预期修正',
       '四周修正均值 · 27–28E '+pct(near)+'，29–31E '+pct(far),'ai_capex','yellow');
     for(const block of [changes,splits]) if(!block.childElementCount)
       add(block,'div',block===changes?'暂无可比较的新变化':'当前有效数据未触发背离','ov-empty');
   }
-  return {render,events};
+  return {render};
 })();

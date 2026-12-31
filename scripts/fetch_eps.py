@@ -242,7 +242,9 @@ def main() -> int:
     spx_px = _fetch_optional("^GSPC", "SPX", warnings)
     sox_px = _fetch_optional("^SOX", "SOX", warnings)
 
-    # Share the dashboard's Yahoo closes with the narrative calendar.
+    # Preserve unrounded closes for the overview, keyed by the same completed
+    # US sessions as the narrative calendar. Never extrapolate a missing price.
+    market_closes = {}
     try:
         from zoneinfo import ZoneInfo
         ndx = fetch_yf_close("^NDX", period="1y")
@@ -252,6 +254,10 @@ def main() -> int:
         calendar = {d.date().isoformat(): row.tolist() for d, row in returns.iterrows()
                     if d.date() < ny.date() or (d.date() == ny.date() and ny.hour >= 16)}
         if calendar:
+            market_closes = {d.date().isoformat(): row.round(6).tolist()
+                             for d, row in prices.dropna().iterrows()
+                             if d.date().isoformat() in calendar}
+            market_closes = dict(list(market_closes.items())[-61:])
             import json
             path = OUT_FILE.with_name("narrative_market.json")
             past = json.loads(path.read_text()) if path.exists() else {}
@@ -396,6 +402,7 @@ def main() -> int:
             "spx_yoy_28_27": safe_round(spx_yoy, 1),
             "sox_yoy_28_27": safe_round(sox_yoy, 1),
         },
+        "market_closes": market_closes,
         "momentum_alerts": momentum_alerts,
         "revisions_table": revisions_table,
         "series": {
