@@ -26,235 +26,163 @@ def _fetch_optional(fn, label: str, warnings: List[str], **kwargs) -> pd.Series:
         return pd.Series(dtype="float64", name=label)
 
 
-def compute_liquidity_payload(
-    raw: Dict[str, pd.Series],
-    warnings: Optional[List[str]] = None,
-    lookback_days: int = 760,
-    gamma_weather: Optional[Dict[str, Any]] = None,
-    gamma_history: Optional[List[Dict[str, Any]]] = None,
-) -> Dict[str, Any]:
-    """Align series, compute Fed Net Liquidity, regime, and alert rules."""
-    warnings = warnings or []
+def repo_usage(records):
+    totals = {}
+    for row in records["repo"]["operations"]:
+        if (row["auctionStatus"] == "Results" and row["term"] == "Overnight"
+                and row["operationType"] == "Repo" and row["operationMethod"] == "Full Allotment"):
+            day = row["operationDate"]
+            totals[day] = totals.get(day, 0) + int(row["totalAmtAccepted"])
+    day = max(totals)
+    return {"date": day, "million": totals[day] / 1e6}
 
-    # Build unified business-day index covering available data
-    non_empty = [s for s in raw.values() if s is not None and not s.empty]
-    if not non_empty:
-        raise RuntimeError("No data series were successfully fetched.")
 
-    min_date = min(s.index.min() for s in non_empty)
-    max_date = max(s.index.max() for s in non_empty)
-    bday_idx = pd.date_range(start=min_date, end=max_date, freq="B")
+def upcoming(records, today):
+    end = today + dt.timedelta(days=7)
+    totals = {}
+    for row in records:
+        day = row["issueDate"][:10]
+        if today.isoformat() <= day < end.isoformat() and row.get("offeringAmount"):
+            totals[day] = totals.get(day, 0) + int(row["offeringAmount"])
+    return [{"date": d, "billion": totals[d] / 1e9} for d in sorted(totals)]
 
-    df = pd.DataFrame(index=bday_idx)
-    for key, s in raw.items():
-        if s is not None and not s.empty:
-            df[key] = s.reindex(bday_idx).ffill()
-        else:
-            df[key] = pd.NA
 
-    # Unit conversions:
-    # WALCL (Millions -> Trillions), WTREGEN (Millions -> Trillions), RRPONTSYD (Billions -> Trillions)
-    df["walcl_t"] = pd.to_numeric(df["WALCL"], errors="coerce") / 1e6
-    df["tga_t"] = pd.to_numeric(df["WTREGEN"], errors="coerce") / 1e6
-    df["rrp_t"] = pd.to_numeric(df["RRPONTSYD"], errors="coerce") / 1e3
-    df["reserves_t"] = pd.to_numeric(df["WRESBAL"], errors="coerce") / 1e6
-    df["net_liq_t"] = df["walcl_t"] - df["tga_t"] - df["rrp_t"]
+def fetch_context(warnings):
+    import requests
+    from zoneinfo import ZoneInfo
+    today = dt.datetime.now(ZoneInfo("America/New_York")).date()
+    result = {"as_of": today.isoformat()}
+    for key, url, parse in [
+        ("srf", "https://markets.newyorkfed.org/api/rp/repo/all/results/lastTwoWeeks.json", repo_usage),
+        ("auctions", "https://www.treasurydirect.gov/TA_WS/securities/upcoming?format=json",
+         lambda rows: upcoming(rows, today)),
+    ]:
+        try:
+            response = requests.get(url, timeout=12)
+            response.raise_for_status()
+            result[key] = parse(response.json())
+        except Exception as exc:
+            warnings.append(f"{key}: {type(exc).__name__}")
+    return result
 
-    # Credit & money market spreads (Percent -> bps)
-    df["hy_oas_bp"] = pd.to_numeric(df["BAMLH0A0HYM2"], errors="coerce") * 100.0
-    df["sofr_iorb_bp"] = (
-        pd.to_numeric(df["SOFR"], errors="coerce") - pd.to_numeric(df["IORB"], errors="coerce")
-    ) * 100.0
-    df["sofr_upper_bp"] = (
-        pd.to_numeric(df["SOFR"], errors="coerce") - pd.to_numeric(df["DFEDTARU"], errors="coerce")
-    ) * 100.0
-    df["tips10_pct"] = pd.to_numeric(df["DFII10"], errors="coerce")
-    df["nfci"] = pd.to_numeric(df["NFCI"], errors="coerce")
 
-    # Market series
-    df["sp500"] = pd.to_numeric(df["SP500"], errors="coerce")
-    df["dxy"] = pd.to_numeric(df["DXY"], errors="coerce")
-    df["move"] = pd.to_numeric(df["MOVE"], errors="coerce")
-    df["vix"] = pd.to_numeric(df["VIX"], errors="coerce")
-    df["vix3m"] = pd.to_numeric(df["VIX3M"], errors="coerce")
-    df["vix_ratio"] = df["vix"] / df["vix3m"]
+def compute_liquidity_payload(raw, warnings=None, lookback_days=800, gamma_weather=None,
+                              gamma_history=None, as_of=None):
+    today = pd.Timestamp(as_of or dt.datetime.now(dt.timezone.utc).date()).normalize()
+    def source(key):
+        s = raw.get(key, pd.Series(dtype=float)).dropna().sort_index()
+        return s.loc[:today] if len(s) else pd.Series(index=pd.DatetimeIndex([]), dtype=float)
 
-    # Keep rows where core net liquidity exists and trim to recent ~3Y for lightweight frontend JSON
-    valid = df.dropna(subset=["net_liq_t"]).tail(lookback_days)
-    if valid.empty:
-        raise RuntimeError("Net liquidity series is empty after alignment.")
+    # Match actual observations before calculating spreads or weekly balances.
+    weekly = pd.concat([source("WALCL") / 1e6, source("WDTGAL") / 1e6,
+                        source("RRPONTSYD") / 1e3], axis=1).dropna()
+    weekly.columns = ["walcl_t", "tga_t", "rrp_t"]
+    weekly = weekly[weekly.index.day_of_week == 2]
+    net = weekly.walcl_t - weekly.tga_t - weekly.rrp_t
 
-    def latest_val(col: str) -> Optional[float]:
-        s = valid[col].dropna()
-        return None if s.empty else float(s.iloc[-1])
+    def spread(key):
+        return ((source("SOFR") - source(key)) * 100).round(4).dropna()
 
-    def delta_val(col: str, periods: int = 20, pct: bool = False) -> Optional[float]:
-        s = valid[col].dropna()
-        if len(s) <= periods:
-            return None
-        now_v = float(s.iloc[-1])
-        prev_v = float(s.iloc[-1 - periods])
-        if pct:
-            return None if prev_v == 0 else (now_v - prev_v) / abs(prev_v) * 100.0
-        return now_v - prev_v
-
-    nl_now = latest_val("net_liq_t")
-    nl_4w_pct = delta_val("net_liq_t", periods=20, pct=True)
-    nl_13w_pct = delta_val("net_liq_t", periods=65, pct=True)
-    hy_now = latest_val("hy_oas_bp")
-    hy_20d_chg = delta_val("hy_oas_bp", periods=20, pct=False)
-    sofr_now = latest_val("sofr_iorb_bp")
-    sofr_upper_now = latest_val("sofr_upper_bp")
-    tips_now = latest_val("tips10_pct")
-    dxy_now = latest_val("dxy")
-    move_now = latest_val("move")
-    vix_ratio_now = latest_val("vix_ratio")
-    nfci_now = latest_val("nfci")
-    reserves_now = latest_val("reserves_t")
-
-    # Alert rules evaluation
-    alerts: List[Dict[str, Any]] = []
-
-    def add_alert(name: str, rule: str, val_str: str, level: str) -> None:
-        alerts.append({"name": name, "rule": rule, "value": val_str, "level": level})
-
-    # Rule 1: Net Liquidity 4W change
-    if nl_4w_pct is not None:
-        lvl = "red" if nl_4w_pct < -2.5 else ("yellow" if nl_4w_pct < -1.0 else "green")
-        add_alert("美联储净流动性 4周变化", "4周跌幅 > 2.5%", f"{nl_4w_pct:+.2f}%", lvl)
-    else:
-        add_alert("美联储净流动性 4周变化", "4周跌幅 > 2.5%", "N/A", "green")
-
-    # Rule 2: SOFR - IORB
-    if sofr_now is not None:
-        lvl = "red" if sofr_now > 5.0 else ("yellow" if sofr_now > 0.0 else "green")
-        add_alert("短端回购压力 (SOFR - IORB)", "利差 > +5 bp", f"{sofr_now:+.1f} bp", lvl)
-    else:
-        add_alert("短端回购压力 (SOFR - IORB)", "利差 > +5 bp", "N/A", "green")
-
-    # Rule 2b: SOFR vs Fed Funds Upper Target (Corridor Ceiling)
-    if sofr_upper_now is not None:
-        lvl = "red" if sofr_upper_now > 0.0 else ("yellow" if sofr_upper_now > -3.0 else "green")
-        add_alert("利率走廊突破 (SOFR - 目标上限)", "击穿上限 > 0 bp", f"{sofr_upper_now:+.1f} bp", lvl)
-    else:
-        add_alert("利率走廊突破 (SOFR - 目标上限)", "击穿上限 > 0 bp", "N/A", "green")
-
-    # Rule 3: HY OAS
-    if hy_now is not None:
-        chg_str = f" ({hy_20d_chg:+.0f})" if hy_20d_chg is not None else ""
-        lvl = (
-            "red"
-            if (hy_now > 450 or (hy_20d_chg is not None and hy_20d_chg > 60))
-            else ("yellow" if (hy_now > 380 or (hy_20d_chg is not None and hy_20d_chg > 30)) else "green")
-        )
-        add_alert("高收益债信用利差 (HY OAS)", "> 450 bp 或 20日飙升 > 60 bp", f"{hy_now:.0f} bp{chg_str}", lvl)
-    else:
-        add_alert("高收益债信用利差 (HY OAS)", "> 450 bp 或 20日飙升 > 60 bp", "N/A", "green")
-
-    # Rule 4: MOVE Index
-    if move_now is not None:
-        lvl = "red" if move_now > 120 else ("yellow" if move_now > 105 else "green")
-        add_alert("美债波动率 (MOVE)", "突破 > 120", f"{move_now:.1f}", lvl)
-    else:
-        add_alert("美债波动率 (MOVE)", "突破 > 120", "N/A", "green")
-
-    # Rule 5: VIX / VIX3M term structure
-    if vix_ratio_now is not None:
-        lvl = "red" if vix_ratio_now > 1.0 else ("yellow" if vix_ratio_now > 0.95 else "green")
-        add_alert("VIX 期限结构 (VIX / VIX3M)", "倒挂 > 1.00", f"{vix_ratio_now:.2f}", lvl)
-    else:
-        add_alert("VIX 期限结构 (VIX / VIX3M)", "倒挂 > 1.00", "N/A", "green")
-
-    red_count = sum(1 for a in alerts if a["level"] == "red")
-    yellow_count = sum(1 for a in alerts if a["level"] == "yellow")
-
-    if red_count >= 2:
-        regime = {
-            "code": "stress",
-            "label": "流动性冲击 · 去杠杆预警",
-            "short": "红灯 · 冲击",
-            "level": "red",
-            "summary": "多项流动性红线触发，市场面临抵押品收紧或信用去杠杆压力，建议现金/短债防御。",
-        }
-    elif red_count == 1 or yellow_count >= 2:
-        regime = {
-            "code": "tight",
-            "label": "边际收紧 / 警惕背离",
-            "short": "黄灯 · 警惕",
-            "level": "yellow",
-            "summary": "部分流动性指标边际转紧，建议控制杠杆，向盈利确定性高的优质大盘集中。",
-        }
-    else:
-        regime = {
-            "code": "normal",
-            "label": "流动性顺风 · Risk-On",
-            "short": "绿灯 · 顺风",
-            "level": "green",
-            "summary": "基础流动性与信用利差整体温和，货币市场资金充裕，适合标配或超配风险资产。",
-        }
-
-    if gamma_weather:
-        gw_flip = gamma_weather.get("gamma_flip")
-        gw_gex = gamma_weather.get("net_gex_1pt_m")
-        gw_en = gamma_weather.get("weather_en", "--")
-        flip_s = f"Flip {gw_flip:,.0f}" if gw_flip is not None else "Flip N/A"
-        gex_s = f"{gw_gex:+.0f}M" if gw_gex is not None else "N/A"
-        add_alert(
-            "标普做市商 Gamma 结构 (SPX GEX)",
-            "深度负GEX (Storm) / 跌破 Flip > 3%",
-            f"{gw_en} · {flip_s} ({gex_s})",
-            gamma_weather.get("level", "green"),
-        )
-
-    def to_list(col: str, digits: int = 2) -> List[Optional[float]]:
-        return [safe_round(v, digits) for v in valid[col].tolist()]
-
-    return {
-        "module": "liquidity",
-        "title": "美股宏观流动性",
-        "updated_at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
-        "latest_date": valid.index[-1].strftime("%Y-%m-%d"),
-        "regime": regime,
-        "gamma_weather": gamma_weather,
-        "gamma_history": gamma_history or [],
-        "kpis": {
-            "net_liq_t": safe_round(nl_now, 3),
-            "net_liq_4w_pct": safe_round(nl_4w_pct, 2),
-            "net_liq_13w_pct": safe_round(nl_13w_pct, 2),
-            "net_liq_pct_rank": percentile_rank(df["net_liq_t"]),
-            "walcl_t": safe_round(latest_val("walcl_t"), 3),
-            "tga_t": safe_round(latest_val("tga_t"), 3),
-            "rrp_t": safe_round(latest_val("rrp_t"), 3),
-            "reserves_t": safe_round(reserves_now, 3),
-            "hy_oas_bp": safe_round(hy_now, 0),
-            "hy_oas_20d_chg": safe_round(hy_20d_chg, 0),
-            "sofr_iorb_bp": safe_round(sofr_now, 1),
-            "sofr_upper_bp": safe_round(sofr_upper_now, 1),
-            "tips10_pct": safe_round(tips_now, 2),
-            "dxy": safe_round(dxy_now, 2),
-            "move": safe_round(move_now, 1),
-            "vix_ratio": safe_round(vix_ratio_now, 2),
-            "nfci": safe_round(nfci_now, 2),
-        },
-        "alerts": alerts,
-        "series": {
-            "dates": [d.strftime("%Y-%m-%d") for d in valid.index],
-            "net_liq_t": to_list("net_liq_t", 3),
-            "walcl_t": to_list("walcl_t", 3),
-            "tga_t": to_list("tga_t", 3),
-            "rrp_t": to_list("rrp_t", 3),
-            "sp500": to_list("sp500", 1),
-            "hy_oas_bp": to_list("hy_oas_bp", 0),
-            "sofr_iorb_bp": to_list("sofr_iorb_bp", 1),
-            "sofr_upper_bp": to_list("sofr_upper_bp", 1),
-            "tips10_pct": to_list("tips10_pct", 2),
-            "dxy": to_list("dxy", 2),
-            "move": to_list("move", 1),
-            "vix_ratio": to_list("vix_ratio", 2),
-            "nfci": to_list("nfci", 2),
-        },
-        "warnings": warnings,
+    series = {
+        **dict(weekly.items()), "net_liq_t": net, "reserves_t": source("WRESBAL") / 1e6,
+        "hy_oas_bp": (source("BAMLH0A0HYM2") * 100).round(4),
+        "sofr_iorb_bp": spread("IORB"), "sofr_upper_bp": spread("DFEDTARU"),
+        "sofr_effr_bp": spread("EFFR"), "tips10_pct": source("DFII10"),
+        "nfci": source("NFCI"), "sp500": source("SP500"), "dxy": source("DXY"),
+        "move": source("MOVE"), "vix_ratio": (source("VIX") / source("VIX3M").replace(0, float("nan"))).dropna(),
     }
+    meta, k = {}, {}
+    for key, s in series.items():
+        slow = key.endswith("_t") or key == "nfci"
+        day = s.index[-1] if len(s) else None
+        meta[key] = {"date": day.date().isoformat() if day is not None else None,
+                     "frequency": "周" if slow else "日", "max_age": 12 if slow else 5}
+        k[key] = safe_round(s.iloc[-1], 3 if key.endswith("_t") else 4) if len(s) else None
+
+    def change(s, weeks, pct=True):
+        if s.empty:
+            return None
+        prev = s.get(s.index[-1] - pd.Timedelta(weeks=weeks))
+        if pd.isna(prev) or (pct and not prev):
+            return None
+        return safe_round((s.iloc[-1] - prev) * (100 / abs(prev) if pct else 1), 2)
+
+    hy = series["hy_oas_bp"]
+    k["hy_oas_20d_chg"] = safe_round(hy.iloc[-1] - hy.iloc[-21], 1) if len(hy) > 20 else None
+    k["net_liq_4w_pct"] = change(net, 4)
+    k["net_liq_13w_pct"] = change(net, 13)
+    k["net_liq_pct_rank"] = percentile_rank(net.loc[today - pd.DateOffset(years=3):])
+    k["tga_4w_b"] = change(weekly.tga_t * 1000, 4, False)
+    # Compare S&P returns on exactly the same two Wednesdays.
+    stock = series["sp500"].reindex(net.index)
+    sp = change(stock, 4)
+    nl = k["net_liq_4w_pct"]
+    k["gap_pp"] = round(sp - nl, 2) if sp is not None and nl is not None else None
+    streak = 0
+    for value in reversed(series["sofr_iorb_bp"].tolist()):
+        if value <= 5:
+            break
+        streak += 1
+    k["stress_days"] = streak if len(series["sofr_iorb_bp"]) else None
+    alerts, groups = [], {}
+    def alert(key, group, name, rule, value, red, yellow, ready=True):
+        m = meta[key]
+        stale = m["date"] and (today - pd.Timestamp(m["date"])).days > m["max_age"]
+        status = "过期" if stale else "缺数" if not m["date"] or not ready else ""
+        score = 2 if red else 1 if yellow else 0
+        level = "unknown" if status else ["green", "yellow", "red"][score]
+        alerts.append(dict(key=key, name=name, rule=rule, value=value, level=level, status=status))
+        groups[group] = max(groups.get(group, 0), score if not status else 0)
+
+    def fmt(v, pattern):
+        return format(v, pattern) if v is not None else "—"
+
+    alert("net_liq_t", "net", "净流动性 4 周变化", "跌幅 > 2.5%", fmt(nl, "+.2f")+"%",
+          (nl or 0) < -2.5, (nl or 0) < -1, nl is not None)
+    for key, title, limit, watch in [
+        ("sofr_iorb_bp", "SOFR − IORB", 5, 0), ("sofr_upper_bp", "SOFR − 目标上限", 0, -3)]:
+        value = k[key]
+        alert(key, "funding", title, f"> {limit} bp", fmt(value, "+.1f")+" bp",
+              (value or 0) > limit, (value or 0) > watch)
+    h, delta = k["hy_oas_bp"], k["hy_oas_20d_chg"]
+    alert("hy_oas_bp", "credit", "高收益债信用利差", "> 450 bp 或 20 期升幅 > 60 bp",
+          fmt(h, ".0f")+" bp ("+fmt(delta, "+.0f")+")", (h or 0)>450 or (delta or 0)>60,
+          (h or 0)>380 or (delta or 0)>30, delta is not None)
+    for key, title, limit, watch in [("move", "美债波动率 MOVE", 120, 105),
+                                      ("vix_ratio", "VIX / VIX3M", 1, .95)]:
+        v = k[key]
+        alert(key, key, title, f"> {limit}", fmt(v, ".3f"), (v or 0)>limit, (v or 0)>watch)
+
+    reds = list(groups.values()).count(2)
+    yellows = list(groups.values()).count(1)
+    if any(a["status"] for a in alerts):
+        code, level, label, short = "incomplete", "unknown", "数据不完整 · 暂停评级", "待核验"
+    elif reds >= 2:
+        code, level, label, short = "stress", "red", "多项宏观压力触发", "红灯 · 冲击"
+    elif reds or yellows >= 2:
+        code, level, label, short = "tight", "yellow", "局部资金压力" if groups["funding"] == 2 and not yellows else "部分指标趋紧", "黄灯 · 关注"
+    else:
+        code, level, label, short = "normal", "green", "宏观压力较低", "绿灯 · 平稳"
+    summary = " · ".join(a["name"]+" "+(a["status"] or a["value"]) for a in alerts if a["level"] != "green")
+    regime = dict(code=code, level=level, label=label, short=short, summary=summary or "宏观指标均未触发预警")
+    gw = gamma_weather or {}
+    meta["gamma"] = dict(date=gw.get("date"), frequency="日", max_age=5)
+    status = "缺数" if not gw.get("date") else "过期" if (today-pd.Timestamp(gw["date"])).days > 5 else ""
+    alerts.append(dict(key="gamma", name="SPX Gamma（独立）", rule="Storm", value=gw.get("weather_en", "—"),
+                       level="unknown" if status else gw.get("level", "unknown"), status=status))
+
+    # Carry forward only for displaying the chart. Retain weekly source dates.
+    idx = pd.bdate_range(end=today, periods=lookback_days)
+    chart = {"dates": idx.strftime("%Y-%m-%d").tolist()}
+    for key, s in series.items():
+        chart[key] = [safe_round(x, 5) for x in s.reindex(idx, method="ffill")]
+    chart["weekly_dates"] = [None if pd.isna(d) else d.strftime("%Y-%m-%d")
+                             for d in net.index.to_series().reindex(idx, method="ffill")]
+    return dict(module="liquidity", title="美股宏观流动性",
+                updated_at=dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+                latest_date=meta["net_liq_t"]["date"], observations=meta, regime=regime,
+                gamma_weather=gamma_weather, gamma_history=gamma_history or [], kpis=k,
+                alerts=alerts, series=chart, warnings=warnings or [])
 
 
 def _load_prev_gamma() -> Optional[Dict[str, Any]]:
@@ -273,11 +201,12 @@ def main() -> int:
 
     raw: Dict[str, pd.Series] = {
         # FRED core series
-        "WALCL": fetch_fred_series("WALCL", start_date=start),
-        "WTREGEN": fetch_fred_series("WTREGEN", start_date=start),
-        "RRPONTSYD": fetch_fred_series("RRPONTSYD", start_date=start),
+        "WALCL": _fetch_optional(fetch_fred_series, "WALCL", warnings, series_id="WALCL", start_date=start),
+        "WDTGAL": _fetch_optional(fetch_fred_series, "WDTGAL", warnings, series_id="WDTGAL", start_date=start),
+        "RRPONTSYD": _fetch_optional(fetch_fred_series, "RRPONTSYD", warnings, series_id="RRPONTSYD", start_date=start),
         "WRESBAL": _fetch_optional(fetch_fred_series, "WRESBAL", warnings, series_id="WRESBAL", start_date=start),
         "BAMLH0A0HYM2": _fetch_optional(fetch_fred_series, "HY_OAS", warnings, series_id="BAMLH0A0HYM2", start_date=start),
+        "EFFR": _fetch_optional(fetch_fred_series, "EFFR", warnings, series_id="EFFR", start_date=start),
         "SOFR": _fetch_optional(fetch_fred_series, "SOFR", warnings, series_id="SOFR", start_date=start),
         "IORB": _fetch_optional(fetch_fred_series, "IORB", warnings, series_id="IORB", start_date=start),
         "DFEDTARU": _fetch_optional(fetch_fred_series, "DFEDTARU", warnings, series_id="DFEDTARU", start_date=start),
@@ -305,6 +234,8 @@ def main() -> int:
         gamma_weather=gamma_weather,
         gamma_history=gamma_history,
     )
+    payload["context"] = fetch_context(warnings)
+    payload["warnings"] = warnings
     write_json_atomic(OUT_FILE, payload)
     print(f"Wrote {OUT_FILE} (latest_date={payload['latest_date']}, regime={payload['regime']['code']})")
     if warnings:

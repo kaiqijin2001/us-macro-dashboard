@@ -442,6 +442,19 @@
     .j-donut-slice { transition: opacity 0.15s; cursor: pointer; }
     .j-donut-slice:hover { opacity: 0.85; }
   </style>
+<style>
+    #view-liquidity .card, #view-liquidity .grid-2 > *, #view-liquidity .grid-kpi > * { min-width:0 }
+    #view-liquidity .table-wrap {max-width:100%}
+    .liq-note, #liq-extra {color:var(--muted);font-size:12px;line-height:1.75;overflow-wrap:anywhere}
+    #liq-extra {display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin:12px 0}
+    #liq-extra strong {font:600 17px/1.6 var(--mono,monospace);color:var(--fg)}
+    #liq-warnings {color:var(--warning)}
+    @media(max-width:640px){
+      #view-liquidity .grid-2 {grid-template-columns:minmax(0,1fr)}
+      #view-liquidity .chart-head > *, #view-liquidity .regime-wrap {min-width:0;overflow-wrap:anywhere}
+      #view-liquidity .legend {flex-wrap:wrap}
+    }
+  </style>
 </head>
 <body>
   <div class="container">
@@ -478,7 +491,7 @@
 
     <!-- 加载/错误提示 -->
     <div id="banner-error" class="card hidden" style="border-color: var(--warning); margin-bottom: 16px;">
-      <div style="font-weight: 600; margin-bottom: 4px;">尚未检测到自动生成的行情数据文件</div>
+      <div style="font-weight: 600; margin-bottom: 4px;">部分模块加载失败</div>
       <div class="muted" style="font-size: 12px;" id="banner-error-msg">请先运行 GitHub Actions 工作流（Update Macro Dashboard Data）生成 docs/data/liquidity.json。</div>
     </div>
 
@@ -509,7 +522,7 @@
       <!-- 控制与象限条 -->
       <div class="card ctrl-bar">
         <div class="regime-wrap">
-          <span class="muted" style="font-size: 12px;">当前象限：</span>
+          <span class="muted" style="font-size: 12px;">宏观评级：</span>
           <span id="regime-pill" class="regime-badge">
             <span id="regime-dot" class="dot"></span>
             <span id="regime-text">--</span>
@@ -571,6 +584,19 @@
           <div class="kpi-sub"><span>红线: MOVE&gt;120 / 倒挂&gt;1</span><span id="kpi-move-status">--</span></div>
           <div class="bar-bg"><div id="kpi-move-bar" class="bar-fill" style="width: 0%; background: var(--c2);"></div></div>
         </div>
+      </div>
+
+      <div class="card">
+        <h3 class="chart-title">资金面与财政日历 <span class="liq-note">美元 · T 万亿 / B 十亿 / M 百万</span></h3>
+        <div id="liq-extra"></div>
+        <div class="liq-note" id="liq-issues"></div>
+        <div id="liq-warnings" role="status"></div>
+        <details class="liq-note" style="margin-top:8px">
+          <summary style="cursor:pointer">观测日期与评级规则</summary>
+          <div id="liq-meta"></div>
+          每周三同步计算 WALCL − WDTGAL − ON RRP，分位按近三年周样本计算。图表沿用上次观测值，日期为观测日，未按实际公布时间回移。信用利差按 20 个有效观测期比较。<br>
+          日频超过 5 个自然日、周频超过 12 个自然日标记过期。核心预警缺数或过期时暂停评级。两项 SOFR 取最高等级计一次，两个红灯为红，一个红灯或至少两个黄灯为黄，其余为绿。Gamma 为独立的期权结构估算，不计入宏观评级。
+        </details>
       </div>
 
       <!-- SPX 做市商 Gamma 结构轻量提示卡 -->
@@ -2493,6 +2519,7 @@
         render(idx);
         if (tooltip) {
           let html = `<div style="font-weight:600;margin-bottom:3px;">${dates[idx]}</div>`;
+          if (cfg.weeklyDates?.[idx]) html += `<div>流动性观测 · ${cfg.weeklyDates[idx]}</div>`;
           cfg.series.forEach(s => {
             const v = s.values[idx];
             const txt = (v === null || v === undefined) ? 'N/A' : s.fmt(v);
@@ -2510,19 +2537,78 @@
     }
 
     // ==================== 渲染流动性页面 ====================
+    function liquidityStatus(data) {
+      const obs = data.observations || {};
+      const stale = m => m?.date && Date.now() - Date.parse(m.date) >= (m.max_age + 1) * 86400000;
+      const alerts = data.alerts.map(a => stale(obs[a.key]) ? {...a, level:'unknown', status:'过期'} : a);
+      const blocked = alerts.filter(a => a.key !== 'gamma' && a.level === 'unknown');
+      const regime = blocked.length || !data.observations
+        ? {level:'unknown', short:'待核验', label:'数据不完整 · 暂停评级',
+           summary:blocked.map(a => a.name + ' ' + a.status).join(' · ') || '等待更新'}
+        : data.regime;
+      const stamp = key => {
+        const m = obs[key];
+        return !m?.date ? '缺数' : m.date + ' · ' + m.frequency + '频' + (stale(m) ? ' · 过期' : '');
+      };
+      return {alerts, regime, stamp};
+    }
+
+    function liquidityDetails(data, stamp) {
+      const k = data.kpis, ctx = data.context || {};
+      const number = (v, suffix, digits=2) => v == null ? '—' : v.toFixed(digits) + suffix;
+      const rows = [
+        ['银行准备金 · 周均', number(k.reserves_t, ' T', 3), stamp('reserves_t')],
+        ['SOFR − EFFR', number(k.sofr_effr_bp,' bp',1), stamp('sofr_effr_bp')],
+        ['SOFR − IORB 连续 > 5 bp', number(k.stress_days,' 期',0), stamp('sofr_iorb_bp')],
+        ['隔夜常备回购 · 已公布合计', number(ctx.srf?.million,' M',1), ctx.srf?.date ? ctx.srf.date + ' · 日频' + (Date.now() - Date.parse(ctx.srf.date) >= 6*86400000 ? ' · 过期' : '') : '缺数'],
+        ['TGA 四周变化', number(k.tga_4w_b,' B'), stamp('tga_t')],
+        ['四周涨幅差 · 标普减净流动性', number(k.gap_pp,' 个百分点'), stamp('net_liq_t')],
+      ];
+      const grid = document.getElementById('liq-extra');
+      grid.replaceChildren();
+      rows.forEach(row => {
+        const cell = document.createElement('div');
+        row.forEach((v,i) => {
+          const el = document.createElement(i === 1 ? 'strong' : 'div');
+          el.textContent = v;
+          cell.append(el);
+        });
+        grid.append(cell);
+      });
+      const issuance = ctx.auctions?.map(a => a.date + '  ' + number(a.billion, ' B', 1)).join(' · ');
+      document.getElementById('liq-issues').textContent = '美债发行（美国东部时间 ' + (ctx.as_of || '—') +
+        ' 起 7 天） · ' + (issuance || (ctx.auctions ? '暂无已公告金额' : '数据缺失')) + '。仅含已公告的待拍卖证券，按发行日汇总，未扣除到期偿还。';
+      document.getElementById('liq-meta').textContent = [
+        ['总资产 / TGA / ON RRP','net_liq_t'],['标普','sp500'],['10Y 实际利率','tips10_pct'],
+        ['美元指数','dxy'],['NFCI','nfci'],['Gamma','gamma']
+      ].map(([name,key])=>name+' '+stamp(key)).join(' ｜ ');
+      const warnings = (data.warnings || []).map(w=>w.split(':')[0]).join('、');
+      document.getElementById('liq-warnings').textContent = warnings ? '更新异常 · '+warnings : '';
+    }
+
     function renderLiquidity() {
       const data = state.liq;
       if (!data) return;
       const C = colors();
       const k = data.kpis;
       const s = data.series;
-      const r = data.regime;
+      const {alerts, regime:r, stamp} = liquidityStatus(data);
+      liquidityDetails(data, stamp);
+      const status = key => alerts.find(a => a.key === key)?.status;
+      const bad = key => alerts.find(a => a.key === key)?.level === 'unknown';
+      const tone = level => ({red:C.error, yellow:C.warning, green:C.success}[level] || C.muted);
+      document.querySelectorAll('#view-liquidity .grid-kpi .card').forEach((card,i) => {
+        let note = card.querySelector('.liq-note');
+        if (!note) { note = document.createElement('div'); note.className = 'liq-note'; card.append(note); }
+        note.textContent = [['net_liq_t'],['hy_oas_bp'],['sofr_iorb_bp','sofr_upper_bp'],['move','vix_ratio']][i]
+          .map(stamp).filter((v,j,list)=>list.indexOf(v)===j).join(' / ');
+      });
 
-      document.getElementById('updated-label').textContent = `已更新 · ${data.latest_date}`;
-      document.getElementById('footer-date').textContent = `最新数据日期: ${data.latest_date}（构建于 ${data.updated_at}）`;
+      document.getElementById('updated-label').textContent = `构建 · ${data.updated_at}`;
+      document.getElementById('footer-date').textContent = `净流动性观测日 · ${data.latest_date || '缺数'}（构建于 ${data.updated_at}）`;
 
       // 象限
-      const rColor = r.level === 'red' ? C.error : r.level === 'yellow' ? C.warning : C.success;
+      const rColor = tone(r.level);
       const pill = document.getElementById('regime-pill');
       pill.style.borderColor = rColor;
       pill.style.color = rColor;
@@ -2531,28 +2617,28 @@
       document.getElementById('regime-hint').textContent = r.summary;
 
       // KPI 1: Net Liquidity
-      document.getElementById('kpi-netliq').textContent = k.net_liq_t != null ? `$${k.net_liq_t.toFixed(2)}T` : 'N/A';
+      document.getElementById('kpi-netliq').textContent = k.net_liq_t != null ? `$${k.net_liq_t.toFixed(3)}T` : 'N/A';
       const nlChg = document.getElementById('kpi-netliq-chg');
       if (k.net_liq_4w_pct != null) {
         nlChg.textContent = `${k.net_liq_4w_pct >= 0 ? '+' : ''}${k.net_liq_4w_pct.toFixed(2)}% (4W)`;
         nlChg.style.color = k.net_liq_4w_pct >= 0 ? C.success : C.error;
       }
-      const pct = k.net_liq_pct_rank ?? 50;
-      document.getElementById('kpi-netliq-pct').textContent = `${pct}%`;
+      const pct = k.net_liq_pct_rank ?? 0;
+      document.getElementById('kpi-netliq-pct').textContent = k.net_liq_pct_rank == null ? "—" : `${pct}%`;
       document.getElementById('kpi-netliq-bar').style.width = `${pct}%`;
 
       // KPI 2: HY OAS
       document.getElementById('kpi-hy').textContent = k.hy_oas_bp != null ? `${Math.round(k.hy_oas_bp)} bp` : 'N/A';
       const hyChg = document.getElementById('kpi-hy-chg');
       if (k.hy_oas_20d_chg != null) {
-        hyChg.textContent = `${k.hy_oas_20d_chg >= 0 ? '+' : ''}${Math.round(k.hy_oas_20d_chg)} bp (20D)`;
-        hyChg.style.color = k.hy_oas_20d_chg <= 20 ? C.success : k.hy_oas_20d_chg <= 60 ? C.warning : C.error;
+        hyChg.textContent = `${k.hy_oas_20d_chg >= 0 ? '+' : ''}${Math.round(k.hy_oas_20d_chg)} bp (20期)`;
+        hyChg.style.color = k.hy_oas_20d_chg <= 30 ? C.success : k.hy_oas_20d_chg <= 60 ? C.warning : C.error;
       }
       const hyBar = document.getElementById('kpi-hy-bar');
       if (k.hy_oas_bp != null) {
-        document.getElementById('kpi-hy-status').textContent = k.hy_oas_bp < 380 ? '宽松' : k.hy_oas_bp < 450 ? '偏紧' : '警戒';
+        document.getElementById('kpi-hy-status').textContent = k.hy_oas_bp <= 380 ? '宽松' : k.hy_oas_bp <= 450 ? '偏紧' : '警戒';
         hyBar.style.width = `${Math.max(8, Math.min(100, Math.round((k.hy_oas_bp - 220) / 3.8)))}%`;
-        hyBar.style.background = k.hy_oas_bp < 380 ? C.success : k.hy_oas_bp < 450 ? C.warning : C.error;
+        hyBar.style.background = k.hy_oas_bp <= 380 ? C.success : k.hy_oas_bp <= 450 ? C.warning : C.error;
       }
 
       // KPI 3: SOFR - IORB & Corridor Upper Bound
@@ -2577,7 +2663,7 @@
       const vrEl = document.getElementById('kpi-vixratio');
       vrEl.textContent = k.vix_ratio != null ? `VIX/3M: ${k.vix_ratio.toFixed(2)}` : 'VIX/3M: N/A';
       if (k.vix_ratio != null) {
-        vrEl.style.color = k.vix_ratio < 0.95 ? C.muted : k.vix_ratio < 1 ? C.warning : C.error;
+        vrEl.style.color = k.vix_ratio <= 0.95 ? C.muted : k.vix_ratio <= 1 ? C.warning : C.error;
       }
       if (k.move != null) {
         const alertMove = k.move > 120 || (k.vix_ratio != null && k.vix_ratio > 1);
@@ -2587,16 +2673,28 @@
         mvBar.style.background = alertMove ? C.error : k.move > 105 ? C.warning : C.c2;
       }
 
+      for (const [id, keys] of [['hy',['hy_oas_bp']],['sofr',['sofr_iorb_bp','sofr_upper_bp']],['move',['move','vix_ratio']]]) {
+        const missing = keys.find(bad);
+        if (missing) {
+          document.getElementById('kpi-'+id+'-status').textContent = status(missing) || '待核验';
+          document.getElementById('kpi-'+id+'-bar').style.background = C.muted;
+          if (id === 'sofr') sfEl.textContent = '待核验';
+        }
+      }
+      if (bad('net_liq_t')) nlChg.textContent = status('net_liq_t');
+      if (!bad('hy_oas_bp') && k.hy_oas_20d_chg > 30)
+        document.getElementById('kpi-hy-status').textContent = k.hy_oas_20d_chg > 60 || k.hy_oas_bp > 450 ? '警戒' : '关注';
+
       // SPX Gamma Weather 轻量提示卡
       const gexCard = document.getElementById('gex-weather-card');
       const gw = data.gamma_weather;
       if (gw && gw.weather_code) {
         gexCard.classList.remove('hidden');
-        const gCol = gw.level === 'red' ? C.error : gw.level === 'yellow' ? C.warning : C.success;
+        const gCol = bad('gamma') ? C.muted : tone(gw.level);
         const iconMap = { clear: '☀️', fair: '🌤️', unsettled: '⛅', showers: '🌧️', storm: '⛈️' };
         gexCard.style.borderLeftColor = gCol;
         document.getElementById('gex-icon').textContent = iconMap[gw.weather_code] || '⛅';
-        document.getElementById('gex-title').textContent = `${gw.weather_en} · ${gw.weather_zh}`;
+        document.getElementById('gex-title').textContent = `Gamma 独立信号 · ${status('gamma') || gw.weather_en} · ${gw.weather_zh}`;
         const regTag = document.getElementById('gex-regime-tag');
         regTag.textContent = gw.regime_zh || gw.regime;
         regTag.style.borderColor = gCol;
@@ -2648,7 +2746,7 @@
           const dexBias = gw.net_dex_b != null ? (gw.net_dex_b >= 0 ? ' · DEX 偏多(Call)' : ' · DEX 偏防守(Put)') : '';
           deltaEl.textContent = `${distTxt}${pctTxt}${dexBias} · 次日自动展示日间变化`;
         }
-        document.getElementById('gex-updated').textContent = gw.updated_at ? `更新于 ${gw.updated_at}` : '';
+        document.getElementById('gex-updated').textContent = gw.updated_at ? `观测 ${stamp('gamma')} · 构建 ${gw.updated_at}` : '';
       } else {
         gexCard.classList.add('hidden');
       }
@@ -2661,14 +2759,14 @@
       document.getElementById('nfci-badge').textContent = `芝加哥联储 NFCI: ${k.nfci != null ? k.nfci.toFixed(2) : 'N/A'}`;
 
       // 预警表
-      document.getElementById('alert-tbody').innerHTML = (data.alerts || []).map(a => {
-        const col = a.level === 'red' ? C.error : a.level === 'yellow' ? C.warning : C.success;
-        const txt = a.level === 'red' ? '触发预警' : a.level === 'yellow' ? '边际关注' : '正常';
+      document.getElementById('alert-tbody').innerHTML = alerts.map(a => {
+        const col = tone(a.level);
+        const txt = a.status || (a.level === 'unknown' ? '待核验' : a.level === 'red' ? '触发预警' : a.level === 'yellow' ? '边际关注' : '正常');
         return `
           <tr>
             <td style="font-weight:500;">${a.name}</td>
             <td class="muted">${a.rule}</td>
-            <td>${a.value}</td>
+            <td>${a.value}<div class="liq-note">${stamp(a.key)}</div></td>
             <td class="text-right">
               <span class="regime-badge" style="border-color:${col};color:${col};padding:2px 8px;">
                 <span class="dot" style="background:${col}"></span>${txt}
@@ -2681,7 +2779,12 @@
 
       // 切片
       const total = s.dates.length;
-      const start = Math.max(0, total - state.range);
+      const cutoff = new Date(s.dates[total-1]);
+      const months = ({65:3,130:6,252:12,760:36})[state.range];
+      const day = cutoff.getUTCDate();
+      cutoff.setUTCMonth(cutoff.getUTCMonth()-months, 1);
+      cutoff.setUTCDate(Math.min(day, new Date(Date.UTC(cutoff.getUTCFullYear(),cutoff.getUTCMonth()+1,0)).getUTCDate()));
+      const start = Math.max(0, s.dates.findIndex(d => d >= cutoff.toISOString().slice(0,10)));
       const sl = arr => (arr || []).slice(start);
       const dates = sl(s.dates);
 
@@ -2689,12 +2792,12 @@
       const legendEl = document.getElementById('main-legend');
       if (state.mainMode === 'spy') {
         document.getElementById('main-chart-title').textContent = '核心主图：美联储净流动性 ($T) vs 标普 500 指数';
-        document.getElementById('main-chart-sub').textContent = '悬停或滑动查看截面数值 · 净流动性 = WALCL - TGA - ON RRP';
+        document.getElementById('main-chart-sub').textContent = '每周三同步计算 · WALCL − WDTGAL − ON RRP · 非观测日沿用前值';
         legendEl.innerHTML = `
           <span class="legend-item"><span class="legend-line" style="background:${C.c1}"></span>净流动性 (左轴 $T)</span>
           <span class="legend-item"><span class="legend-line" style="background:${C.c2}"></span>S&amp;P 500 (右轴)</span>`;
         drawChart('chart-main', 'tooltip-main', {
-          dates,
+          dates, weeklyDates: sl(s.weekly_dates),
           series: [
             { label: '净流动性', values: sl(s.net_liq_t), color: C.c1, fill: true, axis: 'left', fmt: v => `$${v.toFixed(2)}T` },
             { label: 'S&P 500', values: sl(s.sp500), color: C.c2, axis: 'right', fmt: v => Math.round(v).toLocaleString() }
@@ -2708,11 +2811,11 @@
           <span class="legend-item"><span class="legend-line" style="background:${C.c3}"></span>TGA 财政部 (右轴)</span>
           <span class="legend-item"><span class="legend-line" style="background:${C.c4}"></span>ON RRP 逆回购 (右轴)</span>`;
         drawChart('chart-main', 'tooltip-main', {
-          dates,
+          dates, weeklyDates: sl(s.weekly_dates),
           series: [
             { label: 'WALCL', values: sl(s.walcl_t), color: C.c1, axis: 'left', fmt: v => `$${v.toFixed(2)}T` },
             { label: 'TGA', values: sl(s.tga_t), color: C.c3, axis: 'right', fmt: v => `$${v.toFixed(2)}T` },
-            { label: 'ON RRP', values: sl(s.rrp_t), color: C.c4, axis: 'right', fmt: v => `$${v.toFixed(2)}T` }
+            { label: 'ON RRP', values: sl(s.rrp_t), color: C.c4, axis: 'right', fmt: v => `$${(v*1000).toFixed(2)}B` }
           ]
         });
       }
@@ -2801,7 +2904,8 @@
       const mods = state.overview?.modules || [];
       grid.innerHTML = mods.map(m => {
         if (m.status === 'active') {
-          const col = m.regime?.level === 'red' ? C.error : m.regime?.level === 'yellow' ? C.warning : C.success;
+          if (m.id === 'liquidity') m = {...m, regime:state.liq ? liquidityStatus(state.liq).regime : {level:'unknown', short:'待核验'}};
+          const col = m.regime?.level === 'unknown' ? C.muted : m.regime?.level === 'red' ? C.error : m.regime?.level === 'yellow' ? C.warning : C.success;
           return `
             <div class="ov-card" onclick="switchTab('${m.id}')">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -4563,10 +4667,10 @@
     function jCaptureMacroSnapshot() {
       if (!state.liq) return null;
       const k = state.liq.kpis || {};
-      const r = state.liq.regime || {};
+      const r = liquidityStatus(state.liq).regime;
       const g = state.liq.gamma_weather || {};
       return {
-        date: state.liq.latest_date || new Date().toISOString().slice(0, 10),
+        date: state.liq.updated_at.slice(0,10),
         regime: r.short || r.label || '--',
         net_liq_t: k.net_liq_t ?? null,
         hy_oas_bp: k.hy_oas_bp ?? null,
@@ -6454,34 +6558,31 @@
     // ==================== 启动拉取 JSON ====================
     async function boot() {
       const bust = `?t=${Date.now()}`;
-      try {
-        const [liqRes, epsRes, aiRes, capexRes, cnRes, ovRes] = await Promise.all([
-          fetch(`./data/liquidity.json${bust}`),
-          fetch(`./data/eps.json${bust}`).catch(() => ({ ok: false })),
-          fetch(`./data/ai_risk.json${bust}`).catch(() => ({ ok: false })),
-          fetch(`./data/ai_capex.json${bust}`).catch(() => ({ ok: false })),
-          fetch(`./data/ashare.json${bust}`).catch(() => ({ ok: false })),
-          fetch(`./data/overview.json${bust}`)
-        ]);
-        if (!liqRes.ok) throw new Error(`HTTP ${liqRes.status} loading liquidity.json`);
-        state.liq = await liqRes.json();
-        if (epsRes && epsRes.ok) state.eps = await epsRes.json();
-        if (aiRes && aiRes.ok) state.aiRisk = await aiRes.json();
-        if (capexRes && capexRes.ok) state.aiCapex = await capexRes.json();
-        if (cnRes && cnRes.ok) state.ashare = await cnRes.json();
-        if (ovRes.ok) state.overview = await ovRes.json();
-        renderOverview();
-        renderLiquidity();
-        if (state.eps) renderEarnings();
-        if (state.aiRisk) renderAiRisk();
-        if (state.aiCapex) renderAiCapex();
-        if (state.ashare) renderAshare();
-      } catch (err) {
-        document.getElementById('banner-error').classList.remove('hidden');
-        document.getElementById('banner-error-msg').textContent = `加载数据失败（${err.message}）。请确认 GitHub Actions 已成功运行并生成 docs/data/liquidity.json。`;
-        document.getElementById('status-dot').style.background = 'var(--warning)';
-        document.getElementById('updated-label').textContent = '等待首次数据更新';
-      }
+      const failed = [];
+      const modules = [
+        ['liquidity','liq',renderLiquidity], ['overview','overview',renderOverview],
+        ['eps','eps',renderEarnings], ['ai_risk','aiRisk',renderAiRisk],
+        ['ai_capex','aiCapex',renderAiCapex], ['ashare','ashare',renderAshare]
+      ];
+      await Promise.allSettled(modules.map(async ([file,key,render]) => {
+        try {
+          const response = await fetch(`./data/${file}.json${bust}`, {signal:window.AbortSignal?.timeout?.(30000)});
+          if (!response.ok) throw Error('HTTP '+response.status);
+          state[key] = await response.json();
+          render();
+        } catch (err) {
+          state[key] = null;
+          failed.push(file+'.json');
+          console.warn(file, err);
+          document.getElementById('banner-error').classList.remove('hidden');
+          document.getElementById('banner-error-msg').textContent = '请检查 ' + failed.join('、');
+          if (key === 'liq') {
+            document.getElementById('status-dot').style.background = 'var(--warning)';
+            document.getElementById('updated-label').textContent = '流动性数据不可用';
+          }
+        }
+      }));
+      if (state.overview) renderOverview();
     }
     boot();
     if(location.hash==='#overview')switchTab('overview');else if(location.hash==='#narrative')switchTab('narrative');
