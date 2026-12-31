@@ -445,9 +445,25 @@
 <style>
     #view-liquidity .card, #view-liquidity .grid-2 > *, #view-liquidity .grid-kpi > * { min-width:0 }
     #view-liquidity .table-wrap {max-width:100%}
-    .liq-note, #liq-extra {color:var(--muted);font-size:12px;line-height:1.75;overflow-wrap:anywhere}
-    #liq-extra {display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin:12px 0}
-    #liq-extra strong {font:600 17px/1.6 var(--mono,monospace);color:var(--fg)}
+    .liq-note {color:var(--muted);font-size:12px;line-height:1.75;overflow-wrap:anywhere}
+    #fund-panel {--info:#93c5fd;--watch:#fbbf24;--support:#34d399}
+    [data-theme="light"] #fund-panel {--info:#1d4ed8;--watch:#92400e;--support:#047857}
+    #fund-panel .watch {--accent:var(--watch)}
+    #fund-panel .support {--accent:var(--support)}
+    #fund-panel .info {--accent:var(--info)}
+    #fund-panel .quiet {--accent:var(--muted)}
+    #fund-summary {border-left:3px solid var(--accent);padding:8px 12px;margin:12px 0;background:color-mix(in srgb,var(--accent) 7%,transparent);font-size:14px;line-height:1.7}
+    #liq-extra {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    @media(max-width:960px){#liq-extra{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:650px){#liq-extra{grid-template-columns:1fr}}
+    .fund-item {border:1px solid var(--border);border-radius:10px;padding:12px;display:grid;gap:7px;align-content:start}
+    .fund-head {display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;font-size:13px}
+    .fund-tag {color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent);border-radius:5px;padding:3px 7px;font-size:12px}
+    .fund-head strong {font-size:18px;font-variant-numeric:tabular-nums}
+    .fund-copy {font-size:13px;color:var(--muted);line-height:1.6}
+    #liq-issues {display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:14px;font-size:14px}
+    #liq-issues div {flex-basis:100%}
+    .fund-date {color:var(--info);font-weight:600}
     #liq-warnings {color:var(--warning)}
     @media(max-width:640px){
       #view-liquidity .grid-2 {grid-template-columns:minmax(0,1fr)}
@@ -586,10 +602,11 @@
         </div>
       </div>
 
-      <div class="card">
-        <h3 class="chart-title">资金面与财政日历 <span class="liq-note">美元 · T 万亿 / B 十亿 / M 百万</span></h3>
+      <div class="card" id="fund-panel">
+        <div class="fund-head"><h3 class="chart-title">资金面与财政日历</h3><span class="liq-note">辅助解读 · 1 bp = 0.01 个百分点</span></div>
+        <div id="fund-summary"></div>
         <div id="liq-extra"></div>
-        <div class="liq-note" id="liq-issues"></div>
+        <div id="liq-issues"></div>
         <div id="liq-warnings" role="status"></div>
         <details class="liq-note" style="margin-top:8px">
           <summary style="cursor:pointer">观测日期与评级规则</summary>
@@ -2555,29 +2572,82 @@
 
     function liquidityDetails(data, stamp) {
       const k = data.kpis, ctx = data.context || {};
-      const number = (v, suffix, digits=2) => v == null ? '—' : v.toFixed(digits) + suffix;
-      const rows = [
-        ['银行准备金 · 周均', number(k.reserves_t, ' T', 3), stamp('reserves_t')],
-        ['SOFR − EFFR', number(k.sofr_effr_bp,' bp',1), stamp('sofr_effr_bp')],
-        ['SOFR − IORB 连续 > 5 bp', number(k.stress_days,' 期',0), stamp('sofr_iorb_bp')],
-        ['隔夜常备回购 · 已公布合计', number(ctx.srf?.million,' M',1), ctx.srf?.date ? ctx.srf.date + ' · 日频' + (Date.now() - Date.parse(ctx.srf.date) >= 6*86400000 ? ' · 过期' : '') : '缺数'],
-        ['TGA 四周变化', number(k.tga_4w_b,' B'), stamp('tga_t')],
-        ['四周涨幅差 · 标普减净流动性', number(k.gap_pp,' 个百分点'), stamp('net_liq_t')],
-      ];
+      const obs = data.observations || {};
+      const valid = (m,v) => Number.isFinite(v) && m?.date &&
+        Date.now() - Date.parse(m.date) < (m.max_age + 1) * 86400000;
+      const signed = (x,n=1) => (x > 0 ? '+' : '') + x.toFixed(n);
       const grid = document.getElementById('liq-extra');
       grid.replaceChildren();
-      rows.forEach(row => {
-        const cell = document.createElement('div');
-        row.forEach((v,i) => {
-          const el = document.createElement(i === 1 ? 'strong' : 'div');
-          el.textContent = v;
-          cell.append(el);
-        });
-        grid.append(cell);
-      });
-      const issuance = ctx.auctions?.map(a => a.date + '  ' + number(a.billion, ' B', 1)).join(' · ');
-      document.getElementById('liq-issues').textContent = '美债发行（美国东部时间 ' + (ctx.as_of || '—') +
-        ' 起 7 天） · ' + (issuance || (ctx.auctions ? '暂无已公告金额' : '数据缺失')) + '。仅含已公告的待拍卖证券，按发行日汇总，未扣除到期偿还。';
+      function add(parent, tag, cls, text) {
+        const node = document.createElement(tag);
+        node.className = cls;
+        node.textContent = text;
+        parent.append(node);
+        return node;
+      }
+      function signal(title, meta, value, format, tag, explanation, tone='info') {
+        const ready = valid(meta,value);
+        const card = add(grid,'div','fund-item','');
+        const head = add(card,'div','fund-head','');
+        add(head,'span','',title);
+        add(head,'span','fund-tag '+(ready ? tone : 'quiet'), ready ? tag : (meta?.date && Number.isFinite(value) ? '已过期' : '缺数据'));
+        const line = add(card,'div','fund-head','');
+        add(line,'strong','',Number.isFinite(value) ? format(value) : '—');
+        add(line,'span','liq-note',meta?.date || '日期未知');
+        add(card,'div','fund-copy',ready ? explanation : '等待有效观测，暂停解读。');
+      }
+
+      const days = k.stress_days, spread = k.sofr_iorb_bp, tga = k.tga_4w_b;
+      const fundingOK = valid(obs.sofr_iorb_bp,days) && Number.isFinite(spread);
+      const fiscalOK = valid(obs.tga_t,tga);
+      const summary = document.getElementById('fund-summary');
+      const pressure = days > 0 ? '短端融资偏紧，回购利差连续 '+days+' 期超过 5 bp'
+        : '隔夜回购利差未超过 5 bp 预警线';
+      const fiscal = tga < 0 ? '财政部账户余额下降，对净流动性形成支撑'
+        : tga > 0 ? '财政部账户余额上升，拖累净流动性' : '财政部账户余额持平';
+      summary.textContent = (fundingOK ? pressure : '回购利差待更新') + '。' +
+        (fiscalOK ? '过去四周，'+fiscal : '财政数据待更新') + '。';
+      summary.className = fundingOK && days > 0 ? 'watch' : 'info';
+
+      signal('回购压力 · SOFR − IORB',obs.sofr_iorb_bp,Number.isFinite(spread) ? days : null,
+        v=>v ? '连续 '+v+' 期超线' : '连续超线 0 期',days > 0 ? '资金偏紧' : '未超线',
+        '最新利差 '+(Number.isFinite(spread) ? signed(spread) : '—')+' bp。'+
+        (days > 0 ? '关注后续能否回落至 5 bp 以内。' : '连续超线期数按实际观测计算。'),days > 0 ? 'watch' : 'quiet');
+      const diff = k.sofr_effr_bp;
+      signal('融资价差 · SOFR − EFFR',obs.sofr_effr_bp,diff,v=>signed(v)+' bp',
+        diff > 0 ? '回购更贵' : diff < 0 ? '回购更便宜' : '利率相同',
+        '回购融资有国债担保，联邦基金融资无担保。正值表示回购成本更高。');
+      const usage = ctx.srf?.million;
+      signal('常备回购工具 · SRF',{date:ctx.srf?.date,max_age:5},usage,
+        v=>v ? (v/100).toLocaleString('zh-CN',{maximumFractionDigits:4})+' 亿美元' : '0 美元',
+        usage > 0 ? '有使用' : '未使用',usage > 0 ? '已有机构通过美联储获得隔夜资金，关注用量是否持续增加。'
+        : '当日已公布操作没有成交，仍需结合回购利差判断。',usage > 0 ? 'watch' : 'quiet');
+
+      const series = data.series;
+      const end = series.dates.indexOf(obs.reserves_t?.date);
+      const prev = series.reserves_t?.[end-20], current = series.reserves_t?.[end];
+      const delta = Number.isFinite(prev) && Number.isFinite(current) ? Math.round((current-prev)*10000) : null;
+      signal('银行准备金 · 周均',obs.reserves_t,k.reserves_t,v=>v.toFixed(3)+' 万亿美元',
+        delta == null ? '仅看余额' : delta > 0 ? '四周增加' : delta < 0 ? '四周减少' : '四周持平',
+        (delta == null ? '缺少可比基数。' : delta === 0 ? '与四周前基本持平。' : '较四周前'+(delta>0?'增加':'减少')+'约 '+Math.abs(delta)+' 亿美元。')+'余额变化不能单独判断资金松紧。');
+      signal('财政部账户 · TGA 四周变化',obs.tga_t,tga,v=>signed(v*10)+' 亿美元',
+        tga < 0 ? '提供支撑' : tga > 0 ? '形成拖累' : '无变化',
+        '其他条件不变时，财政部存款减少会提高净流动性，增加则相反。',tga < 0 ? 'support' : tga > 0 ? 'watch' : 'quiet');
+      const gap = k.gap_pp, net = k.net_liq_4w_pct;
+      signal('标普与净流动性 · 四周涨幅差',obs.net_liq_t,gap,v=>signed(v,2)+' 个百分点',
+        gap > 0 ? '标普领先' : gap < 0 ? '标普落后' : '涨幅相同',
+        Number.isFinite(net) && Number.isFinite(gap) ? '标普 '+signed(net+gap,2)+'%，净流动性 '+signed(net,2)+'%。差值仅用于比较同期表现。' : '用标普涨幅减去净流动性涨幅。');
+
+      const calendar = document.getElementById('liq-issues');
+      calendar.replaceChildren();
+      const todayET = new Intl.DateTimeFormat('sv-SE',{timeZone:'America/New_York'}).format(new Date());
+      const upcoming = ctx.auctions?.filter(a=>a.date >= todayET && Number.isFinite(a.billion));
+      add(calendar,'strong','','美债发行日历');
+      if (!upcoming || !ctx.as_of) add(calendar,'span','liq-note','发行数据暂缺');
+      else if (ctx.as_of !== todayET) add(calendar,'span','liq-note','日历待更新 · 上次统计 '+ctx.as_of);
+      else if (!upcoming.length) add(calendar,'span','liq-note','未来七天暂无已公告的待拍卖金额');
+      else upcoming.forEach(a=>add(calendar,'span','fund-date',a.date+'  ·  '+(a.billion*10).toLocaleString('zh-CN')+' 亿美元'));
+      add(calendar,'div','liq-note','按美东日期统计未来七天已公告的待拍卖美债。发行日前后关注回购利差。总额未扣除到期偿还，无法直接推算净回笼量。');
       document.getElementById('liq-meta').textContent = [
         ['总资产 / TGA / ON RRP','net_liq_t'],['标普','sp500'],['10Y 实际利率','tips10_pct'],
         ['美元指数','dxy'],['NFCI','nfci'],['Gamma','gamma']
