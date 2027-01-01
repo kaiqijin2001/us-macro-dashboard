@@ -2,7 +2,7 @@
   "module": "earnings",
   "title": "盈利预期监测 (SPX & SOX)",
   "source_file": "Bloomberg_EPS_Capex_Monitor.xlsx",
-  "updated_at": "2027-01-01 04:00 UTC",
+  "updated_at": "2027-01-01 08:30 UTC",
   "latest_eps_date": "2026-12-27",
   "latest_date": "2026-12-31",
   "regime": {
@@ -353,8 +353,8 @@
     ],
     "2026-12-31": [
       7265.609863,
-      27264.361328,
-      9339.920898
+      27264.359375,
+      9339.919922
     ]
   },
   "momentum_alerts": [

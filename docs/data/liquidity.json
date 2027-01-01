@@ -1,7 +1,7 @@
 {
   "module": "liquidity",
   "title": "美股宏观流动性",
-  "updated_at": "2027-01-01 04:00 UTC",
+  "updated_at": "2027-01-01 08:30 UTC",
   "latest_date": "2026-12-30",
   "observations": {
     "walcl_t": {
@@ -95,17 +95,17 @@
   "gamma_weather": {
     "ticker": "SPX",
     "date": "2026-12-31",
-    "updated_at": "2027-01-01 04:00 UTC",
+    "updated_at": "2027-01-01 08:30 UTC",
     "horizon_days": 28,
     "expiries_count": 19,
     "price": 7265.61,
     "call_wall": 7500.0,
     "put_wall": 7000.0,
-    "gamma_flip": 7335.28,
+    "gamma_flip": 7335.51,
     "flip_dist_pct": -0.96,
-    "net_gex_1pt_m": -210.16,
-    "net_gex_1pct_b": -15.27,
-    "net_dex_b": -8.27,
+    "net_gex_1pt_m": -207.92,
+    "net_gex_1pct_b": -15.11,
+    "net_dex_b": -8.38,
     "weather_code": "unsettled",
     "weather_en": "Unsettled",
     "weather_zh": "多变 · 临界翻转",
@@ -238,16 +238,16 @@
     {
       "date": "2026-12-31",
       "price": 7265.61,
-      "net_gex_1pt_m": -210.16,
-      "net_gex_1pct_b": -15.27,
-      "net_dex_b": -8.27,
-      "gamma_flip": 7335.28,
+      "net_gex_1pt_m": -207.92,
+      "net_gex_1pct_b": -15.11,
+      "net_dex_b": -8.38,
+      "gamma_flip": 7335.51,
       "call_wall": 7500.0,
       "put_wall": 7000.0,
       "weather_code": "unsettled",
       "weather_en": "Unsettled",
       "level": "yellow",
-      "updated_at": "2027-01-01 04:00 UTC"
+      "updated_at": "2027-01-01 08:30 UTC"
     }
   ],
   "kpis": {
@@ -263,8 +263,8 @@
     "tips10_pct": 2.9,
     "nfci": -0.458,
     "sp500": 7265.6099,
-    "dxy": 107.447,
-    "move": 100.2939,
+    "dxy": 107.44,
+    "move": 100.29,
     "vix_ratio": 0.8934,
     "hy_oas_20d_chg": 5.0,
     "net_liq_4w_pct": 0.56,
@@ -311,7 +311,7 @@
       "key": "move",
       "name": "美债波动率 MOVE",
       "rule": "> 120",
-      "value": "100.294",
+      "value": "100.290",
       "level": "green",
       "status": ""
     },
@@ -11558,8 +11558,8 @@
       106.4,
       106.81,
       107.0,
-      107.447,
-      107.447
+      107.44,
+      107.44
     ],
     "move": [
       126.66,
@@ -12360,8 +12360,8 @@
       88.69,
       89.14,
       88.64,
-      100.2939,
-      100.2939
+      100.29,
+      100.29
     ],
     "vix_ratio": [
       0.83147,
@@ -13970,11 +13970,16 @@
   },
   "warnings": [],
   "context": {
-    "as_of": "2026-12-31",
+    "as_of": "2027-01-01",
     "srf": {
       "date": "2026-12-31",
       "million": 20500.0
     },
-    "auctions": []
+    "auctions": [
+      {
+        "date": "2027-01-07",
+        "billion": 278.0
+      }
+    ]
   }
 }
