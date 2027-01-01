@@ -28,16 +28,45 @@
           "level": "neutral"
         }
       }
+    },
+    {
+      "close": "2026-12-31",
+      "signals": {
+        "liquidity": {
+          "label": "宏观压力较低",
+          "level": "green"
+        },
+        "SPX": {
+          "label": "两年预期下修",
+          "level": "red"
+        },
+        "SOX": {
+          "label": "两年预期上修",
+          "level": "green"
+        },
+        "ai_risk": {
+          "label": "局部信用承压",
+          "level": "yellow"
+        },
+        "ai_capex": {
+          "label": "近强远弱 · 远期预期分化",
+          "level": "neutral"
+        },
+        "ashare": {
+          "label": "缩量整理 · 存量博弈",
+          "level": "neutral"
+        }
+      }
     }
   ],
   "changes": [],
-  "updated_at": "2026-12-31 15:39 UTC",
+  "updated_at": "2027-01-01 04:00 UTC",
   "modules": [
     {
       "id": "liquidity",
       "title": "美股宏观流动性",
       "status": "active",
-      "latest_date": "2026-12-23",
+      "latest_date": "2026-12-30",
       "regime": {
         "code": "normal",
         "level": "green",
@@ -46,10 +75,10 @@
         "summary": "SOFR − IORB +5.0 bp"
       },
       "highlights": [
-        "净流动性 5.884T (2026-12-23)",
+        "净流动性 5.825T (2026-12-30)",
         "HY OAS 356.0 bp (2026-12-30)",
         "SOFR-上限 -5.0 bp (2026-12-30)",
-        "SPX GEX: Unsettled (Flip 7344)"
+        "SPX GEX: Unsettled (Flip 7335)"
       ]
     },
     {
