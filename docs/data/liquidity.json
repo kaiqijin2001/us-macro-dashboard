@@ -1,7 +1,7 @@
 {
   "module": "liquidity",
   "title": "美股宏观流动性",
-  "updated_at": "2027-01-01 08:30 UTC",
+  "updated_at": "2027-01-01 15:58 UTC",
   "latest_date": "2026-12-30",
   "observations": {
     "walcl_t": {
@@ -95,17 +95,17 @@
   "gamma_weather": {
     "ticker": "SPX",
     "date": "2026-12-31",
-    "updated_at": "2027-01-01 08:30 UTC",
+    "updated_at": "2027-01-01 15:58 UTC",
     "horizon_days": 28,
     "expiries_count": 19,
     "price": 7265.61,
     "call_wall": 7500.0,
     "put_wall": 7000.0,
-    "gamma_flip": 7335.51,
-    "flip_dist_pct": -0.96,
-    "net_gex_1pt_m": -207.92,
-    "net_gex_1pct_b": -15.11,
-    "net_dex_b": -8.38,
+    "gamma_flip": 7335.9,
+    "flip_dist_pct": -0.97,
+    "net_gex_1pt_m": -204.29,
+    "net_gex_1pct_b": -14.84,
+    "net_dex_b": -8.56,
     "weather_code": "unsettled",
     "weather_en": "Unsettled",
     "weather_zh": "多变 · 临界翻转",
@@ -238,16 +238,16 @@
     {
       "date": "2026-12-31",
       "price": 7265.61,
-      "net_gex_1pt_m": -207.92,
-      "net_gex_1pct_b": -15.11,
-      "net_dex_b": -8.38,
-      "gamma_flip": 7335.51,
+      "net_gex_1pt_m": -204.29,
+      "net_gex_1pct_b": -14.84,
+      "net_dex_b": -8.56,
+      "gamma_flip": 7335.9,
       "call_wall": 7500.0,
       "put_wall": 7000.0,
       "weather_code": "unsettled",
       "weather_en": "Unsettled",
       "level": "yellow",
-      "updated_at": "2027-01-01 08:30 UTC"
+      "updated_at": "2027-01-01 15:58 UTC"
     }
   ],
   "kpis": {
