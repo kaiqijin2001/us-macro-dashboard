@@ -60,7 +60,7 @@
     }
   ],
   "changes": [],
-  "updated_at": "2027-01-02 03:41 UTC",
+  "updated_at": "2027-01-02 07:50 UTC",
   "modules": [
     {
       "id": "liquidity",
@@ -78,7 +78,7 @@
         "净流动性 5.825T (2026-12-30)",
         "HY OAS 356.0 bp (2026-12-30)",
         "SOFR-上限 -5.0 bp (2026-12-30)",
-        "SPX GEX: Unsettled (Flip 7336)"
+        "SPX GEX: Unsettled (Flip 7337)"
       ]
     },
     {
